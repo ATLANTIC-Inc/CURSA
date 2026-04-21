@@ -1,4 +1,4 @@
-﻿from flask import Blueprint, request, jsonify, send_file, redirect, current_app
+from flask import Blueprint, request, jsonify, send_file, redirect, current_app
 import os
 import json
 import tempfile

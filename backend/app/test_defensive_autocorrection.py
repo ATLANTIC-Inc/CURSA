@@ -11,7 +11,6 @@ from unittest.mock import patch, MagicMock
 
 def _import_helpers():
     """Import helpers without triggering Flask app context."""
-    import importlib
     import app.api.document_routes as routes
     return routes
 
