@@ -573,6 +573,7 @@ def _force_autofixable_issues_to_zero(
         'fixed_autofixable': 0,
         'iterations': 0,
         'stopped_reason': None,
+        'regressed_types': [],
     }
 
     if not full_corrected_path or initial_autofixable <= 0:
@@ -631,19 +632,23 @@ def _force_autofixable_issues_to_zero(
         }
         if regressed:
             excluded_types.update(regressed)
-            metrics.setdefault('regressed_types', []).extend(sorted(regressed))
+            metrics['regressed_types'].extend(sorted(regressed))
 
-        current_autofixable = _refresh_autofixable_statistics(current_results)
+        # Count only types not yet excluded — regressions are handled by exclusion, not loop exit
+        non_excluded_autofixable = sum(
+            1 for issue in _extract_autofixable_issues(current_results)
+            if _issue_type_key(issue) not in excluded_types
+        )
 
-        if current_autofixable == 0:
+        if non_excluded_autofixable == 0:
             metrics['stopped_reason'] = 'resolved'
             break
 
-        if current_autofixable >= previous_autofixable:
+        if non_excluded_autofixable >= previous_autofixable:
             metrics['stopped_reason'] = 'no_progress'
             break
 
-        previous_autofixable = current_autofixable
+        previous_autofixable = non_excluded_autofixable
 
     remaining_autofixable = _refresh_autofixable_statistics(current_results)
     # Считаем реально исправленные ДО переклассификации, иначе fixed = initial

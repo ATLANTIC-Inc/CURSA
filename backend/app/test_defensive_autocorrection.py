@@ -120,12 +120,14 @@ class TestForceAutofixableIssuesSafetyLoop:
         pass_counter = {'n': 0}
         # analyze is called AFTER each correction pass, so index 0 = result after pass 1
         results_per_pass = [
-            # after pass 1: bibliography regressed (+1), font fixed
+            # after pass 1: bibliography regressed (1→2), font_name fixed,
+            # but font_size still pending — so pass 2 must run
             self._make_check_results([
                 self._make_issue('bibliography_gost_format', True),
                 self._make_issue('bibliography_gost_format', True),  # regression
+                self._make_issue('font_size', True),                  # still needs fixing
             ]),
-            # after pass 2 (bibliography excluded): all fixed
+            # after pass 2 (bibliography excluded, font_size fixed): all done
             self._make_check_results([]),
         ]
 
@@ -154,6 +156,7 @@ class TestForceAutofixableIssuesSafetyLoop:
 
             initial = self._make_check_results([
                 self._make_issue('font_name', True),
+                self._make_issue('font_size', True),
                 self._make_issue('bibliography_gost_format', True),
             ])
 
@@ -163,5 +166,10 @@ class TestForceAutofixableIssuesSafetyLoop:
 
         # bibliography_gost_format should appear in regressed_types metric
         assert 'bibliography_gost_format' in metrics.get('regressed_types', [])
+        # Pass 2 must have run (analyze called twice: once per correction pass)
+        assert pass_counter['n'] == 2, (
+            f"Expected 2 analyze calls (one per pass), got {pass_counter['n']}. "
+            "The no_progress guard may have fired before pass 2 ran."
+        )
         # final auto_fixable count should be 0
         assert metrics['remaining_autofixable'] == 0
