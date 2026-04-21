@@ -218,3 +218,65 @@ class TestBibliographyNotAutocorrectable:
     def test_line_spacing_still_supported(self):
         DC = self._get_corrector_cls()
         assert DC.is_issue_type_autocorrect_supported('line_spacing') is True
+
+
+class TestCorrectGostBibliographyNoStyleMutation:
+    """_correct_gost_bibliography must not change paragraph style names."""
+
+    def _make_doc_with_bibliography(self):
+        from docx import Document
+        doc = Document()
+        # Add a heading before bibliography
+        h = doc.add_paragraph('1 Введение')
+        h.style = doc.styles['Heading 1']
+        doc.add_paragraph('Some introduction text.')
+        # Bibliography heading — use Normal style intentionally
+        bib_heading = doc.add_paragraph('СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ')
+        bib_heading.style = doc.styles['Normal']
+        # Bibliography entries
+        doc.add_paragraph('1. Иванов, И.И. Название книги. М., 2020. 200 с.')
+        doc.add_paragraph('2. Петров, П.П. Другая книга. СПб., 2021. 150 с.')
+        return doc, bib_heading
+
+    def test_does_not_change_heading_style_name(self):
+        from app.services.document_corrector import DocumentCorrector
+        import json, os
+
+        profile_path = os.path.join(
+            os.path.dirname(__file__), '..', 'profiles', 'bgpu_2023.json'
+        )
+        with open(profile_path, encoding='utf-8') as f:
+            profile = json.load(f)
+
+        corrector = DocumentCorrector(profile_data=profile)
+        doc, bib_heading = self._make_doc_with_bibliography()
+
+        original_style_name = bib_heading.style.name
+        corrector._correct_gost_bibliography(doc)
+        assert bib_heading.style.name == original_style_name, (
+            f"_correct_gost_bibliography changed bibliography heading style "
+            f"from '{original_style_name}' to '{bib_heading.style.name}'"
+        )
+
+    def test_does_not_mutate_run_text(self):
+        from app.services.document_corrector import DocumentCorrector
+        import json, os
+
+        profile_path = os.path.join(
+            os.path.dirname(__file__), '..', 'profiles', 'bgpu_2023.json'
+        )
+        with open(profile_path, encoding='utf-8') as f:
+            profile = json.load(f)
+
+        corrector = DocumentCorrector(profile_data=profile)
+        doc, _ = self._make_doc_with_bibliography()
+
+        # Collect all run texts before correction
+        before = [run.text for para in doc.paragraphs for run in para.runs]
+        corrector._correct_gost_bibliography(doc)
+        after = [run.text for para in doc.paragraphs for run in para.runs]
+
+        assert before == after, (
+            "Run text was mutated by _correct_gost_bibliography. "
+            f"Before: {before}\nAfter: {after}"
+        )

@@ -2454,8 +2454,9 @@ class DocumentCorrector:
                 if not bib_started:
                     if any(title in text for title in bib_titles) and len(text) < 50:
                         bib_started = True
-                        # Форматируем заголовок
-                        self._set_heading_style(document, paragraph, 1)
+                        # Only set alignment — do NOT call _set_heading_style here.
+                        # Changing the paragraph style breaks bibliography detection
+                        # on subsequent validation passes (causes bibliography_missing).
                         paragraph.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.CENTER
                         continue
 
