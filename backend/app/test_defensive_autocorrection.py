@@ -92,3 +92,76 @@ class TestIssueTypeKey:
     def test_neither_field_returns_empty_string(self):
         routes = _import_helpers()
         assert routes._issue_type_key({}) == ''
+
+
+class TestForceAutofixableIssuesSafetyLoop:
+    """Tests that the safety loop excludes regression-causing types from subsequent passes."""
+
+    def _make_check_results(self, issues):
+        return {
+            'total_issues_count': len(issues),
+            'issues': issues,
+            'statistics': {'auto_fixable_count': sum(1 for i in issues if i.get('auto_fixable'))}
+        }
+
+    def _make_issue(self, type_, auto_fixable=True):
+        return {
+            'type': type_,
+            'rule_name': type_,
+            'auto_fixable': auto_fixable,
+            'can_autocorrect': auto_fixable,
+            'description': f'issue of type {type_}',
+        }
+
+    def test_regression_type_excluded_from_next_pass(self):
+        """If fixing type A creates more type A issues, type A is excluded from pass 2."""
+        routes = _import_helpers()
+
+        pass_counter = {'n': 0}
+        # analyze is called AFTER each correction pass, so index 0 = result after pass 1
+        results_per_pass = [
+            # after pass 1: bibliography regressed (+1), font fixed
+            self._make_check_results([
+                self._make_issue('bibliography_gost_format', True),
+                self._make_issue('bibliography_gost_format', True),  # regression
+            ]),
+            # after pass 2 (bibliography excluded): all fixed
+            self._make_check_results([]),
+        ]
+
+        call_order = []
+
+        def mock_analyze(path, filename, profile_id):
+            call_order.append('analyze')
+            idx = min(pass_counter['n'], len(results_per_pass) - 1)
+            pass_counter['n'] += 1
+            return {'success': True, 'check_results': results_per_pass[idx]}
+
+        def mock_correct(file_path, errors, out_path):
+            call_order.append(f'correct:{",".join(routes._issue_type_key(e) for e in errors)}')
+
+        mock_app = MagicMock()
+        mock_app.logger = MagicMock()
+
+        with patch('app.api.document_routes.workflow_service') as mock_wf, \
+             patch('app.api.document_routes.DocumentCorrector') as MockCorrector, \
+             patch('app.api.document_routes.current_app', new=mock_app), \
+             patch('app.api.document_routes._load_default_profile_data', return_value={}):
+
+            mock_wf.analyze_document.side_effect = mock_analyze
+            mock_instance = MockCorrector.return_value
+            mock_instance.correct_document.side_effect = mock_correct
+
+            initial = self._make_check_results([
+                self._make_issue('font_name', True),
+                self._make_issue('bibliography_gost_format', True),
+            ])
+
+            final_results, metrics = routes._force_autofixable_issues_to_zero(
+                '/fake/path.docx', 'test.docx', 'bgpu_2023', initial
+            )
+
+        # bibliography_gost_format should appear in regressed_types metric
+        assert 'bibliography_gost_format' in metrics.get('regressed_types', [])
+        # final auto_fixable count should be 0
+        assert metrics['remaining_autofixable'] == 0

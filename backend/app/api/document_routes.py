@@ -581,13 +581,21 @@ def _force_autofixable_issues_to_zero(
     profile_data = _load_default_profile_data(profile_id=profile_id)
     previous_autofixable = initial_autofixable
 
+    excluded_types: set = set()
+
     for _ in range(max_iterations):
-        pending_autofixable = _extract_autofixable_issues(current_results)
+        all_autofixable = _extract_autofixable_issues(current_results)
+        # Exclude types that caused regressions in previous passes
+        pending_autofixable = [
+            e for e in all_autofixable
+            if _issue_type_key(e) not in excluded_types
+        ]
         if not pending_autofixable:
             metrics['stopped_reason'] = 'resolved'
             break
 
         metrics['iterations'] += 1
+        before_by_type = _count_issues_by_type(current_results)
 
         try:
             corrector = DocumentCorrector(profile_data=profile_data)
@@ -614,6 +622,17 @@ def _force_autofixable_issues_to_zero(
             break
 
         current_results = refreshed_analysis.get('check_results') or {}
+        after_by_type = _count_issues_by_type(current_results)
+
+        # Regression detection: find types where count grew after the pass
+        regressed = {
+            t for t, cnt in after_by_type.items()
+            if cnt > before_by_type.get(t, 0)
+        }
+        if regressed:
+            excluded_types.update(regressed)
+            metrics.setdefault('regressed_types', []).extend(sorted(regressed))
+
         current_autofixable = _refresh_autofixable_statistics(current_results)
 
         if current_autofixable == 0:
