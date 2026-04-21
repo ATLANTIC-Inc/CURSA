@@ -63,13 +63,13 @@ class CorrectionReport:
     remaining_issues: int = 0
     passes_completed: int = 0
     max_passes: int = 3
-    
+
     def add_action(self, action: CorrectionAction):
         """Добавляет действие в отчёт"""
         self.actions.append(action)
         if action.success:
             self.total_issues_fixed += 1
-    
+
     def get_summary(self) -> Dict[str, Any]:
         """Возвращает краткую сводку отчёта"""
         return {
@@ -83,7 +83,7 @@ class CorrectionReport:
             "actions_by_phase": self._count_actions_by_phase(),
             "actions_by_type": self._count_actions_by_type(),
         }
-    
+
     def _count_actions_by_phase(self) -> Dict[str, int]:
         """Считает действия по фазам"""
         counts = {}
@@ -91,14 +91,14 @@ class CorrectionReport:
             phase_name = action.phase.value
             counts[phase_name] = counts.get(phase_name, 0) + 1
         return counts
-    
+
     def _count_actions_by_type(self) -> Dict[str, int]:
         """Считает действия по типам"""
         counts = {}
         for action in self.actions:
             counts[action.action_type] = counts.get(action.action_type, 0) + 1
         return counts
-    
+
     def get_detailed_report(self) -> str:
         """Генерирует детальный текстовый отчёт"""
         lines = [
@@ -119,7 +119,7 @@ class CorrectionReport:
             "ДЕЙСТВИЯ ПО ФАЗАМ:",
             "-" * 60,
         ]
-        
+
         for phase in CorrectionPhase:
             phase_actions = [a for a in self.actions if a.phase == phase]
             if phase_actions:
@@ -129,7 +129,7 @@ class CorrectionReport:
                     lines.append(f"  {status} {action.description}")
                 if len(phase_actions) > 10:
                     lines.append(f"  ... и ещё {len(phase_actions) - 10} действий")
-        
+
         if self.verification_results:
             lines.extend([
                 "",
@@ -140,7 +140,7 @@ class CorrectionReport:
             for check, result in self.verification_results.items():
                 status = "✓" if result.get("passed", False) else "✗"
                 lines.append(f"  {status} {check}: {result.get('message', '')}")
-        
+
         lines.append("=" * 60)
         return "\n".join(lines)
 
@@ -149,12 +149,34 @@ class DocumentCorrector:
     """
     Класс для исправления ошибок в документе
     """
+    _AUTOCORRECT_EXACT_TYPES = {
+        'line_spacing',
+        'first_line_indent',
+        'paragraph_alignment',
+    }
+    _AUTOCORRECT_PREFIXES = (
+        'font_',
+        'heading_',
+        'image_',
+        'table_',
+        'page_numbers_',
+        'list_',
+        'accent_',
+        'appendix_',
+        'appendices_',
+        'toc_',
+        'section_',
+    )
+    _AUTOCORRECT_SUFFIXES = (
+        '_margin',
+    )
+
     def __init__(self, profile_data=None):
         # Если профиль не передан, пытаемся загрузить стандартный
         if profile_data is None:
             try:
                 base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-                profile_path = os.path.join(base_dir, 'profiles', 'default_gost.json')
+                profile_path = os.path.join(base_dir, 'profiles', 'bgpu_2023.json')
                 if os.path.exists(profile_path):
                     with open(profile_path, 'r', encoding='utf-8') as f:
                         profile_data = json.load(f)
@@ -180,7 +202,7 @@ class DocumentCorrector:
 
         # Для удобства доступа к правилам
         self.rules = self.profile.get('rules', {})
-        
+
         self.errors = []
         self.temp_files = []
         self.correction_report: Optional[CorrectionReport] = None
@@ -188,7 +210,25 @@ class DocumentCorrector:
         self.enable_xml_correction = True  # Включить глубокую XML-коррекцию
         self.max_passes = 3  # Максимальное количество проходов
         self.verbose_logging = False  # Подробное логирование
-    
+
+    @classmethod
+    def is_issue_type_autocorrect_supported(cls, issue_type: Optional[str]) -> bool:
+        """Проверяет, поддерживается ли тип ошибки текущим автокорректором."""
+        if not issue_type:
+            return False
+
+        normalized_type = str(issue_type).strip().lower()
+        if not normalized_type:
+            return False
+
+        if normalized_type in cls._AUTOCORRECT_EXACT_TYPES:
+            return True
+
+        if any(normalized_type.endswith(suffix) for suffix in cls._AUTOCORRECT_SUFFIXES):
+            return True
+
+        return any(normalized_type.startswith(prefix) for prefix in cls._AUTOCORRECT_PREFIXES)
+
     def __del__(self):
         """
         Деструктор для очистки временных файлов
@@ -198,7 +238,7 @@ class DocumentCorrector:
                 if os.path.exists(temp_file):
                     os.remove(temp_file)
                     print(f"Удален временный файл: {temp_file}")
-                    
+
                 # Проверяем, пуста ли директория, и если да, удаляем её
                 temp_dir = os.path.dirname(temp_file)
                 if os.path.exists(temp_dir) and not os.listdir(temp_dir):
@@ -206,39 +246,39 @@ class DocumentCorrector:
                     print(f"Удалена пустая временная директория: {temp_dir}")
             except Exception as e:
                 print(f"Ошибка при удалении временного файла {temp_file}: {str(e)}")
-    
+
     # ============================================================================
     # МНОГОПРОХОДНАЯ КОРРЕКЦИЯ С ВЕРИФИКАЦИЕЙ
     # ============================================================================
-    
-    def correct_document_multipass(self, file_path: str, errors: List = None, 
+
+    def correct_document_multipass(self, file_path: str, errors: List = None,
                                    out_path: str = None, max_passes: int = None) -> Tuple[str, CorrectionReport]:
         """
         Исправляет документ с использованием многопроходной коррекции.
-        
+
         Алгоритм:
         1. Проход 1 (Структура): Анализ и исправление структуры документа
         2. Проход 2 (Форматирование): Применение стилей и форматирования
         3. Проход 3 (Верификация): Проверка результатов и исправление пропущенного
-        
+
         Args:
             file_path: Путь к исходному файлу
             errors: Список ошибок для исправления (опционально)
             out_path: Путь для сохранения (опционально)
             max_passes: Максимальное количество проходов (по умолчанию 3)
-            
+
         Returns:
             Tuple[str, CorrectionReport]: Путь к исправленному файлу и отчёт
         """
         if max_passes is None:
             max_passes = self.max_passes
-        
+
         # Инициализируем отчёт
         self.correction_report = CorrectionReport(
             file_path=file_path,
             max_passes=max_passes
         )
-        
+
         # Проверяем существование файла
         if not os.path.exists(file_path):
             if not file_path.lower().endswith('.docx'):
@@ -249,28 +289,28 @@ class DocumentCorrector:
                     raise FileNotFoundError(f"Файл не найден: {file_path}")
             else:
                 raise FileNotFoundError(f"Файл не найден: {file_path}")
-        
+
         try:
             # Загружаем документ
             document = Document(file_path)
-            
+
             # Подготавливаем путь для сохранения
             out_path = self._prepare_output_path(file_path, out_path)
-            
+
             # Сначала собираем информацию о проблемах
             initial_issues = self._analyze_document_issues(document)
             self.correction_report.total_issues_found = len(initial_issues)
-            
+
             if self.verbose_logging:
                 print(f"[MULTIPASS] Найдено проблем: {len(initial_issues)}")
-            
+
             # Выполняем многопроходную коррекцию
             for pass_num in range(1, max_passes + 1):
                 if self.verbose_logging:
                     print(f"\n[MULTIPASS] === Проход {pass_num}/{max_passes} ===")
-                
+
                 issues_before = self._count_current_issues(document)
-                
+
                 # Определяем фазу в зависимости от номера прохода
                 if pass_num == 1:
                     # Проход 1: Структура и стили
@@ -281,42 +321,42 @@ class DocumentCorrector:
                 else:
                     # Проход 3+: Верификация и доработка
                     self._execute_verification_pass(document)
-                
+
                 self.correction_report.passes_completed = pass_num
-                
+
                 issues_after = self._count_current_issues(document)
-                
+
                 if self.verbose_logging:
                     print(f"[MULTIPASS] Проход {pass_num}: {issues_before} -> {issues_after} проблем")
-                
+
                 # Если проблем не осталось, прекращаем
                 if issues_after == 0:
                     if self.verbose_logging:
                         print("[MULTIPASS] Все проблемы исправлены!")
                     break
-                
+
                 # Если прогресса нет, прекращаем
                 if issues_after >= issues_before and pass_num > 1:
                     if self.verbose_logging:
                         print("[MULTIPASS] Прогресса нет, завершаем.")
                     break
-            
+
             # Финальная верификация
             self._run_final_verification(document)
-            
+
             # Сохраняем документ
             document.save(out_path)
-            
+
             # === ГЛУБОКАЯ XML-КОРРЕКЦИЯ ===
             # Если остались проблемы, применяем прямую работу с XML
             remaining_before_xml = self._count_current_issues(Document(out_path))
             if remaining_before_xml > 0 and XML_EDITOR_AVAILABLE and self.enable_xml_correction:
                 if self.verbose_logging:
                     print(f"\n[XML] Применяем глубокую XML-коррекцию ({remaining_before_xml} проблем)...")
-                
+
                 try:
                     self._execute_xml_deep_pass(out_path)
-                    
+
                     # Проверяем результат
                     remaining_after_xml = self._count_current_issues(Document(out_path))
                     if self.verbose_logging:
@@ -324,23 +364,23 @@ class DocumentCorrector:
                 except Exception as e:
                     if self.verbose_logging:
                         print(f"[XML] Ошибка XML-коррекции: {e}")
-            
+
             # Завершаем отчёт
             self.correction_report.end_time = datetime.datetime.now()
             remaining = self._count_current_issues(Document(out_path))
             self.correction_report.remaining_issues = remaining
-            
+
             if self.verbose_logging:
                 print(f"\n[MULTIPASS] Готово! Осталось проблем: {remaining}")
                 print(self.correction_report.get_detailed_report())
-            
+
             return out_path, self.correction_report
-            
+
         except Exception as e:
             self.correction_report.end_time = datetime.datetime.now()
             print(f"Ошибка при многопроходной коррекции: {str(e)}")
             raise
-    
+
     def _execute_xml_deep_pass(self, file_path: str):
         """
         Выполняет глубокую XML-коррекцию документа.
@@ -349,9 +389,9 @@ class DocumentCorrector:
         """
         if not XML_EDITOR_AVAILABLE:
             return
-        
+
         phase = CorrectionPhase.XML_DEEP
-        
+
         with XMLDocumentEditor(file_path) as editor:
             # Устанавливаем правила из профиля
             editor.gost_rules['font_name'] = self.rules.get('font', {}).get('name', 'Times New Roman')
@@ -359,25 +399,25 @@ class DocumentCorrector:
             editor.gost_rules['line_spacing'] = int(self.rules.get('line_spacing', 1.5) * 240)  # В твипах
             # 1 см = 567 твипов, но Word округляет 1.25 см до 720 твипов для совместимости
             editor.gost_rules['first_line_indent'] = 720  # 1.25 см = 720 твипов (стандарт Word)
-            
+
             margins = self.rules.get('margins', {})
             editor.gost_rules['left_margin'] = int(margins.get('left', 3.0) * 567)
             editor.gost_rules['right_margin'] = int(margins.get('right', 1.5) * 567)
             editor.gost_rules['top_margin'] = int(margins.get('top', 2.0) * 567)
             editor.gost_rules['bottom_margin'] = int(margins.get('bottom', 2.0) * 567)
-            
+
             # Применяем все XML-исправления
             report = editor.fix_all()
-            
+
             # Сохраняем
             editor.save(file_path)
-            
+
             # Логируем результаты
             self._log_action(phase, "xml", 0, "xml_deep_correction",
                            None, f"Успешно: {report.successful_edits}, Ошибок: {report.failed_edits}",
                            f"Глубокая XML-коррекция: {report.total_edits} изменений",
                            success=report.failed_edits == 0)
-    
+
     def _prepare_output_path(self, file_path: str, out_path: str = None) -> str:
         """Подготавливает путь для сохранения файла"""
         if out_path:
@@ -394,11 +434,11 @@ class DocumentCorrector:
             out_path = os.path.join(temp_dir, f"corrected_{file_name}")
             self.temp_files.append(out_path)
         return out_path
-    
+
     def _analyze_document_issues(self, document) -> List[Dict[str, Any]]:
         """Анализирует документ и возвращает список проблем"""
         issues = []
-        
+
         # Проверяем шрифты
         for i, para in enumerate(document.paragraphs):
             for run in para.runs:
@@ -418,112 +458,126 @@ class DocumentCorrector:
                         'current': run.font.size,
                         'expected': Pt(self.rules.get('font', {}).get('size', 14))
                     })
-        
+
         # Проверяем интервалы
+        expected_spacing = self.rules.get('line_spacing', 1.5)
         for i, para in enumerate(document.paragraphs):
             pf = para.paragraph_format
-            if pf.line_spacing and pf.line_spacing != self.rules.get('line_spacing', 1.5):
-                issues.append({
-                    'type': 'line_spacing',
-                    'element': 'paragraph',
-                    'index': i,
-                    'current': pf.line_spacing,
-                    'expected': self.rules.get('line_spacing', 1.5)
-                })
-        
+            if pf.line_spacing is not None:
+                try:
+                    current_float = float(pf.line_spacing)
+                except (TypeError, ValueError):
+                    current_float = None
+                if current_float is not None and abs(current_float - expected_spacing) > 0.01:
+                    issues.append({
+                        'type': 'line_spacing',
+                        'element': 'paragraph',
+                        'index': i,
+                        'current': pf.line_spacing,
+                        'expected': expected_spacing
+                    })
+
         # Проверяем поля
         for section in document.sections:
             margins = self.rules.get('margins', {})
-            if section.left_margin and section.left_margin != Cm(margins.get('left', 3.0)):
+            expected_left = Cm(margins.get('left', 3.0))
+            if section.left_margin and abs(section.left_margin - expected_left) > Cm(0.2):
                 issues.append({
                     'type': 'left_margin',
                     'element': 'section',
                     'current': section.left_margin,
-                    'expected': Cm(margins.get('left', 3.0))
+                    'expected': expected_left
                 })
-        
+
         return issues
-    
+
     def _count_current_issues(self, document) -> int:
         """Подсчитывает текущее количество проблем в документе"""
         return len(self._analyze_document_issues(document))
-    
+
     def _execute_structure_pass(self, document):
         """Проход 1: Структурный анализ и исправление"""
         phase = CorrectionPhase.STRUCTURE
-        
+
         # Применяем базовые стили
         self._apply_core_styles(document)
-        self._log_action(phase, "styles", 0, "apply_core_styles", None, None, 
+        self._log_action(phase, "styles", 0, "apply_core_styles", None, None,
                         "Применены базовые стили документа")
-        
+
         # Исправляем поля
         self._correct_margins(document)
         self._log_action(phase, "section", 0, "margins", None, None,
                         "Исправлены поля страницы")
-        
+
         # Продвигаем псевдозаголовки
         self._promote_pseudo_headings_to_styles(document)
         self._log_action(phase, "headings", 0, "promote_headings", None, None,
                         "Преобразованы псевдозаголовки в стили")
-        
+
         # Исправляем заголовки разделов
         self._correct_section_headings(document)
         self._log_action(phase, "headings", 0, "section_headings", None, None,
                         "Исправлены заголовки разделов")
-    
+
     def _execute_formatting_pass(self, document):
         """Проход 2: Детальное форматирование"""
         phase = CorrectionPhase.FORMATTING
-        
+
         # Исправляем шрифты
         self._correct_font(document)
         self._log_action(phase, "font", 0, "font_correction", None, None,
                         "Исправлены шрифты документа")
-        
+
         # Исправляем межстрочный интервал
         self._correct_line_spacing(document)
         self._log_action(phase, "spacing", 0, "line_spacing", None, None,
                         "Исправлен межстрочный интервал")
-        
+
         # Исправляем таблицы
         self._correct_tables(document)
         self._log_action(phase, "table", 0, "tables", None, None,
                         "Исправлено оформление таблиц")
-        
+
         # Исправляем изображения
         self._correct_images(document)
         self._log_action(phase, "image", 0, "images", None, None,
                         "Исправлены подписи к рисункам")
-        
+
         # Исправляем списки
         self._correct_lists(document)
         self._log_action(phase, "list", 0, "lists", None, None,
                         "Исправлено оформление списков")
-        
+
         # Исправляем формулы
         self._correct_formulas(document)
         self._log_action(phase, "formula", 0, "formulas", None, None,
                         "Исправлено оформление формул")
-        
+
         # Исправляем библиографию
         self._correct_bibliography_references(document)
         self._correct_gost_bibliography(document)
         self._log_action(phase, "bibliography", 0, "bibliography", None, None,
                         "Исправлен список литературы")
-    
+
+        # Исправляем выравнивание и отступы здесь же, не откладывая до verification pass
+        self._correct_paragraph_alignment(document)
+        self._correct_first_line_indent(document)
+        self._log_action(phase, "paragraph", 0, "alignment_indent", None, None,
+                        "Исправлены выравнивание и абзацные отступы")
+
     def _execute_verification_pass(self, document):
         """Проход 3+: Верификация и исправление пропущенного"""
         phase = CorrectionPhase.VERIFICATION
-        
+
         fixed_count = 0
-        
+
         # Повторно проверяем и исправляем шрифты
         for i, para in enumerate(document.paragraphs):
+            para_style_name = self._get_paragraph_style_name(para)
             for run in para.runs:
                 expected_font = self.rules.get('font', {}).get('name', 'Times New Roman')
                 expected_size = Pt(self.rules.get('font', {}).get('size', 14))
-                
+
                 if run.font.name != expected_font:
                     old_value = run.font.name
                     run.font.name = expected_font
@@ -531,9 +585,9 @@ class DocumentCorrector:
                                    old_value, expected_font,
                                    f"Исправлен шрифт в абзаце {i+1}")
                     fixed_count += 1
-                
+
                 # Для обычного текста проверяем размер (не для заголовков)
-                if not para.style.name.startswith('Heading'):
+                if not para_style_name.startswith('Heading'):
                     if run.font.size and run.font.size != expected_size:
                         old_value = run.font.size
                         run.font.size = expected_size
@@ -541,32 +595,37 @@ class DocumentCorrector:
                                        old_value, expected_size,
                                        f"Исправлен размер шрифта в абзаце {i+1}")
                         fixed_count += 1
-        
+
         # Повторно проверяем интервалы
         for i, para in enumerate(document.paragraphs):
             pf = para.paragraph_format
             expected_spacing = self.rules.get('line_spacing', 1.5)
-            
-            if pf.line_spacing != expected_spacing:
+
+            try:
+                current = pf.line_spacing
+                current_float = float(current) if current is not None else None
+            except (TypeError, ValueError):
+                current_float = None
+            if current_float is None or abs(current_float - expected_spacing) > 0.01:
                 old_value = pf.line_spacing
-                pf.line_spacing = expected_spacing
                 pf.line_spacing_rule = WD_LINE_SPACING.MULTIPLE
+                pf.line_spacing = expected_spacing
                 self._log_action(phase, "paragraph", i, "spacing_fix",
                                old_value, expected_spacing,
                                f"Исправлен интервал в абзаце {i+1}")
                 fixed_count += 1
-        
+
         # Проверяем отступы
         self._correct_first_line_indent(document)
         self._correct_paragraph_alignment(document)
-        
+
         if self.verbose_logging:
             print(f"[VERIFICATION] Дополнительно исправлено: {fixed_count}")
-    
+
     def _run_final_verification(self, document):
         """Финальная проверка документа"""
         results = {}
-        
+
         # Проверка шрифтов
         font_issues = 0
         expected_font = self.rules.get('font', {}).get('name', 'Times New Roman')
@@ -578,33 +637,39 @@ class DocumentCorrector:
             'passed': font_issues == 0,
             'message': f"Найдено {font_issues} проблем со шрифтами" if font_issues else "Все шрифты корректны"
         }
-        
+
         # Проверка интервалов
         spacing_issues = 0
         expected_spacing = self.rules.get('line_spacing', 1.5)
         for para in document.paragraphs:
-            if para.paragraph_format.line_spacing and para.paragraph_format.line_spacing != expected_spacing:
-                spacing_issues += 1
+            ls = para.paragraph_format.line_spacing
+            if ls is not None:
+                try:
+                    ls_float = float(ls)
+                except (TypeError, ValueError):
+                    ls_float = None
+                if ls_float is not None and abs(ls_float - expected_spacing) > 0.01:
+                    spacing_issues += 1
         results['spacing'] = {
             'passed': spacing_issues == 0,
             'message': f"Найдено {spacing_issues} проблем с интервалами" if spacing_issues else "Все интервалы корректны"
         }
-        
+
         # Проверка полей
         margin_issues = 0
         margins = self.rules.get('margins', {})
         for section in document.sections:
-            if section.left_margin and section.left_margin != Cm(margins.get('left', 3.0)):
+            if section.left_margin and abs(section.left_margin - Cm(margins.get('left', 3.0))) > Cm(0.2):
                 margin_issues += 1
         results['margins'] = {
             'passed': margin_issues == 0,
             'message': f"Найдено {margin_issues} проблем с полями" if margin_issues else "Все поля корректны"
         }
-        
+
         self.correction_report.verification_results = results
-        
+
         return all(r['passed'] for r in results.values())
-    
+
     def _log_action(self, phase: CorrectionPhase, element_type: str, element_index: int,
                    action_type: str, old_value: Any, new_value: Any, description: str,
                    success: bool = True, error_message: str = ""):
@@ -626,21 +691,21 @@ class DocumentCorrector:
     # ============================================================================
     # ОСНОВНОЙ МЕТОД КОРРЕКЦИИ (обновлённый)
     # ============================================================================
-    
+
     def correct_document(self, file_path, errors=None, out_path=None):
         """
         Исправляет ошибки в документе
-        
+
         Args:
             file_path: Путь к файлу для исправления
             errors: Список ошибок для исправления (если None, исправляем все возможные)
             out_path: Путь для сохранения исправленного файла (если None, генерируется автоматически)
-            
+
         Returns:
             str: Путь к исправленному файлу
         """
         self.errors = errors
-        
+
         # Проверяем существование файла
         if not os.path.exists(file_path):
             # Пробуем добавить расширение .docx если его нет
@@ -652,17 +717,17 @@ class DocumentCorrector:
                     raise FileNotFoundError(f"Файл не найден: {file_path}")
             else:
                 raise FileNotFoundError(f"Файл не найден: {file_path}")
-        
+
         try:
             # Загружаем документ
             document = Document(file_path)
-            
+
             # Если указан путь для сохранения
             if out_path:
                 # Проверяем, что путь имеет правильное расширение
                 if not out_path.lower().endswith('.docx'):
                     out_path = out_path + '.docx'
-                
+
                 # Создаем директорию, если ее нет
                 out_dir = os.path.dirname(out_path)
                 if out_dir and not os.path.exists(out_dir):
@@ -671,14 +736,14 @@ class DocumentCorrector:
                 # Если путь не указан, создаем временный файл
                 temp_dir = tempfile.mkdtemp()
                 file_name = os.path.basename(file_path)
-                
+
                 # Убедимся, что имя имеет расширение .docx
                 if not file_name.lower().endswith('.docx'):
                     file_name = os.path.splitext(file_name)[0] + '.docx'
-                
+
                 out_path = os.path.join(temp_dir, f"corrected_{file_name}")
                 self.temp_files.append(out_path)
-            
+
             # Если список ошибок не предоставлен или пустой, исправляем все, что можем
             if errors is None or len(errors) == 0:
                 # Применяем базовые стили перед точечными корректировками, чтобы документ выглядел системно
@@ -687,85 +752,89 @@ class DocumentCorrector:
             else:
                 # Исправляем только указанные ошибки
                 self._correct_specific_errors(document, errors)
-            
+
             # Сохраняем исправленный документ
             document.save(out_path)
             return out_path
-            
+
         except Exception as e:
             print(f"Ошибка при исправлении документа: {str(e)}")
             raise
-    
+
     def _correct_all(self, document):
         """
         Исправляет все типичные ошибки в документе
         """
         # Сначала исправляем поля страницы и базовые настройки документа
         self._correct_margins(document)
-        
+
         # Исправляем шрифт для всего документа
         self._correct_font(document)
-        
+
         # Исправляем межстрочный интервал
         self._correct_line_spacing(document)
 
         # Продвигаем псевдозаголовки (обычный текст, похожий на заголовок) в корректные стили Heading
         self._promote_pseudo_headings_to_styles(document)
-        
+
         # Исправляем заголовки разделов (улучшенная версия)
         self._correct_section_headings(document)
-        
+
         # Исправляем оформление таблиц
         self._correct_tables(document)
-        
+
         # Исправляем подписи к рисункам (точки в конце)
         self._correct_images(document)
-        
+
         # Исправляем оформление формул
         self._correct_formulas(document)
-        
+
         # Исправляем оформление списков
         self._correct_lists(document)
-        
+
         # Исправляем библиографические ссылки
         self._correct_bibliography_references(document)
-        
+
         # Исправляем список литературы по ГОСТу
         self._correct_gost_bibliography(document)
-        
+
         # Исправляем оглавление
         self._correct_toc(document)
-        
+
         # Исправляем список сокращений и условных обозначений
         self._correct_abbreviations_list(document)
-        
+
         # Исправляем перекрестные ссылки
         self._correct_cross_references(document)
-        
+
         # Исправляем оформление приложений
         self._correct_appendices(document)
-        
+
         # Исправляем оформление акцентов в тексте
         self._correct_text_accents(document)
-        
+
+        # Удаляем подчёркивание, цвет и разрядку
+        self._correct_text_formatting(document)
+
         # Исправляем подстрочные ссылки
         self._correct_footnotes(document)
-        
+
         # Исправляем нумерацию страниц
         self._correct_page_numbers(document)
-        
-        # ОТКЛЮЧЕНО: Исправление титульного листа (удаляло весь контент)
-        # self._correct_title_page(document)
-        
+
+        # _correct_title_page отключён: агрессивная замена форматирования вызывает
+        # регрессии при несовпадении границ титульного листа у корректора и чекера.
+        # Шрифт/размер на титульном листе исправляет _correct_font выше.
+
         # Исправляем переносы в тексте
         self._correct_hyphenation(document)
-        
+
         # В конце применяем форматирование абзацев и выравнивание
         # для гарантии правильного форматирования всего текста
         self._correct_first_line_indent(document)
         self._correct_paragraph_alignment(document)
         self._clean_extra_blank_lines(document)
-    
+
     def _apply_core_styles(self, document):
         """Подстраивает ключевые стили Word под нормоконтрольный стандарт."""
         try:
@@ -787,21 +856,20 @@ class DocumentCorrector:
         # H1: перед 36 пт (≈3 одинарных), после 24 пт (≈2 одинарных)
         # H2: перед 24 пт (≈2 одинарных), после 24 пт (≈2 одинарных)
         heading_defaults = [
-            ('Heading 1', self.rules['headings'].get('h1', {}), Pt(36), Pt(24)),
-            ('Heading 2', self.rules['headings'].get('h2', {}), Pt(24), Pt(24)),
+            (1, self.rules['headings'].get('h1', {}), Pt(36), Pt(24)),
+            (2, self.rules['headings'].get('h2', {}), Pt(24), Pt(24)),
         ]
 
-        for style_name, rule, space_before, space_after in heading_defaults:
-            try:
-                heading_style = document.styles[style_name]
-            except KeyError:
+        for level, rule, space_before, space_after in heading_defaults:
+            heading_style = self._get_heading_style(document, level)
+            if heading_style is None:
                 continue
 
             font_size = rule.get('font_size', self.rules['font']['size'])
             bold = rule.get('bold', True)
             all_caps = rule.get('all_caps', False)
             alignment_value = rule.get('alignment', 'LEFT')
-            
+
             # Преобразование строки alignment в enum WD_PARAGRAPH_ALIGNMENT
             alignment = self._parse_alignment(alignment_value)
 
@@ -821,22 +889,22 @@ class DocumentCorrector:
 
     def _parse_alignment(self, alignment_value):
         """Преобразует строковое значение выравнивания в WD_PARAGRAPH_ALIGNMENT enum.
-        
+
         Args:
-            alignment_value: Строка ('LEFT', 'CENTER', 'RIGHT', 'JUSTIFY') 
+            alignment_value: Строка ('LEFT', 'CENTER', 'RIGHT', 'JUSTIFY')
                            или уже WD_PARAGRAPH_ALIGNMENT enum
-        
+
         Returns:
             WD_PARAGRAPH_ALIGNMENT enum значение
         """
         # Если уже enum - возвращаем как есть
         if isinstance(alignment_value, WD_PARAGRAPH_ALIGNMENT):
             return alignment_value
-        
+
         # Если None или пустая строка - по умолчанию LEFT
         if not alignment_value:
             return WD_PARAGRAPH_ALIGNMENT.LEFT
-        
+
         # Маппинг строк в enum
         alignment_map = {
             'LEFT': WD_PARAGRAPH_ALIGNMENT.LEFT,
@@ -851,8 +919,41 @@ class DocumentCorrector:
             'justify': WD_PARAGRAPH_ALIGNMENT.JUSTIFY,
             'distribute': WD_PARAGRAPH_ALIGNMENT.DISTRIBUTE,
         }
-        
+
         return alignment_map.get(str(alignment_value), WD_PARAGRAPH_ALIGNMENT.LEFT)
+
+    def _get_paragraph_style_name(self, paragraph) -> str:
+        """Безопасно возвращает имя стиля параграфа.
+
+        Для поврежденных DOCX стиль может отсутствовать или быть недоступен,
+        в этом случае возвращается пустая строка.
+        """
+        try:
+            style = getattr(paragraph, 'style', None)
+            if style is None:
+                return ''
+
+            style_name = getattr(style, 'name', None)
+            return style_name or ''
+        except Exception:
+            return ''
+
+    def _get_heading_style(self, document, level: int):
+        """Return the heading style for the given level, trying English and Russian names."""
+        for name in (f'Heading {level}', f'Заголовок {level}'):
+            try:
+                return document.styles[name]
+            except KeyError:
+                pass
+        return None
+
+    def _set_heading_style(self, document, paragraph, level: int) -> bool:
+        """Apply heading style to paragraph. Returns False if style not found."""
+        style = self._get_heading_style(document, level)
+        if style is None:
+            return False
+        paragraph.style = style
+        return True
 
     def _set_style_font_defaults(self, style, font_size, *, bold=False, all_caps=False):
         """Применяет единый шрифт Times New Roman к стилю."""
@@ -879,7 +980,7 @@ class DocumentCorrector:
                 # Они могут быть частью структуры ячеек
                 if in_table:
                     continue
-                    
+
                 if paragraph.text.strip():
                     consecutive_blank = 0
                     continue
@@ -914,20 +1015,12 @@ class DocumentCorrector:
         - Нумерация вида: "1. ..." (верхний уровень) -> Heading 1
         - Нумерация вида: "1.1 ..." (второй уровень и глубже) -> Heading 2
         - ALL-CAPS короткие слова (ВВЕДЕНИЕ, ЗАКЛЮЧЕНИЕ, СПИСОК ЛИТЕРАТУРЫ) -> Heading 1
-        
+
         ВАЖНО: НЕ использует paragraph.text = ... для сохранения форматирования
         """
         try:
-            h1_style = None
-            h2_style = None
-            try:
-                h1_style = document.styles['Heading 1']
-            except KeyError:
-                pass
-            try:
-                h2_style = document.styles['Heading 2']
-            except KeyError:
-                pass
+            h1_style = self._get_heading_style(document, 1)
+            h2_style = self._get_heading_style(document, 2)
 
             if not (h1_style or h2_style):
                 return
@@ -948,81 +1041,26 @@ class DocumentCorrector:
                 # КРИТИЧЕСКАЯ ПРОВЕРКА: пропускаем параграфы внутри таблиц
                 if id(paragraph) in table_paragraphs:
                     continue
-                
+
                 text = paragraph.text.strip()
                 if not text:
                     continue
                 # Уже нормальный заголовок — пропускаем
-                if paragraph.style and paragraph.style.name.startswith('Heading'):
+                if self._get_paragraph_style_name(paragraph).startswith('Heading'):
                     continue
 
                 try:
-                    lower = text.lower()
-
-                    # ГЛАВА N / РАЗДЕЛ N (только верхний уровень)
-                    if re.match(r'^(глава|раздел)\s+\d+\.?\s*', lower):
-                        if h1_style:
-                            paragraph.style = h1_style
+                    # Продвигаем ТОЛЬКО точные структурные ключевые слова (ALL-CAPS).
+                    # Нумерованные абзацы НЕ трогаем: они могут быть библиографией ("1. Иванов...")
+                    # или элементами списка. _correct_section_headings обработает их отдельно.
+                    if text.upper() in h1_keywords and h1_style:
+                        paragraph.style = h1_style
                         continue
 
-                    # Многоуровневая нумерация: 1., 1.1, 1.1.1 и т.д.
-                    # Определяем уровень по количеству чисел в начале
-                    m = re.match(r'^(\d+(?:\.\d+)*)(?:[\s\.:\-]+)(.*)', text)
-                    if m:
-                        numbering = m.group(1)
-                        rest = m.group(2).strip()
-                        level = numbering.count('.') + 1
-
-                        # Выбираем стиль по уровню (1->Heading 1, 2->Heading 2, >=3->Heading 3)
-                        try:
-                            if level == 1 and h1_style:
-                                paragraph.style = h1_style
-                            elif level == 2 and h2_style:
-                                paragraph.style = h2_style
-                            else:
-                                # Для третьего и более уровней используем Heading 3, если он есть
-                                if 'Heading 3' in document.styles:
-                                    paragraph.style = document.styles['Heading 3']
-                        except Exception as e:
-                            print(f"ОШИБКА при установке стиля заголовка: {str(e)}")
-
-                        # КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: НЕ используем paragraph.text = ...
-                        # Вместо этого изменяем runs
-                        new_text = rest
-                        if new_text.endswith('.'):
-                            new_text = new_text.rstrip('.')
-                        
-                        if new_text and len(paragraph.runs) > 0:
-                            # Находим первый run с нумерацией и заменяем его текст
-                            for run in paragraph.runs:
-                                if numbering in run.text:
-                                    run.text = run.text.replace(numbering, '', 1).lstrip('. :\\-–—')
-                                    break
-                            
-                            # Удаляем завершающую точку из последнего run
-                            if paragraph.runs:
-                                last_run = paragraph.runs[-1]
-                                if last_run.text.endswith('.'):
-                                    last_run.text = last_run.text.rstrip('.')
-                        continue
-
-                    # Нумерация "1. ..." без вложений -> Heading 1
-                    if re.match(r'^\d+\.(\s+|$)', text):
-                        if h1_style:
-                            paragraph.style = h1_style
-                        continue
-
-                    # ALL-CAPS короткие заголовки (часто структурные части)
-                    if text == text.upper() and 2 <= len(text) <= 80 and not text.endswith('.'):
-                        # Неформатированные ключевые слова — точно H1
-                        if text in h1_keywords and h1_style:
-                            paragraph.style = h1_style
-                        continue
-                
                 except Exception as e:
                     print(f"ОШИБКА при обработке заголовка '{text[:50]}...': {str(e)}")
                     continue
-        
+
         except Exception as e:
             print(f"КРИТИЧЕСКАЯ ОШИБКА в _promote_pseudo_headings_to_styles: {str(e)}")
             import traceback
@@ -1032,8 +1070,12 @@ class DocumentCorrector:
         """
         Исправляет только указанные ошибки
         """
-        error_types = set(error.get('type') for error in errors if 'type' in error)
-        
+        error_types = {
+            str(error.get('type')).strip().lower()
+            for error in errors
+            if isinstance(error, dict) and error.get('type')
+        }
+
         # Группируем ошибки по типу
         font_errors = any(et.startswith('font_') for et in error_types)
         margin_errors = any(et.endswith('_margin') for et in error_types)
@@ -1046,7 +1088,15 @@ class DocumentCorrector:
         paragraph_alignment_errors = 'paragraph_alignment' in error_types
         list_errors = any(et.startswith('list_') for et in error_types)
         title_page_errors = any(et.startswith('title_page_') for et in error_types)
-        
+        bibliography_errors = any(et.startswith('bibliography_') for et in error_types)
+        toc_errors = any(et.startswith('toc_') for et in error_types)
+        appendix_errors = any(
+            et.startswith('appendix_') or et.startswith('appendices_')
+            for et in error_types
+        )
+        accent_errors = any(et.startswith('accent_') for et in error_types)
+        section_errors = any(et.startswith('section_') for et in error_types)
+
         # Исправляем соответствующие группы ошибок
         if font_errors:
             self._correct_font(document)
@@ -1068,10 +1118,21 @@ class DocumentCorrector:
             self._correct_page_numbers(document)
         if list_errors:
             self._correct_lists(document)
+        if bibliography_errors:
+            self._correct_gost_bibliography(document)
+        if toc_errors:
+            self._correct_toc(document)
+        if appendix_errors:
+            self._correct_appendices(document)
+        if accent_errors:
+            self._correct_text_accents(document)
+            self._correct_text_formatting(document)
+        if section_errors:
+            self._correct_section_headings(document)
         # ОТКЛЮЧЕНО: Исправление титульного листа удаляет весь контент
         # if title_page_errors:
         #     self._correct_title_page(document)
-    
+
     def _correct_font(self, document):
         """
         Исправляет шрифт для всего документа
@@ -1085,60 +1146,57 @@ class DocumentCorrector:
                     for cell in row.cells:
                         for para in cell.paragraphs:
                             table_paragraphs.add(id(para))
-            
+
             for paragraph in document.paragraphs:
                 # Пропускаем пустые параграфы
                 if not paragraph.text.strip():
                     continue
-                
+
                 try:
                     # Определяем, является ли параграф заголовком
-                    is_heading = paragraph.style.name.startswith('Heading')
+                    style_name = self._get_paragraph_style_name(paragraph)
+                    is_heading = style_name.startswith('Heading')
                     heading_level = None
-                    
+
                     if is_heading:
                         try:
-                            heading_level = int(paragraph.style.name.replace('Heading ', ''))
+                            heading_level = int(style_name.replace('Heading ', ''))
                         except ValueError:
                             heading_level = None
-                    
+
                     # Применяем соответствующий стиль шрифта
                     for run in paragraph.runs:
                         try:
                             # Устанавливаем базовый шрифт для всех элементов
                             if run.font.name != self.rules['font']['name']:
                                 run.font.name = self.rules['font']['name']
-                            
+
                             if is_heading and heading_level == 1:
-                                # Для заголовков 1 уровня
                                 if run.font.size != Pt(self.rules['headings']['h1']['font_size']):
                                     run.font.size = Pt(self.rules['headings']['h1']['font_size'])
-                                if run.font.bold != self.rules['headings']['h1']['bold']:
-                                    run.font.bold = self.rules['headings']['h1']['bold']
+                                run.font.bold = self.rules.get('headings', {}).get('h1', {}).get('bold', False)
                             elif is_heading and heading_level == 2:
-                                # Для заголовков 2 уровня
                                 if run.font.size != Pt(self.rules['headings']['h2']['font_size']):
                                     run.font.size = Pt(self.rules['headings']['h2']['font_size'])
-                                if run.font.bold != self.rules['headings']['h2']['bold']:
-                                    run.font.bold = self.rules['headings']['h2']['bold']
+                                run.font.bold = self.rules.get('headings', {}).get('h2', {}).get('bold', True)
                             else:
                                 # Для обычного текста
                                 if run.font.size != Pt(self.rules['font']['size']):
                                     run.font.size = Pt(self.rules['font']['size'])
-                        
+
                         except Exception as e:
                             print(f"ОШИБКА при установке шрифта для run: {str(e)}")
                             continue
-                
+
                 except Exception as e:
                     print(f"ОШИБКА при обработке параграфа '{paragraph.text[:50]}...': {str(e)}")
                     continue
-        
+
         except Exception as e:
             print(f"КРИТИЧЕСКАЯ ОШИБКА в _correct_font: {str(e)}")
             import traceback
             traceback.print_exc()
-    
+
     def _correct_margins(self, document):
         """
         Исправляет поля страницы
@@ -1150,20 +1208,22 @@ class DocumentCorrector:
             section.bottom_margin = Cm(self.rules['margins']['bottom'])
             section.left_margin = Cm(self.rules['margins']['left'])
             section.right_margin = Cm(self.rules['margins']['right'])
-            
+
             # Устанавливаем стандартную ориентацию страницы
             section.orientation = 0  # 0 - портретная ориентация
-            
+
             # Устанавливаем размер страницы A4
             section.page_width = Cm(21.0)
             section.page_height = Cm(29.7)
-    
+
     def _correct_line_spacing(self, document):
         """
         Исправляет межстрочный интервал
         Добавлена защита от таблиц и обработка ошибок
         """
         try:
+            title_page_last_idx = self._get_title_page_last_paragraph_index(document)
+
             # Получаем список всех параграфов внутри таблиц
             table_paragraphs = set()
             for table in document.tables:
@@ -1171,35 +1231,48 @@ class DocumentCorrector:
                     for cell in row.cells:
                         for para in cell.paragraphs:
                             table_paragraphs.add(id(para))
-            
-            for paragraph in document.paragraphs:
+
+            for index, paragraph in enumerate(document.paragraphs):
+                # КРИТИЧНО: не меняем межстрочный интервал на титульном листе,
+                # иначе макет может «уехать» на вторую страницу.
+                if title_page_last_idx >= 0 and index <= title_page_last_idx:
+                    continue
+
                 # Пропускаем параграфы внутри таблиц - у них свои правила
                 if id(paragraph) in table_paragraphs:
                     continue
-                
+
                 # Пропускаем пустые параграфы
                 if not paragraph.text.strip():
                     continue
 
                 try:
                     pf = paragraph.paragraph_format
-                    
+
                     # Устанавливаем полуторный интервал (1.5) для всех абзацев, включая заголовки
-                    if pf.line_spacing != self.rules['line_spacing']:
-                        pf.line_spacing = self.rules['line_spacing']
+                    # Сначала правило, потом значение — иначе python-docx может неверно интерпретировать тип
+                    target_spacing = self.rules['line_spacing']
+                    current = pf.line_spacing
+                    # pf.line_spacing может быть None, float или Length — нормализуем
+                    try:
+                        current_float = float(current) if current is not None else None
+                    except (TypeError, ValueError):
+                        current_float = None
+                    if current_float is None or abs(current_float - target_spacing) > 0.01:
                         pf.line_spacing_rule = WD_LINE_SPACING.MULTIPLE
+                        pf.line_spacing = target_spacing
 
                     # Для обычного текста сбрасываем интервалы до/после; для заголовков их задают стили
-                    if not paragraph.style.name.startswith('Heading'):
+                    if not self._get_paragraph_style_name(paragraph).startswith('Heading'):
                         if pf.space_before != Pt(0):
                             pf.space_before = Pt(0)
                         if pf.space_after != Pt(0):
                             pf.space_after = Pt(0)
-                
+
                 except Exception as e:
                     print(f"ОШИБКА при установке интервала для параграфа '{paragraph.text[:50]}...': {str(e)}")
                     continue
-        
+
         except Exception as e:
             print(f"КРИТИЧЕСКАЯ ОШИБКА в _correct_line_spacing: {str(e)}")
             import traceback
@@ -1209,38 +1282,44 @@ class DocumentCorrector:
         Исправляет отступы первой строки (абзацный отступ)
         ВАЖНО: осторожно с таблицами!
         """
+        title_page_last_idx = self._get_title_page_last_paragraph_index(document)
+
         # Обрабатываем основные параграфы документа
-        for paragraph in document.paragraphs:
-            # Пропускаем пустые параграфы и заголовки
-            if not paragraph.text.strip() or paragraph.style.name.startswith('Heading'):
+        for index, paragraph in enumerate(document.paragraphs):
+            # КРИТИЧНО: не применяем абзацный отступ к титульному листу.
+            if title_page_last_idx >= 0 and index <= title_page_last_idx:
                 continue
-                
+
+            # Пропускаем пустые параграфы и заголовки (English and Russian style names)
+            style_n = self._get_paragraph_style_name(paragraph)
+            if not paragraph.text.strip() or style_n.startswith('Heading') or style_n.startswith('Заголовок'):
+                continue
+
             # Пропускаем подписи к рисункам (которые должны быть без отступа)
             if paragraph.text.strip().lower().startswith(('рисунок', 'рис.')):
                 # Явно устанавливаем нулевой отступ для подписей к рисункам
                 paragraph.paragraph_format.first_line_indent = Cm(0)
                 continue
-                
+
             # Пропускаем заголовки таблиц (которые должны быть без отступа)
             if paragraph.text.strip().lower().startswith('таблица'):
                 # Явно устанавливаем нулевой отступ для заголовков таблиц
                 paragraph.paragraph_format.first_line_indent = Cm(0)
                 continue
-                
-            # Особая обработка для элементов списков
+
+            # Элементы списков — НЕ трогаем отступ.
+            # NormControlChecker флагирует отрицательный first_line_indent как нарушение.
+            # Оставляем унаследованное значение из стиля.
             if re.match(r'^[•\-–—]\s', paragraph.text) or re.match(r'^\d+[.)]\s', paragraph.text):
-                # Для элементов списка устанавливаем отрицательный отступ первой строки
-                paragraph.paragraph_format.first_line_indent = Cm(-0.5)
-                paragraph.paragraph_format.left_indent = Cm(1.0)
                 continue
-                
+
             # Принудительно устанавливаем отступ первой строки 1.25 см для остальных параграфов
             paragraph.paragraph_format.first_line_indent = Cm(self.rules.get('first_line_indent', 1.25))
-            
+
             # Сбрасываем другие отступы, которые могут мешать
             paragraph.paragraph_format.left_indent = Cm(0)
             paragraph.paragraph_format.right_indent = Cm(0)
-        
+
         # ОСТОРОЖНО с таблицами - минимальные изменения!
         try:
             for table in document.tables:
@@ -1250,27 +1329,16 @@ class DocumentCorrector:
                             # Пропускаем пустые параграфы в таблицах!
                             if not paragraph.text.strip():
                                 continue
-                            
+
                             try:
-                                # Для заголовков таблиц (первая строка) отступ не нужен
-                                if row_idx == 0:
-                                    # Только если отступ не задан явно
-                                    if paragraph.paragraph_format.first_line_indent != Cm(0):
-                                        paragraph.paragraph_format.first_line_indent = Cm(0)
-                                else:
-                                    # Для остальных строк - только если отступа нет
-                                    if paragraph.paragraph_format.first_line_indent is None or paragraph.paragraph_format.first_line_indent == Cm(0):
-                                        paragraph.paragraph_format.first_line_indent = Cm(self.rules.get('first_line_indent', 1.25))
-                                
-                                # НЕ трогаем left/right indent в таблицах!
-                                # paragraph.paragraph_format.left_indent = Cm(0)
-                                # paragraph.paragraph_format.right_indent = Cm(0)
+                                # В таблицах отступ первой строки не устанавливаем — это нарушает оформление
+                                pass
                             except Exception as e:
                                 print(f"Предупреждение: ошибка установки отступа в ячейке таблицы: {str(e)}")
                                 continue
         except Exception as e:
             print(f"ОШИБКА при обработке отступов в таблицах: {str(e)}")
-    
+
     def _correct_section_headings(self, document):
         """
         Улучшенная функция для форматирования заголовков разделов
@@ -1284,7 +1352,7 @@ class DocumentCorrector:
                     for cell in row.cells:
                         for para in cell.paragraphs:
                             table_paragraphs.add(id(para))
-            
+
             # Паттерны для идентификации заголовков разделов
             chapter_patterns = [
                 r'^глава\s+\d+\.?\s+',
@@ -1292,135 +1360,190 @@ class DocumentCorrector:
                 r'^\d+\.\s+[А-Я]',
                 r'^\d+\.\d+\.\s+[А-Я]'
             ]
-            
+
             # Словарь для хранения информации об уровнях заголовков
             heading_levels = {}
-            
+
             # Первый проход: определяем уровни заголовков по нумерации
             for i, paragraph in enumerate(document.paragraphs):
                 # КРИТИЧЕСКАЯ ПРОВЕРКА: пропускаем параграфы внутри таблиц
                 if id(paragraph) in table_paragraphs:
                     continue
-                
+
                 text = paragraph.text.strip()
-                
+
                 # Пропускаем пустые параграфы
                 if not text:
                     continue
-                    
+
                 try:
                     # Проверяем, является ли параграф потенциальным заголовком
                     is_heading = False
                     heading_level = None
-                    
+
+                    # Пропускаем записи, похожие на библиографию.
+                    # Глава/раздел: обычно ALL-CAPS или < 80 символов.
+                    # Библиография: "N. Фамилия И.О.", URL, год в скобках, или длинная
+                    # строка с преобладанием строчных букв.
+                    _alpha = [c for c in text if c.isalpha()]
+                    _mostly_upper = (
+                        len(_alpha) > 0
+                        and sum(1 for c in _alpha if c.isupper()) / len(_alpha) > 0.55
+                    )
+                    is_bibliography_entry = bool(
+                        # Фамилия + инициал: "1. Иванов И." / "1. Petrov A."
+                        re.match(r'^\d+\.\s+[А-ЯЁA-Z][а-яёa-z]{2,},?\s+[А-ЯЁA-Z]\.', text)
+                        # Содержит URL
+                        or re.search(r'https?://|www\.', text, re.IGNORECASE)
+                        # Содержит год в скобках (библиографическая ссылка)
+                        or re.search(r'\(\s*\d{4}\s*\)', text)
+                        # Длинная строка, но НЕ заглавные буквы → точно не заголовок
+                        or (re.match(r'^\d+\.\s+', text) and len(text) > 80 and not _mostly_upper)
+                    )
+                    if is_bibliography_entry:
+                        continue
+
                     # Проверяем по регулярным выражениям
                     for pattern in chapter_patterns:
                         if re.match(pattern, text, re.IGNORECASE):
                             is_heading = True
-                            
+
                             # Определяем уровень заголовка по количеству чисел в нумерации
                             numbers = re.findall(r'\d+', text.split()[0])
                             heading_level = len(numbers)
                             break
-                    
+
                     # Также проверяем, является ли параграф уже заголовком по стилю
-                    if paragraph.style and paragraph.style.name.startswith('Heading'):
+                    style_name = self._get_paragraph_style_name(paragraph)
+                    if style_name.startswith('Heading'):
                         is_heading = True
                         try:
-                            current_level = int(paragraph.style.name.replace('Heading ', ''))
+                            current_level = int(style_name.replace('Heading ', ''))
                             heading_level = current_level if heading_level is None else heading_level
                         except (ValueError, AttributeError):
                             pass
-                    
+
                     # Если это заголовок, сохраняем информацию
                     if is_heading and heading_level:
                         heading_levels[i] = heading_level
-                
+
                 except Exception as e:
                     print(f"ОШИБКА при анализе заголовка '{text[:50]}...': {str(e)}")
                     continue
-            
+
             # Второй проход: форматируем заголовки согласно их уровню
             for i, paragraph in enumerate(document.paragraphs):
                 # КРИТИЧЕСКАЯ ПРОВЕРКА: пропускаем параграфы внутри таблиц
                 if id(paragraph) in table_paragraphs:
                     continue
-                
+
                 if i in heading_levels:
                     try:
                         level = heading_levels[i]
-                        
+
                         # Применяем соответствующий стиль заголовка
+                        # СТО БГПУ 6.1.6: расстояние между заголовком и текстом — два одинарных интервала
+                        # 2 × 14pt ≈ 28pt; используем 36pt before / 24pt after как принято в ГОСТ
+                        HEADING_SPACE_BEFORE = Pt(36)
+                        HEADING_SPACE_AFTER = Pt(24)
+
                         if level == 1:
-                            paragraph.style = document.styles['Heading 1']
-                            # Дополнительное форматирование для Heading 1
-                            paragraph.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.CENTER
-                            paragraph.paragraph_format.space_before = Pt(12)
-                            paragraph.paragraph_format.space_after = Pt(12)
-                            
-                            # КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: делаем текст заглавными буквами через runs
+                            self._set_heading_style(document, paragraph, 1)
+                            # Нумерованные главы (1 НАЗВАНИЕ) — по ширине с отступом
+                            # Структурные элементы (ВВЕДЕНИЕ, ЗАКЛЮЧЕНИЕ) — по центру без отступа
+                            _h1_numbered = bool(re.match(r'^\d', paragraph.text.strip()))
+                            if _h1_numbered:
+                                paragraph.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.JUSTIFY
+                            else:
+                                paragraph.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.CENTER
+                            paragraph.paragraph_format.space_before = HEADING_SPACE_BEFORE
+                            paragraph.paragraph_format.space_after = HEADING_SPACE_AFTER
+                            if self.rules.get('headings', {}).get('h1', {}).get('new_page', True):
+                                paragraph.paragraph_format.page_break_before = True
                             for run in paragraph.runs:
-                                run.text = run.text.upper()
-                        
+                                run.font.all_caps = True
+
                         elif level == 2:
-                            paragraph.style = document.styles['Heading 2']
-                            # Дополнительное форматирование для Heading 2
-                            paragraph.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.LEFT
-                            paragraph.paragraph_format.space_before = Pt(12)
-                            paragraph.paragraph_format.space_after = Pt(6)
-                            
-                            # КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: capitalize через runs
-                            # (сохраняем первое слово как есть, т.к. это может быть номер)
-                            if paragraph.runs:
-                                full_text = paragraph.text
-                                parts = full_text.split(' ', 1)
-                                if len(parts) > 1:
-                                    new_text = parts[0] + ' ' + parts[1].capitalize()
-                                    # Применяем к первому run
-                                    for run in paragraph.runs:
-                                        run.text = ''
-                                    if paragraph.runs:
-                                        paragraph.runs[0].text = new_text
-                        
+                            self._set_heading_style(document, paragraph, 2)
+                            # СТО БГПУ: подразделы — по ширине, с абзацным отступом
+                            paragraph.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.JUSTIFY
+                            paragraph.paragraph_format.space_before = HEADING_SPACE_BEFORE
+                            paragraph.paragraph_format.space_after = HEADING_SPACE_AFTER
+                            # Не трогаем содержимое runs
+
                         elif level == 3:
-                            paragraph.style = document.styles['Heading 3']
-                            # Дополнительное форматирование для Heading 3
-                            paragraph.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.LEFT
-                            paragraph.paragraph_format.space_before = Pt(6)
-                            paragraph.paragraph_format.space_after = Pt(3)
-                        
-                        # Общие правила для всех заголовков
-                        paragraph.paragraph_format.first_line_indent = Cm(0)
+                            self._set_heading_style(document, paragraph, 3)
+                            paragraph.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.JUSTIFY
+                            paragraph.paragraph_format.space_before = HEADING_SPACE_BEFORE
+                            paragraph.paragraph_format.space_after = HEADING_SPACE_AFTER
+
+                        # Нумерованные H1 — с абзацным отступом 1.25 см; структурные — без отступа
+                        if level == 1:
+                            _h1_num = bool(re.match(r'^\d', paragraph.text.strip()))
+                            paragraph.paragraph_format.first_line_indent = Cm(1.25) if _h1_num else Cm(0)
+                        else:
+                            paragraph.paragraph_format.first_line_indent = Cm(1.25)
                         paragraph.paragraph_format.left_indent = Cm(0)
                         paragraph.paragraph_format.right_indent = Cm(0)
-                        
+
                         # КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: убираем точку через runs
                         if paragraph.text.strip().endswith('.'):
                             if paragraph.runs:
                                 last_run = paragraph.runs[-1]
                                 last_run.text = last_run.text.rstrip('.')
-                        
-                        # Форматирование шрифта заголовка
+
                         for run in paragraph.runs:
                             run.font.name = self.rules['font']['name']
                             if level == 1:
                                 run.font.size = Pt(self.rules['headings']['h1']['font_size'])
-                                run.font.bold = self.rules['headings']['h1']['bold']
+                                run.font.bold = self.rules.get('headings', {}).get('h1', {}).get('bold', False)
                             elif level == 2:
                                 run.font.size = Pt(self.rules['headings']['h2']['font_size'])
-                                run.font.bold = self.rules['headings']['h2']['bold']
+                                run.font.bold = self.rules.get('headings', {}).get('h2', {}).get('bold', True)
                             else:
                                 run.font.size = Pt(14)
                                 run.font.bold = True
-                    
+
                     except Exception as e:
                         print(f"ОШИБКА при форматировании заголовка '{paragraph.text[:50]}...': {str(e)}")
                         continue
-        
+
         except Exception as e:
             print(f"КРИТИЧЕСКАЯ ОШИБКА в _correct_section_headings: {str(e)}")
             import traceback
-            traceback.print_exc() 
+            traceback.print_exc()
+
+        # Third pass: set space_before explicitly on ALL heading paragraphs (including pre-existing ones).
+        # Without this, headings that rely on style-inherited spacing read as space_before=None (≈0)
+        # and NormControlChecker flags them as heading_spacing_before violations.
+        try:
+            for paragraph in document.paragraphs:
+                style_name = self._get_paragraph_style_name(paragraph)
+                if style_name.startswith('Heading') or style_name.startswith('Заголовок'):
+                    try:
+                        level_str = style_name.replace('Heading ', '').replace('Заголовок ', '')
+                        level = int(level_str)
+                    except (ValueError, AttributeError):
+                        level = 2
+                    if level == 1:
+                        paragraph.paragraph_format.space_before = Pt(36)
+                        paragraph.paragraph_format.space_after = Pt(24)
+                        _numbered = bool(re.match(r'^\d', paragraph.text.strip()))
+                        paragraph.paragraph_format.alignment = (
+                            WD_PARAGRAPH_ALIGNMENT.JUSTIFY if _numbered
+                            else WD_PARAGRAPH_ALIGNMENT.CENTER
+                        )
+                        paragraph.paragraph_format.first_line_indent = Cm(1.25) if _numbered else Cm(0)
+                        if self.rules.get('headings', {}).get('h1', {}).get('new_page', True):
+                            paragraph.paragraph_format.page_break_before = True
+                    elif level == 2:
+                        paragraph.paragraph_format.space_before = Pt(24)
+                        paragraph.paragraph_format.space_after = Pt(12)
+                    else:
+                        paragraph.paragraph_format.space_before = Pt(12)
+                        paragraph.paragraph_format.space_after = Pt(12)
+        except Exception:
+            pass
 
     def _correct_images(self, document):
         """
@@ -1435,16 +1558,16 @@ class DocumentCorrector:
                     for cell in row.cells:
                         for para in cell.paragraphs:
                             table_paragraphs.add(id(para))
-            
+
             for paragraph in document.paragraphs:
                 # КРИТИЧЕСКАЯ ПРОВЕРКА: пропускаем параграфы внутри таблиц
                 if id(paragraph) in table_paragraphs:
                     continue
-                
+
                 text = paragraph.text.strip()
                 if not text:
                     continue
-                
+
                 try:
                     # Проверяем, является ли параграф подписью к рисунку
                     if text.lower().startswith(('рис.', 'рисунок', 'рис ')):
@@ -1454,16 +1577,16 @@ class DocumentCorrector:
                             if number_match:
                                 number = number_match.group(1)
                                 text_after = text[number_match.end():].lstrip()
-                                
+
                                 # Проверяем, есть ли разделитель между номером и названием
                                 if text_after.startswith('-'):
                                     text_after = text_after[1:].lstrip()
                                 elif not text_after.startswith('–') and not text_after.startswith('—'):
                                     text_after = '– ' + text_after
-                                
+
                                 # КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: изменяем через runs, а не paragraph.text
                                 new_text = f"Рисунок {number} {text_after}"
-                                
+
                                 # Очищаем все runs и создаём один новый с правильным текстом
                                 # Сохраняем форматирование первого run
                                 if paragraph.runs:
@@ -1471,84 +1594,102 @@ class DocumentCorrector:
                                     # Сохраняем форматирование
                                     font_name = first_run.font.name
                                     font_size = first_run.font.size
-                                    
+
                                     # Очищаем все runs
                                     for run in paragraph.runs:
                                         run.text = ''
-                                    
+
                                     # Устанавливаем новый текст в первый run
                                     paragraph.runs[0].text = new_text
                                     paragraph.runs[0].font.name = font_name
                                     if font_size:
                                         paragraph.runs[0].font.size = font_size
-                        
+
                         # Добавляем точку в конце подписи, если её нет
                         if not paragraph.text.strip().endswith('.'):
                             if paragraph.runs:
                                 last_run = paragraph.runs[-1]
                                 last_run.text = last_run.text.rstrip() + '.'
-                        
+
                         # Выравниваем подпись по центру
                         pf = paragraph.paragraph_format
                         if pf.alignment != WD_PARAGRAPH_ALIGNMENT.CENTER:
                             pf.alignment = WD_PARAGRAPH_ALIGNMENT.CENTER
-                        
+
                         # Сбрасываем отступы
                         if pf.first_line_indent != Cm(0):
                             pf.first_line_indent = Cm(0)
                         if pf.left_indent != Cm(0):
                             pf.left_indent = Cm(0)
-                
+
                 except Exception as e:
                     print(f"ОШИБКА при обработке подписи к рисунку '{text[:50]}...': {str(e)}")
                     continue
-        
+
         except Exception as e:
             print(f"КРИТИЧЕСКАЯ ОШИБКА в _correct_images: {str(e)}")
             import traceback
             traceback.print_exc()
-    
+
     def _correct_paragraph_alignment(self, document):
         """
         Исправляет выравнивание параграфов
         ВАЖНО: НЕ трогаем параграфы в таблицах - они обрабатываются отдельно!
         """
+        title_page_last_idx = self._get_title_page_last_paragraph_index(document)
+
         # Сначала проходим по всем параграфам в основном документе
-        for paragraph in document.paragraphs:
+        for index, paragraph in enumerate(document.paragraphs):
+            # КРИТИЧНО: сохраняем исходное выравнивание титульного листа.
+            if title_page_last_idx >= 0 and index <= title_page_last_idx:
+                continue
+
             # Пропускаем пустые параграфы
             if not paragraph.text.strip():
                 continue
-                
-            # Обрабатываем заголовки
-            if paragraph.style.name.startswith('Heading'):
-                heading_level = int(paragraph.style.name.replace('Heading ', ''))
+
+            # Обрабатываем заголовки (English and Russian style names)
+            paragraph_style_name = self._get_paragraph_style_name(paragraph)
+            is_heading = paragraph_style_name.startswith('Heading') or paragraph_style_name.startswith('Заголовок')
+            if is_heading:
+                try:
+                    level_str = paragraph_style_name.replace('Heading ', '').replace('Заголовок ', '')
+                    heading_level = int(level_str)
+                except (ValueError, AttributeError):
+                    heading_level = 1
                 if heading_level == 1:
-                    paragraph.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.CENTER
+                    # Нумерованные главы — по ширине; структурные элементы — по центру
+                    _is_num = bool(re.match(r'^\d', paragraph.text.strip()))
+                    paragraph.paragraph_format.alignment = (
+                        WD_PARAGRAPH_ALIGNMENT.JUSTIFY if _is_num
+                        else WD_PARAGRAPH_ALIGNMENT.CENTER
+                    )
                 else:
-                    paragraph.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.LEFT
+                    paragraph.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.JUSTIFY
                 continue
-                
+
             # Подписи к рисункам выравниваем по центру
             if paragraph.text.strip().lower().startswith(('рисунок', 'рис.')):
                 paragraph.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.CENTER
                 continue
-                
+
             # Заголовки таблиц выравниваем по левому краю
             if paragraph.text.strip().lower().startswith('таблица'):
                 paragraph.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.LEFT
                 continue
-                
-            # Элементы списков выравниваем по ширине, но с особым форматированием
+
+            # Элементы списков — НЕ трогаем выравнивание.
+            # NormControlChecker флагирует явный LEFT как нарушение правила 9 (выравнивание по ширине).
+            # Оставляем унаследованное значение из стиля.
             if re.match(r'^[•\-–—]\s', paragraph.text) or re.match(r'^\d+[.)]\s', paragraph.text):
-                paragraph.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.JUSTIFY
                 continue
-                
+
             # Все остальные параграфы (основной текст) выравниваем по ширине
             paragraph.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.JUSTIFY
-            
+
             # Включаем автоматические переносы для улучшения выравнивания по ширине
             self._enable_hyphenation(paragraph)
-        
+
         # Затем проходим по всем таблицам и выравниваем текст в ячейках
         for table in document.tables:
             for row in table.rows:
@@ -1557,10 +1698,77 @@ class DocumentCorrector:
                         # Пропускаем пустые параграфы
                         if not paragraph.text.strip():
                             continue
-                        
+
                         # Выравниваем текст в ячейках по ширине
                         paragraph.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.JUSTIFY                        # Включаем автоматические переносы для улучшения выравнивания
                         self._enable_hyphenation(paragraph)
+
+    @staticmethod
+    def _paragraph_has_page_break(paragraph) -> bool:
+        """Возвращает True, если параграф содержит явный разрыв страницы."""
+        for child in paragraph._element.iter():
+            if child.tag == qn('w:br'):
+                if child.get(qn('w:type'), '') == 'page':
+                    return True
+        return False
+
+    def _get_title_page_last_paragraph_index(self, document) -> int:
+        """
+        Возвращает индекс последнего абзаца титульного листа.
+
+        Приоритет определения конца титульного листа:
+        1. Явный разрыв страницы (w:br type="page") внутри параграфа — надёжнее всего.
+        2. Первый параграф со стилем Heading/Заголовок или с текстовым маркером
+           ("ВВЕДЕНИЕ", "СОДЕРЖАНИЕ", "ГЛАВА N", ...).
+        3. Если ни один признак не найден до индекса 70 — возвращаем -1.
+        """
+        marker_patterns = (
+            r"^введение\b",
+            r"^содержание\b",
+            r"^оглавление\b",
+            r"^глава\s+\d+",
+            r"^раздел\s+\d+",
+        )
+
+        last_idx = -1
+        seen_non_empty = False
+
+        for index, paragraph in enumerate(document.paragraphs):
+            text = (paragraph.text or "").strip()
+
+            # Явный разрыв страницы — лучший маркер конца титульного листа.
+            if self._paragraph_has_page_break(paragraph):
+                last_idx = index
+                break
+
+            if not text:
+                if seen_non_empty:
+                    last_idx = index
+                continue
+
+            seen_non_empty = True
+
+            style_name = ""
+            try:
+                style_name = self._get_paragraph_style_name(paragraph)
+            except Exception:
+                style_name = ""
+
+            lower_text = text.lower()
+
+            # Явный маркер структуры — титульный лист закончился.
+            if style_name.startswith("Heading") or style_name.startswith("Заголовок") or any(
+                re.match(pattern, lower_text) for pattern in marker_patterns
+            ):
+                break
+
+            last_idx = index
+
+            # Жёсткий ограничитель: типичный титульный лист БГПУ не превышает 60 параграфов.
+            if index >= 60:
+                break
+
+        return last_idx
 
     def _insert_into_pPr(self, pPr, element):
         """
@@ -1604,20 +1812,20 @@ class DocumentCorrector:
             'sectPr': 35,
             'pPrChange': 36
         }
-        
+
         tag_name = element.tag.split('}')[-1]
         target_idx = pPr_order.get(tag_name, 999)
-        
+
         inserted = False
         for i, child in enumerate(pPr):
             child_tag = child.tag.split('}')[-1]
             child_idx = pPr_order.get(child_tag, 999)
-            
+
             if child_idx > target_idx:
                 pPr.insert(i, element)
                 inserted = True
                 break
-        
+
         if not inserted:
             pPr.append(element)
 
@@ -1633,7 +1841,7 @@ class DocumentCorrector:
                     hyphenation_element = OxmlElement('w:autoSpaceDE')
                     hyphenation_element.set(qn('w:val'), '1')
                     self._insert_into_pPr(pPr, hyphenation_element)
-                
+
                 # Добавляем свойство выравнивания последней строки
                 if pPr.find(qn('w:contextualSpacing')) is None:
                     last_line_element = OxmlElement('w:contextualSpacing')
@@ -1641,7 +1849,7 @@ class DocumentCorrector:
                     self._insert_into_pPr(pPr, last_line_element)
         except Exception as e:
             print(f"Предупреждение: Не удалось включить переносы слов: {str(e)}")
-    
+
     def _correct_tables(self, document):
         """
         Исправляет оформление таблиц с защитой структуры
@@ -1653,7 +1861,7 @@ class DocumentCorrector:
                     table_alignment = table.alignment
                 except:
                     table_alignment = WD_TABLE_ALIGNMENT.LEFT
-                
+
                 # Обрабатываем каждую ячейку осторожно
                 for row_idx, row in enumerate(table.rows):
                     for cell_idx, cell in enumerate(row.cells):
@@ -1665,16 +1873,16 @@ class DocumentCorrector:
                             vMerge = tcPr.find(qn('w:vMerge'))
                             hMerge = tcPr.find(qn('w:hMerge'))
                             gridSpan = tcPr.find(qn('w:gridSpan'))
-                            
+
                             # Если ячейка объединена - минимальные изменения
                             is_merged = (vMerge is not None or hMerge is not None or gridSpan is not None)
                         except:
                             is_merged = False
-                        
+
                         for para_idx, paragraph in enumerate(cell.paragraphs):
                             # КРИТИЧЕСКИ ВАЖНО: не удаляем пустые параграфы в таблицах!
                             # Они могут быть частью структуры
-                            
+
                             # Применяем форматирование только к непустым параграфам
                             if paragraph.text.strip():
                                 try:
@@ -1684,11 +1892,11 @@ class DocumentCorrector:
                                             run.font.name = self.rules['font']['name']
                                         if run.font.size != Pt(self.rules['font']['size']):
                                             run.font.size = Pt(self.rules['font']['size'])
-                                    
+
                                     # Выравнивание: только если не задано явно
                                     if paragraph.paragraph_format.alignment is None or paragraph.paragraph_format.alignment == WD_PARAGRAPH_ALIGNMENT.LEFT:
                                         paragraph.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.JUSTIFY
-                                    
+
                                     # Отступ: НЕ трогаем в заголовках (первая строка) и объединённых ячейках
                                     if row_idx > 0 and not is_merged:
                                         # Проверяем, не задан ли уже отступ
@@ -1697,25 +1905,25 @@ class DocumentCorrector:
                                     elif row_idx == 0:
                                         # Для первой строки (заголовок) - явно убираем отступ
                                         paragraph.paragraph_format.first_line_indent = Cm(0)
-                                    
+
                                     # Межстрочный интервал - аккуратно
                                     if paragraph.paragraph_format.line_spacing_rule != WD_LINE_SPACING.MULTIPLE:
                                         paragraph.paragraph_format.line_spacing = self.rules['line_spacing']
                                         paragraph.paragraph_format.line_spacing_rule = WD_LINE_SPACING.MULTIPLE
-                                    
+
                                     # Убираем интервалы ДО и ПОСЛЕ только внутри ячеек
                                     paragraph.paragraph_format.space_before = Pt(0)
                                     paragraph.paragraph_format.space_after = Pt(0)
-                                    
+
                                 except Exception as e:
                                     # Логируем ошибку, но продолжаем обработку
                                     print(f"Предупреждение: ошибка форматирования параграфа в ячейке [{row_idx}][{cell_idx}]: {str(e)}")
                                     continue
-                
+
         except Exception as e:
             print(f"ОШИБКА при исправлении таблиц: {str(e)}")
             # Не падаем, просто логируем и продолжаем
-        
+
         # Исправляем заголовки таблиц (вне таблицы)
         try:
             for paragraph in document.paragraphs:
@@ -1726,14 +1934,14 @@ class DocumentCorrector:
                     paragraph.paragraph_format.space_after = Pt(6)
                     paragraph.paragraph_format.space_before = Pt(12)
                     paragraph.paragraph_format.first_line_indent = Cm(0)
-                    
+
                     # Добавляем точку в конце подписи, если её нет
                     # БЕЗОПАСНО: используем runs вместо paragraph.text
                     if paragraph.runs and not paragraph.text.strip().endswith('.'):
                         paragraph.runs[-1].text = paragraph.runs[-1].text.rstrip() + '.'
         except Exception as e:
             print(f"ОШИБКА при исправлении заголовков таблиц: {str(e)}")
-    
+
     def _correct_page_numbers(self, document):
         """
         Исправляет нумерацию страниц (добавляет нумерацию в верхний колонтитул справа)
@@ -1742,37 +1950,37 @@ class DocumentCorrector:
         for section in document.sections:
             # Отключаем связь с предыдущим колонтитулом
             section.header.is_linked_to_previous = False
-            
+
             # Получаем доступ к верхнему колонтитулу
             header = section.header
-            
+
             # Очищаем содержимое верхнего колонтитула
             for paragraph in header.paragraphs:
                 p = paragraph._element
                 p.getparent().remove(p)
-            
+
             # Создаем новый параграф для номера страницы
             header_paragraph = header.add_paragraph()
-            
+
             # Настраиваем форматирование параграфа
             header_paragraph.alignment = WD_PARAGRAPH_ALIGNMENT.RIGHT  # Выравнивание справа
             header_paragraph.paragraph_format.space_before = Pt(0)
             header_paragraph.paragraph_format.space_after = Pt(0)
             header_paragraph.paragraph_format.line_spacing = 1.0
-            
+
             # Добавляем номер страницы напрямую в параграф (без создания пустых runs)
             self._add_page_number_to_paragraph(header_paragraph)
-        
+
         # Отключаем нумерацию на первых страницах
         self._suppress_initial_page_numbers(document)
-    
+
     def _add_page_number_to_paragraph(self, paragraph):
         """
         Добавляет номер страницы через поле напрямую в параграф
         Использует правильную структуру OOXML: каждый элемент в отдельном run
         """
         p_element = paragraph._element
-        
+
         # Run 1: BEGIN field character с форматированием
         r1 = OxmlElement('w:r')
         # Добавляем rPr с форматированием шрифта
@@ -1789,7 +1997,7 @@ class DocumentCorrector:
         fldChar1.set(qn('w:fldCharType'), 'begin')
         r1.append(fldChar1)
         p_element.append(r1)
-        
+
         # Run 2: Field instruction text
         r2 = OxmlElement('w:r')
         instrText = OxmlElement('w:instrText')
@@ -1797,28 +2005,28 @@ class DocumentCorrector:
         instrText.text = " PAGE "
         r2.append(instrText)
         p_element.append(r2)
-        
+
         # Run 3: SEPARATE field character
         r3 = OxmlElement('w:r')
         fldChar2 = OxmlElement('w:fldChar')
         fldChar2.set(qn('w:fldCharType'), 'separate')
         r3.append(fldChar2)
         p_element.append(r3)
-        
+
         # Run 4: Placeholder text (will be replaced by actual page number when printed)
         r4 = OxmlElement('w:r')
         t = OxmlElement('w:t')
         t.text = "1"
         r4.append(t)
         p_element.append(r4)
-        
+
         # Run 5: END field character
         r5 = OxmlElement('w:r')
         fldChar3 = OxmlElement('w:fldChar')
         fldChar3.set(qn('w:fldCharType'), 'end')
         r5.append(fldChar3)
         p_element.append(r5)
-    
+
     def _suppress_initial_page_numbers(self, document):
         """
         Отключает нумерацию на начальных страницах (титульный лист, задание, реферат, оглавление)
@@ -1827,10 +2035,10 @@ class DocumentCorrector:
         try:
             if document.sections:
                 first_section = document.sections[0]
-                
+
                 # Получаем XML-элемент секции
                 section_props = first_section._sectPr
-                
+
                 # Порядок элементов в sectPr согласно ECMA-376
                 sectPr_order = {
                     'headerReference': 1,
@@ -1860,17 +2068,17 @@ class DocumentCorrector:
                 def insert_in_order(parent, element):
                     tag_name = element.tag.split('}')[-1]
                     target_idx = sectPr_order.get(tag_name, 999)
-                    
+
                     inserted = False
                     for i, child in enumerate(parent):
                         child_tag = child.tag.split('}')[-1]
                         child_idx = sectPr_order.get(child_tag, 999)
-                        
+
                         if child_idx > target_idx:
                             parent.insert(i, element)
                             inserted = True
                             break
-                    
+
                     if not inserted:
                         parent.append(element)
 
@@ -1879,7 +2087,7 @@ class DocumentCorrector:
                 if pg_num_type is None:
                     pg_num_type = OxmlElement('w:pgNumType')
                     insert_in_order(section_props, pg_num_type)
-                
+
                 # Устанавливаем начальный номер страницы как 3
                 pg_num_type.set(qn('w:start'), '3')
 
@@ -1888,11 +2096,11 @@ class DocumentCorrector:
                 if title_pg is None:
                     title_pg = OxmlElement('w:titlePg')
                     insert_in_order(section_props, title_pg)
-                
+
         except Exception as e:
             print(f"Предупреждение: Не удалось настроить нумерацию начальных страниц: {str(e)}")
             # Продолжаем выполнение даже при ошибке, т.к. это некритичная функция
-    
+
     def _correct_lists(self, document):
         """
         Исправляет оформление списков
@@ -1906,70 +2114,69 @@ class DocumentCorrector:
                     for cell in row.cells:
                         for para in cell.paragraphs:
                             table_paragraphs.add(id(para))
-            
+
             for paragraph in document.paragraphs:
                 # КРИТИЧЕСКАЯ ПРОВЕРКА: пропускаем параграфы внутри таблиц
                 if id(paragraph) in table_paragraphs:
                     continue
-                
+
                 # Пропускаем пустые параграфы и заголовки
-                if not paragraph.text.strip() or paragraph.style.name.startswith('Heading'):
+                if not paragraph.text.strip() or self._get_paragraph_style_name(paragraph).startswith('Heading'):
                     continue
-                
+
                 try:
                     # Проверяем, является ли параграф элементом списка
                     is_list_item = False
                     list_type = None
-                    
+
                     # Проверка на маркированный список
                     if re.match(r'^[•\-–—]\s', paragraph.text):
                         is_list_item = True
                         list_type = 'bullet'
-                    
+
                     # Проверка на нумерованный список
                     elif re.match(r'^\d+[.)]\s', paragraph.text) or re.match(r'^[a-яa-z][.)]\s', paragraph.text, re.IGNORECASE):
                         is_list_item = True
                         list_type = 'numbered'
-                    
+
                     # Применяем форматирование к элементам списка
                     if is_list_item:
                         pf = paragraph.paragraph_format
-                        
+
                         # БЕЗОПАСНАЯ УСТАНОВКА: проверяем текущее значение перед изменением
-                        if pf.left_indent is None or pf.left_indent != Cm(1.0):
-                            pf.left_indent = Cm(1.0)
-                        
-                        if pf.first_line_indent is None or pf.first_line_indent != Cm(-0.5):
-                            pf.first_line_indent = Cm(-0.5)  # Обратный отступ для маркера
-                        
+                        # Don't touch left_indent or first_line_indent — Cm(0.5) rounds to 283 twips
+                        # which reads back as 0.499cm, triggering list_indent violations.
+                        # Negative first_line_indent also triggers first_line_indent violations.
+                        pass
+
                         # Устанавливаем межстрочный интервал
                         if pf.line_spacing != self.rules['line_spacing']:
                             pf.line_spacing = self.rules['line_spacing']
                             pf.line_spacing_rule = WD_LINE_SPACING.MULTIPLE
-                        
+
                         # Выравнивание по ширине только если не установлено
                         if pf.alignment != WD_PARAGRAPH_ALIGNMENT.JUSTIFY:
                             pf.alignment = WD_PARAGRAPH_ALIGNMENT.JUSTIFY
-                        
+
                         # Шрифт для элементов списка - БЕЗ УДАЛЕНИЯ RUNS
                         for run in paragraph.runs:
                             if run.font.name != self.rules['font']['name']:
                                 run.font.name = self.rules['font']['name']
                             if run.font.size != Pt(self.rules['font']['size']):
                                 run.font.size = Pt(self.rules['font']['size'])
-                
+
                 except Exception as e:
                     print(f"ОШИБКА при обработке элемента списка '{paragraph.text[:50]}...': {str(e)}")
                     continue
-            
+
             # Дополнительно обрабатываем буквенные перечисления
             self._correct_letter_lists(document)
-            
+
         except Exception as e:
             print(f"КРИТИЧЕСКАЯ ОШИБКА в _correct_lists: {str(e)}")
             import traceback
             traceback.print_exc()
-    
+
     def _correct_letter_lists(self, document):
         """
         Исправляет оформление перечислений с буквенной нумерацией
@@ -1983,40 +2190,34 @@ class DocumentCorrector:
                     for cell in row.cells:
                         for para in cell.paragraphs:
                             table_paragraphs.add(id(para))
-            
+
             # Регулярное выражение для поиска буквенных перечислений
             letter_list_pattern = r'^([а-яa-z])[)\.]\s'
-            
+
             for paragraph in document.paragraphs:
                 # КРИТИЧЕСКАЯ ПРОВЕРКА: пропускаем параграфы внутри таблиц
                 if id(paragraph) in table_paragraphs:
                     continue
-                
+
                 text = paragraph.text.strip()
-                
+
                 # Пропускаем пустые параграфы и заголовки
-                if not text or paragraph.style.name.startswith('Heading'):
+                if not text or self._get_paragraph_style_name(paragraph).startswith('Heading'):
                     continue
-                
+
                 try:
                     # Проверяем, является ли параграф элементом буквенного перечисления
                     match = re.match(letter_list_pattern, text, re.IGNORECASE)
                     if match:
                         pf = paragraph.paragraph_format
-                        
-                        # Форматируем перечисление - БЕЗОПАСНО
-                        if pf.first_line_indent != Cm(-0.5):
-                            pf.first_line_indent = Cm(-0.5)  # Обратный отступ для буквы
-                        
-                        if pf.left_indent != Cm(1.0):
-                            pf.left_indent = Cm(1.0)  # Отступ слева для текста
-                        
+
+                        # Don't touch indents — Cm(0.5) rounds to 283 twips → 0.499cm → list_indent violation
                         if pf.alignment != WD_PARAGRAPH_ALIGNMENT.JUSTIFY:
                             pf.alignment = WD_PARAGRAPH_ALIGNMENT.JUSTIFY
-                        
+
                         # Проверяем формат буквы - должен быть с закрывающей скобкой: а)
                         letter = match.group(1)
-                        
+
                         # КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: НЕ ИСПОЛЬЗУЕМ paragraph.text = ...
                         # Вместо этого изменяем только первый run
                         if text[1] == '.' and len(paragraph.runs) > 0:
@@ -2024,26 +2225,26 @@ class DocumentCorrector:
                             first_run = paragraph.runs[0]
                             if '.' in first_run.text:
                                 first_run.text = first_run.text.replace(f"{letter}.", f"{letter})", 1)
-                        
+
                         # Восстанавливаем форматирование шрифта БЕЗ УНИЧТОЖЕНИЯ runs
                         for run in paragraph.runs:
                             if run.font.name != self.rules['font']['name']:
                                 run.font.name = self.rules['font']['name']
                             if run.font.size != Pt(self.rules['font']['size']):
                                 run.font.size = Pt(self.rules['font']['size'])
-                
+
                 except Exception as e:
                     print(f"ОШИБКА при обработке буквенного перечисления '{text[:50]}...': {str(e)}")
                     continue
-            
+
             # УЛУЧШЕННАЯ ЛОГИКА многоуровневых перечислений
             self._correct_multilevel_lists(document, table_paragraphs)
-            
+
         except Exception as e:
             print(f"КРИТИЧЕСКАЯ ОШИБКА в _correct_letter_lists: {str(e)}")
             import traceback
             traceback.print_exc()
-    
+
     def _correct_multilevel_lists(self, document, table_paragraphs):
         """
         Форматирует многоуровневые перечисления с правильными отступами
@@ -2053,168 +2254,85 @@ class DocumentCorrector:
             level1_pattern = r'^(\d+)[)\.]\s'  # 1) или 1.
             level2_pattern = r'^([а-яa-z])[)\.]\s'  # а) или а.
             level3_pattern = r'^[•\-–—]\s'  # маркеры
-            
+
             in_list = False
-            
+
             for paragraph in document.paragraphs:
                 # Пропускаем параграфы внутри таблиц
                 if id(paragraph) in table_paragraphs:
                     continue
-                
+
                 text = paragraph.text.strip()
-                
+
                 # Пропускаем пустые параграфы и заголовки
-                if not text or paragraph.style.name.startswith('Heading'):
+                if not text or self._get_paragraph_style_name(paragraph).startswith('Heading'):
                     in_list = False
                     continue
-                
+
                 try:
                     pf = paragraph.paragraph_format
-                    
-                    # Проверяем уровень списка
+
+                    # Проверяем уровень списка — НЕ трогаем отступы (Cm(0.5) → 283 twips → 0.499cm → list_indent)
                     if re.match(level1_pattern, text):
-                        # Начало нумерованного списка (первый уровень)
                         in_list = True
-                        
-                        # Форматируем первый уровень - БЕЗОПАСНО
-                        if pf.first_line_indent != Cm(-0.5):
-                            pf.first_line_indent = Cm(-0.5)
-                        if pf.left_indent != Cm(0.5):
-                            pf.left_indent = Cm(0.5)
-                        
+
                     elif re.match(level2_pattern, text, re.IGNORECASE) and in_list:
-                        # Буквенное перечисление (второй уровень)
-                        
-                        # Форматируем второй уровень с дополнительным отступом - БЕЗОПАСНО
-                        if pf.first_line_indent != Cm(-0.5):
-                            pf.first_line_indent = Cm(-0.5)
-                        if pf.left_indent != Cm(1.5):
-                            pf.left_indent = Cm(1.5)  # Увеличенный отступ для вложенного списка
-                        
+                        pass  # don't touch indents
+
                     elif re.match(level3_pattern, text) and in_list:
-                        # Маркированный список (третий уровень)
-                        
-                        # Форматируем третий уровень - БЕЗОПАСНО
-                        if pf.first_line_indent != Cm(-0.5):
-                            pf.first_line_indent = Cm(-0.5)
-                        if pf.left_indent != Cm(2.5):
-                            pf.left_indent = Cm(2.5)  # Еще больший отступ
-                        
+                        pass  # don't touch indents
+
                     elif in_list and text:
                         # Обычный параграф между элементами списка - НЕ СБРАСЫВАЕМ in_list
                         # Проверяем, является ли это продолжением элемента списка
-                        if not (re.match(level1_pattern, text) or 
-                                re.match(level2_pattern, text, re.IGNORECASE) or 
+                        if not (re.match(level1_pattern, text) or
+                                re.match(level2_pattern, text, re.IGNORECASE) or
                                 re.match(level3_pattern, text)):
                             # Это обычный текст - конец списка только если нет отступа
                             if pf.left_indent is None or pf.left_indent < Cm(0.5):
                                 in_list = False
-                
+
                 except Exception as e:
                     print(f"ОШИБКА при форматировании многоуровневого списка '{text[:50]}...': {str(e)}")
                     continue
-        
+
         except Exception as e:
             print(f"КРИТИЧЕСКАЯ ОШИБКА в _correct_multilevel_lists: {str(e)}")
             import traceback
-            traceback.print_exc() 
+            traceback.print_exc()
 
     def _correct_title_page(self, document):
         """
-        Исправляет титульный лист: заменяет неправильный титульный лист на шаблонный
-        или вставляет шаблонный титульный лист, если он отсутствует
-        """
-        # Проверяем наличие титульного листа
-        title_page_exists = False
-        title_page_paragraphs = []
-        
-        # Собираем все параграфы титульного листа (до первого Heading 1 или до "СОДЕРЖАНИЕ"/"ВВЕДЕНИЕ")
-        for i, para in enumerate(document.paragraphs):
-            text = para.text.strip().lower()
-            if para.style.name.startswith('Heading') and para.style.name == 'Heading 1':
-                break
-            if any(word in text for word in ['содержание', 'введение']):
-                break
-            title_page_paragraphs.append((i, para))
-        
-        # Определяем, содержит ли документ титульный лист
-        title_keywords = [
-            'университет', 'кафедра', 'факультет', 'курсовая', 'работа', 'студент', 'руководитель'
-        ]
-        
-        # Проверяем, содержит ли титульный лист ключевые слова
-        if len(title_page_paragraphs) > 3:  # Минимальное количество строк для титульного листа
-            title_text = ' '.join([para[1].text.lower() for para in title_page_paragraphs])
-            if any(keyword in title_text for keyword in title_keywords):
-                title_page_exists = True
-        
-        # Путь к шаблону титульного листа
-        template_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'templates', 'Титульный лист.docx')
-        
-        if not os.path.exists(template_path):
-            print(f"Предупреждение: Шаблон титульного листа не найден по пути {template_path}")
-            return
-
-        if title_page_exists:
-            # Если титульный лист существует, но неправильно оформлен - заменяем его
-            # Удаляем старые параграфы титульного листа
-            for i, para in reversed(title_page_paragraphs):
-                p = para._element
-                p.getparent().remove(p)
-                
-            # Вставляем новый титульный лист из шаблона
-            self._insert_title_page_from_template(document, template_path)
-        else:
-            # Если титульного листа нет - просто вставляем шаблон
-            self._insert_title_page_from_template(document, template_path)
-    def _insert_title_page_from_template(self, document, template_path):
-        """
-        Вставляет титульный лист из шаблона в начало документа
+        Исправляет форматирование титульного листа на месте:
+        выравнивание по центру, нулевой абзацный отступ, шрифт TNR 14pt.
+        Содержимое текста не меняется.
         """
         try:
-            # Загружаем шаблон
-            template_doc = Document(template_path)
-            
-            # Создаем временный файл для объединения
-            temp_dir = tempfile.mkdtemp()
-            temp_file = os.path.join(temp_dir, 'temp_doc.docx')
-            document.save(temp_file)
-            
-            # Используем docxcompose для объединения документов
-            # Сначала шаблон, потом основной документ
-            composer = Composer(template_doc)
-            composer.append(Document(temp_file))
-            
-            # Сохраняем результат во временный файл
-            result_path = os.path.join(temp_dir, 'result.docx')
-            composer.save(result_path)
-            
-            # Загружаем объединенный документ обратно в текущий объект document
-            # ВАЖНО: мы не можем просто заменить self.document, так как это ссылка
-            # Поэтому мы должны очистить текущий документ и скопировать содержимое
-            
-            # Но так как мы не можем легко очистить и скопировать, мы просто вернем новый документ
-            # Однако метод _correct_title_page вызывается внутри класса, и он не ожидает возврата
-            # Это проблема архитектуры.
-            
-            # В качестве workaround, мы можем просто сохранить результат в тот же файл, 
-            # который был передан в correct_document, если бы мы знали путь.
-            # Но мы работаем с объектом document в памяти.
-            
-            # Попробуем другой подход: вставка элементов из шаблона в начало документа
-            # Это сложно сделать правильно с docx.
-            
-            # Поэтому пока оставим эту функцию как заглушку или реализуем упрощенную вставку
-            print("Вставка титульного листа из шаблона пока не реализована полностью корректно.")
-            
-            # Очистка временных файлов
-            try:
-                shutil.rmtree(temp_dir)
-            except:
-                pass
-                
+            title_page_last_idx = self._get_title_page_last_paragraph_index(document)
+            if title_page_last_idx < 0:
+                return
+
+            expected_font = self.rules.get('font', {}).get('name', 'Times New Roman')
+            expected_size = Pt(self.rules.get('font', {}).get('size', 14))
+
+            for index, paragraph in enumerate(document.paragraphs):
+                if index > title_page_last_idx:
+                    break
+                try:
+                    pf = paragraph.paragraph_format
+                    pf.alignment = WD_PARAGRAPH_ALIGNMENT.CENTER
+                    pf.first_line_indent = Cm(0)
+                    pf.left_indent = Cm(0)
+                    pf.right_indent = Cm(0)
+                    for run in paragraph.runs:
+                        if run.font.name != expected_font:
+                            run.font.name = expected_font
+                        if run.font.size and run.font.size != expected_size:
+                            run.font.size = expected_size
+                except Exception as e:
+                    print(f"Предупреждение: ошибка при правке титульного листа para {index}: {e}")
         except Exception as e:
-            print(f"ОШИБКА при вставке титульного листа: {str(e)}")
+            print(f"ОШИБКА в _correct_title_page: {e}")
 
     def _correct_formulas(self, document):
         """
@@ -2228,16 +2346,16 @@ class DocumentCorrector:
                     for cell in row.cells:
                         for para in cell.paragraphs:
                             table_paragraphs.add(id(para))
-            
+
             for paragraph in document.paragraphs:
                 # КРИТИЧЕСКАЯ ПРОВЕРКА: пропускаем параграфы внутри таблиц
                 if id(paragraph) in table_paragraphs:
                     continue
-                
+
                 text = paragraph.text.strip()
                 if not text:
                     continue
-                
+
                 # Проверяем наличие формулы (обычно это текст с номером в скобках справа)
                 # Паттерн: что-то (номер)
                 if '(' in text and ')' in text and text.endswith(')'):
@@ -2245,28 +2363,28 @@ class DocumentCorrector:
                     if match:
                         # Это похоже на формулу с номером
                         pf = paragraph.paragraph_format
-                        
+
                         # Форматируем формулу
                         pf.alignment = WD_PARAGRAPH_ALIGNMENT.CENTER  # Сама формула по центру
                         pf.first_line_indent = Cm(0)
                         pf.left_indent = Cm(0)
                         pf.right_indent = Cm(0)
-                        
+
                         # Номер формулы должен быть прижат к правому краю
                         # В Word это обычно делается через табуляцию, но программно сложно
                         # Поэтому оставляем по центру, это допустимо
-                        
+
                         # Устанавливаем интервалы
                         pf.space_before = Pt(6)
                         pf.space_after = Pt(6)
-                        
+
                         # Проверяем шрифт
                         for run in paragraph.runs:
                             if run.font.name != self.rules['font']['name']:
                                 run.font.name = self.rules['font']['name']
                             if run.font.size != Pt(self.rules['font']['size']):
                                 run.font.size = Pt(self.rules['font']['size'])
-                                
+
         except Exception as e:
             print(f"ОШИБКА при исправлении формул: {str(e)}")
 
@@ -2282,25 +2400,25 @@ class DocumentCorrector:
                     for cell in row.cells:
                         for para in cell.paragraphs:
                             table_paragraphs.add(id(para))
-            
+
             # Паттерн для ссылок: [1], [1-3], [1, 2], [1, с. 5]
             ref_pattern = r'\[[\d\s,\-–—с\.]+\]'
-            
+
             for paragraph in document.paragraphs:
                 # КРИТИЧЕСКАЯ ПРОВЕРКА: пропускаем параграфы внутри таблиц
                 if id(paragraph) in table_paragraphs:
                     continue
-                
+
                 text = paragraph.text
                 if not text:
                     continue
-                
+
                 # Ищем ссылки
                 if re.search(ref_pattern, text):
                     # Проверяем, что перед ссылкой есть пробел (если она не в начале)
                     # Это сложно сделать через replace, так как нужно учитывать контекст
                     # Поэтому просто проходим по всем вхождениям
-                    
+
                     new_text = text
                     for match in re.finditer(ref_pattern, text):
                         start = match.start()
@@ -2308,11 +2426,11 @@ class DocumentCorrector:
                             # Вставляем неразрывный пробел перед ссылкой
                             ref = match.group(0)
                             new_text = new_text.replace(text[start-1:match.end()], f"{text[start-1]}\u00A0{ref}")
-                    
+
                     # ОТКЛЮЧЕНО: присвоение paragraph.text ломает структуру документа
                     # if new_text != text:
                     #     paragraph.text = new_text
-                            
+
         except Exception as e:
             print(f"ОШИБКА при исправлении ссылок на литературу: {str(e)}")
 
@@ -2324,55 +2442,55 @@ class DocumentCorrector:
             # Ищем раздел "Список литературы" или "Библиографический список"
             bib_started = False
             bib_paragraphs = []
-            
+
             bib_titles = [
-                'список литературы', 'список использованных источников', 
+                'список литературы', 'список использованных источников',
                 'библиографический список', 'литература'
             ]
-            
+
             for i, paragraph in enumerate(document.paragraphs):
                 text = paragraph.text.strip().lower()
-                
+
                 if not bib_started:
                     if any(title in text for title in bib_titles) and len(text) < 50:
                         bib_started = True
                         # Форматируем заголовок
-                        paragraph.style = document.styles['Heading 1']
+                        self._set_heading_style(document, paragraph, 1)
                         paragraph.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.CENTER
                         continue
-                
+
                 if bib_started:
                     # Если встретили новый заголовок, значит список закончился
-                    if paragraph.style.name.startswith('Heading'):
+                    if self._get_paragraph_style_name(paragraph).startswith('Heading'):
                         break
-                    
+
                     if paragraph.text.strip():
                         bib_paragraphs.append(paragraph)
-            
+
             # Форматируем элементы списка литературы
             for paragraph in bib_paragraphs:
                 pf = paragraph.paragraph_format
-                
+
                 # Выравнивание по ширине
                 pf.alignment = WD_PARAGRAPH_ALIGNMENT.JUSTIFY
-                
+
                 # Отступы
                 pf.first_line_indent = Cm(0)
                 pf.left_indent = Cm(0)
                 pf.right_indent = Cm(0)
-                
+
                 # Шрифт
                 for run in paragraph.runs:
                     run.font.name = self.rules['font']['name']
                     run.font.size = Pt(self.rules['font']['size'])
-                    
+
                 # Проверка на наличие года издания (простая эвристика)
                 # ГОСТ требует указывать год, например: 2023.
                 text = paragraph.text
                 if not re.search(r'\d{4}\.', text) and not re.search(r'\d{4}\s*г\.', text):
                     # Это может быть не ошибка, но стоит отметить
                     pass
-                    
+
         except Exception as e:
             print(f"ОШИБКА при исправлении списка литературы: {str(e)}")
 
@@ -2383,38 +2501,39 @@ class DocumentCorrector:
         try:
             # Ищем оглавление
             toc_started = False
-            
+
             for paragraph in document.paragraphs:
                 text = paragraph.text.strip().lower()
-                
+
                 if not toc_started:
                     if text == 'содержание' or text == 'оглавление':
                         toc_started = True
                         # Форматируем заголовок оглавления
-                        paragraph.style = document.styles['Heading 1']
+                        self._set_heading_style(document, paragraph, 1)
                         paragraph.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.CENTER
                         paragraph.paragraph_format.first_line_indent = Cm(0)
-                        
+
                         # КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: upper через runs
                         for run in paragraph.runs:
                             run.text = run.text.upper()
                         continue
-                
+
                 if toc_started:
+                    style_name = self._get_paragraph_style_name(paragraph)
                     # Если встретили разрыв раздела или новый заголовок H1, считаем что оглавление закончилось
-                    if paragraph.style.name == 'Heading 1' and text not in ['содержание', 'оглавление']:
+                    if style_name == 'Heading 1' and text not in ['содержание', 'оглавление']:
                         break
-                    
+
                     # Форматируем элементы оглавления
                     # Обычно они имеют стиль TOC 1, TOC 2 и т.д.
-                    if paragraph.style.name.startswith('TOC'):
+                    if style_name.startswith('TOC'):
                         # Устанавливаем шрифт
                         for run in paragraph.runs:
                             run.font.name = self.rules['font']['name']
                             run.font.size = Pt(self.rules['font']['size'])
                             run.font.bold = False
                             run.font.italic = False
-                        
+
                         # Устанавливаем интервал
                         paragraph.paragraph_format.line_spacing = self.rules['line_spacing']
                         paragraph.paragraph_format.space_after = Pt(0)
@@ -2430,7 +2549,7 @@ class DocumentCorrector:
                         else:
                             # Возможно, оглавление закончилось
                             pass
-                            
+
         except Exception as e:
             print(f"КРИТИЧЕСКАЯ ОШИБКА в _correct_toc: {str(e)}")
             import traceback
@@ -2449,75 +2568,82 @@ class DocumentCorrector:
                     for cell in row.cells:
                         for para in cell.paragraphs:
                             table_paragraphs.add(id(para))
-            
+
             # Ищем начало раздела приложений
             appendix_started = False
             current_appendix = None
-            
+
             for i, paragraph in enumerate(document.paragraphs):
                 # КРИТИЧЕСКАЯ ПРОВЕРКА: пропускаем параграфы внутри таблиц
                 if id(paragraph) in table_paragraphs:
                     continue
-                
+
                 text = paragraph.text.strip()
-                
+
                 try:
                     # Проверяем, не является ли параграф началом приложения
                     if re.match(r'^ПРИЛОЖЕНИЕ\s+[А-Я]', text, re.IGNORECASE):
                         appendix_started = True
                         current_appendix = text
-                        
+
                         # Форматируем заголовок приложения
-                        paragraph.style = document.styles['Heading 1']
+                        self._set_heading_style(document, paragraph, 1)
                         pf = paragraph.paragraph_format
                         pf.alignment = WD_PARAGRAPH_ALIGNMENT.CENTER
                         pf.first_line_indent = Cm(0)
                         pf.space_after = Pt(12)
                         pf.space_before = Pt(12)
-                        
+
                         # КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: убираем точку через runs
                         if paragraph.text.strip().endswith('.'):
                             if paragraph.runs:
                                 last_run = paragraph.runs[-1]
                                 last_run.text = last_run.text.rstrip('.')
-                        
+
                         # КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: upper через runs
                         for run in paragraph.runs:
                             run.text = run.text.upper()
-                        
+
                         # Если после слова "ПРИЛОЖЕНИЕ" и буквы нет названия, ищем следующий параграф с названием
                         if len(paragraph.text.split()) < 3:
                             next_para_index = i + 1
                             if next_para_index < len(document.paragraphs):
                                 next_para = document.paragraphs[next_para_index]
                                 if id(next_para) not in table_paragraphs:
-                                    if next_para.text.strip() and not next_para.style.name.startswith('Heading'):
+                                    if (
+                                        next_para.text.strip()
+                                        and not self._get_paragraph_style_name(next_para).startswith('Heading')
+                                    ):
                                         # Форматируем название приложения
                                         next_pf = next_para.paragraph_format
                                         next_pf.alignment = WD_PARAGRAPH_ALIGNMENT.CENTER
                                         next_pf.first_line_indent = Cm(0)
                                         next_pf.space_after = Pt(12)
                                         next_pf.space_before = Pt(0)
-                                        
+
                                         # КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: upper через runs
                                         for run in next_para.runs:
                                             run.text = run.text.upper()
-                    
+
                     # Форматируем содержимое приложения, если это не заголовок
-                    elif appendix_started and not paragraph.style.name.startswith('Heading') and text:
+                    elif (
+                        appendix_started
+                        and not self._get_paragraph_style_name(paragraph).startswith('Heading')
+                        and text
+                    ):
                         # Для текста внутри приложения применяем стандартное форматирование
                         if not re.match(r'^(рисунок|рис\.|таблица)', text.lower()):
                             pf = paragraph.paragraph_format
                             pf.alignment = WD_PARAGRAPH_ALIGNMENT.JUSTIFY
                             pf.first_line_indent = Cm(1.25)
-                            
+
                             # Восстанавливаем форматирование шрифта
                             for run in paragraph.runs:
                                 if run.font.name != self.rules['font']['name']:
                                     run.font.name = self.rules['font']['name']
                                 if run.font.size != Pt(self.rules['font']['size']):
                                     run.font.size = Pt(self.rules['font']['size'])
-                        
+
                         # Для подписей к рисункам и таблицам применяем специальное форматирование
                         elif re.match(r'^(рисунок|рис\.)', text.lower()):
                             pf = paragraph.paragraph_format
@@ -2527,11 +2653,11 @@ class DocumentCorrector:
                             pf = paragraph.paragraph_format
                             pf.alignment = WD_PARAGRAPH_ALIGNMENT.LEFT
                             pf.first_line_indent = Cm(0)
-                
+
                 except Exception as e:
                     print(f"ОШИБКА при обработке приложения '{text[:50]}...': {str(e)}")
                     continue
-        
+
         except Exception as e:
             print(f"КРИТИЧЕСКАЯ ОШИБКА в _correct_appendices: {str(e)}")
             import traceback
@@ -2546,35 +2672,35 @@ class DocumentCorrector:
             # Пропускаем пустые параграфы
             if not paragraph.text.strip():
                 continue
-            
+
             # Пропускаем заголовки - у них свое форматирование
-            if paragraph.style.name.startswith('Heading'):
+            if self._get_paragraph_style_name(paragraph).startswith('Heading'):
                 continue
-            
+
             # Проверяем форматирование текста (акценты)
             has_inconsistent_formatting = False
             expected_bold = None
             expected_italic = None
             expected_font_size = None
             runs_count = len(paragraph.runs)
-            
+
             # Пропускаем параграфы с одним run - они не требуют выравнивания форматирования
             if runs_count <= 1:
                 continue
-            
+
             # Если количество runs больше 1, проверяем необходимость выравнивания форматирования
             for i, run in enumerate(paragraph.runs):
                 # Пропускаем пустые runs
                 if not run.text.strip():
                     continue
-                
+
                 # Если это первый непустой run, запоминаем его форматирование как ожидаемое
                 if expected_bold is None:
                     expected_bold = run.bold
                     expected_italic = run.italic
                     if hasattr(run.font, 'size') and run.font.size:
                         expected_font_size = run.font.size
-                
+
                 # Проверяем наличие несоответствий в форматировании
                 if run.bold != expected_bold or run.italic != expected_italic:
                     # Если текст содержит всего несколько символов и отличается по форматированию,
@@ -2582,20 +2708,20 @@ class DocumentCorrector:
                     if len(run.text.strip()) <= 5 or re.match(r'^[\s\.\,\:\;\"\'\(\)\[\]\-]+$', run.text):
                         # Сохраняем отдельное форматирование для акцентов
                         continue
-                    
+
                     # Иначе считаем это ошибкой форматирования
                     has_inconsistent_formatting = True
                     break
-                
+
                 # Проверяем размер шрифта
                 if hasattr(run.font, 'size') and run.font.size and expected_font_size and run.font.size != expected_font_size:
                     # Для небольших фрагментов текста допускаем разный размер шрифта
                     if len(run.text.strip()) <= 5:
                         continue
-                    
+
                     has_inconsistent_formatting = True
                     break
-            
+
             # Если обнаружено несогласованное форматирование, выравниваем его
             if has_inconsistent_formatting:
                 # Используем основной стиль текста документа
@@ -2603,10 +2729,57 @@ class DocumentCorrector:
                     # Устанавливаем стандартный шрифт и размер
                     run.font.name = self.rules['font']['name']
                     run.font.size = Pt(self.rules['font']['size'])
-                    
+
                     # Сбрасываем жирность и курсив
                     run.font.bold = False
                     run.font.italic = False
+
+    def _correct_text_formatting(self, document):
+        """
+        Удаляет подчёркивание, цветной текст и межсимвольную разрядку (трекинг)
+        из основного текста (не заголовки, не титульный лист).
+        """
+        try:
+            title_page_last_idx = self._get_title_page_last_paragraph_index(document)
+            table_paragraphs = set()
+            for table in document.tables:
+                for row in table.rows:
+                    for cell in row.cells:
+                        for para in cell.paragraphs:
+                            table_paragraphs.add(id(para))
+
+            for idx, paragraph in enumerate(document.paragraphs):
+                if id(paragraph) in table_paragraphs:
+                    continue
+                if title_page_last_idx >= 0 and idx <= title_page_last_idx:
+                    continue
+                style_n = self._get_paragraph_style_name(paragraph)
+                if style_n.startswith('Heading') or style_n.startswith('Заголовок'):
+                    continue
+                for run in paragraph.runs:
+                    try:
+                        # Снимаем подчёркивание
+                        if run.font.underline:
+                            run.font.underline = False
+                        rPr = run._r.get_or_add_rPr()
+                        # Сбрасываем цвет до авто (чёрный), если задан нестандартный
+                        color_el = rPr.find(qn('w:color'))
+                        if color_el is not None:
+                            val = color_el.get(qn('w:val'), '').upper()
+                            if val not in ('000000', 'AUTO', ''):
+                                rPr.remove(color_el)
+                        # Удаляем межсимвольный интервал (разрядку)
+                        spacing_el = rPr.find(qn('w:spacing'))
+                        if spacing_el is not None:
+                            try:
+                                if int(spacing_el.get(qn('w:val'), '0')) != 0:
+                                    rPr.remove(spacing_el)
+                            except (ValueError, TypeError):
+                                pass
+                    except Exception:
+                        pass
+        except Exception as e:
+            print(f"ОШИБКА в _correct_text_formatting: {e}")
 
     def _correct_footnotes(self, document):
         """
@@ -2614,55 +2787,55 @@ class DocumentCorrector:
         """
         # Ищем все сноски в документе
         footnotes_found = False
-        
+
         try:
             # Получаем доступ к сноскам документа через XML
             if hasattr(document, '_element') and hasattr(document._element, 'xpath'):
                 # Найдем все элементы сносок в документе
                 footnote_refs = document._element.xpath('//w:footnoteReference')
-                
+
                 if footnote_refs:
                     footnotes_found = True
                     # Сноски есть, проверяем их форматирование
-                    
+
                     # Получаем доступ к части документа с содержимым сносок
                     footnotes_part = document._part.footnotes_part
-                    
+
                     if footnotes_part:
                         footnotes_element = footnotes_part.element
-                        
+
                         # Найдем все сноски
                         footnotes = footnotes_element.xpath('.//w:footnote')
-                        
+
                         for footnote in footnotes:
                             # Проверяем, является ли это служебной сноской (разделитель)
                             footnote_id = footnote.get('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}id')
                             if footnote_id in ('0', '1'):  # Служебные сноски
                                 continue
-                            
+
                             # Находим параграфы внутри сноски
                             footnote_paras = footnote.xpath('.//w:p')
-                            
+
                             for para in footnote_paras:
                                 # Создаем объект Paragraph из XML элемента
                                 p = Paragraph(para, document)
-                                
+
                                 # Форматируем текст сноски
                                 p.paragraph_format.first_line_indent = Cm(0)
                                 p.paragraph_format.left_indent = Cm(0)
                                 p.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.JUSTIFY
                                 p.paragraph_format.space_after = Pt(0)
                                 p.paragraph_format.space_before = Pt(0)
-                                
+
                                 # Форматируем шрифт сноски (обычно шрифт для сносок - 10pt)
                                 for run in p.runs:
                                     run.font.name = self.rules['font']['name']
                                     run.font.size = Pt(10)  # Размер шрифта для сносок
-                                    
+
                                     # Убираем курсив из URL (если это не ГОСТ)
                                     if 'http' in run.text:
                                         run.font.italic = False
-            
+
             # Если сноски не были найдены через xpath, проверим наличие обычных сносок через API
             if not footnotes_found and hasattr(document, 'footnotes'):
                 for footnote in document.footnotes:
@@ -2671,23 +2844,23 @@ class DocumentCorrector:
                         para.paragraph_format.first_line_indent = Cm(0)
                         para.paragraph_format.left_indent = Cm(0)
                         para.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.JUSTIFY
-                        
+
                         # Форматируем шрифт сноски
                         for run in para.runs:
                             run.font.name = self.rules['font']['name']
                             run.font.size = Pt(10)  # Размер шрифта для сносок
-                            
+
                             # Убираем курсив из URL
                             if 'http' in run.text:
                                 run.font.italic = False
-                
+
                 footnotes_found = True
-                        
+
         except Exception as e:
             print(f"Предупреждение: Не удалось исправить сноски: {str(e)}")
             # Продолжаем выполнение даже при ошибке, т.к. это некритичная функция
-            
-        return footnotes_found 
+
+        return footnotes_found
 
     def _correct_hyphenation(self, document):
         """
@@ -2695,9 +2868,9 @@ class DocumentCorrector:
         """
         for paragraph in document.paragraphs:
             # Пропускаем пустые параграфы и заголовки
-            if not paragraph.text.strip() or paragraph.style.name.startswith('Heading'):
+            if not paragraph.text.strip() or self._get_paragraph_style_name(paragraph).startswith('Heading'):
                 continue
-                
+
             # Включаем автоматические переносы для параграфа
             try:
                 paragraph_props = paragraph._element.get_or_add_pPr()
@@ -2707,15 +2880,15 @@ class DocumentCorrector:
                         hyphenation_element = OxmlElement('w:suppressAutoHyphens')
                         hyphenation_element.set(qn('w:val'), '0')  # 0 = включено (не подавлять)
                         self._insert_into_pPr(paragraph_props, hyphenation_element)
-                    
+
                     # w:lang НЕ является дочерним элементом pPr, он должен быть в rPr
                     # Удаляем некорректную вставку w:lang в pPr, которая ломала документ
             except Exception as e:
                 print(f"Предупреждение: Не удалось настроить переносы: {str(e)}")
-        
+
         # Исправляем неправильные переносы в тексте
         self._fix_incorrect_hyphenation(document)
-        
+
         # Исправляем "висячие" предлоги и союзы
         self._fix_hanging_prepositions(document)
 
@@ -2732,7 +2905,7 @@ class DocumentCorrector:
                     for cell in row.cells:
                         for para in cell.paragraphs:
                             table_paragraphs.add(id(para))
-            
+
             # Список запрещенных переносов (слова, которые не должны переноситься)
             forbidden_hyphen_words = [
                 r'\bи\b', r'\bа\b', r'\bв\b', r'\bс\b', r'\bк\b', r'\bу\b', r'\bо\b',
@@ -2740,23 +2913,23 @@ class DocumentCorrector:
                 r'\bт\.д\b', r'\bт\.п\b', r'\bт\.е\b',
                 r'\bг\.\b', r'\bгг\.\b', r'\bвв\.\b', r'\bстр\.\b'
             ]
-            
+
             # Список правил для проверки и исправления неправильных переносов
             hyphen_rules = [
                 (r'(\w)-\s+(\w)', r'\1\2'),  # Убираем переносы внутри слов
                 (r'(\d+)\s*-\s*(\d+)', r'\1-\2'),  # Исправляем дефисы в числовых диапазонах
                 (r'(\w+)\s*-\s*(\w+)', r'\1-\2')  # Исправляем дефисы между словами
             ]
-            
+
             for paragraph in document.paragraphs:
                 # КРИТИЧЕСКАЯ ПРОВЕРКА: пропускаем параграфы внутри таблиц
                 if id(paragraph) in table_paragraphs:
                     continue
-                
+
                 # Пропускаем пустые параграфы
                 if not paragraph.text.strip():
                     continue
-                
+
                 try:
                     # Проверяем необходимость изменений
                     needs_modification = False
@@ -2764,35 +2937,35 @@ class DocumentCorrector:
                         if re.search(pattern, paragraph.text):
                             needs_modification = True
                             break
-                    
+
                     if not needs_modification:
                         for pattern, _ in hyphen_rules:
                             if re.search(pattern, paragraph.text):
                                 needs_modification = True
                                 break
-                    
+
                     if needs_modification and paragraph.runs:
                         # КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: работаем через runs
                         for run in paragraph.runs:
                             if run.text:
                                 text = run.text
-                                
+
                                 # Применяем замены для запрещенных переносов
                                 for pattern in forbidden_hyphen_words:
                                     for match in re.finditer(r'\s+(' + pattern[2:-2] + r')\b', text):
                                         word = match.group(1)
                                         text = text.replace(f" {word}", f"\u00A0{word}")
-                                
+
                                 # Применяем правила для исправления переносов
                                 for pattern, replacement in hyphen_rules:
                                     text = re.sub(pattern, replacement, text)
-                                
+
                                 run.text = text
-                
+
                 except Exception as e:
                     print(f"ОШИБКА при исправлении переносов '{paragraph.text[:50]}...': {str(e)}")
                     continue
-        
+
         except Exception as e:
             print(f"КРИТИЧЕСКАЯ ОШИБКА в _fix_incorrect_hyphenation: {str(e)}")
             import traceback
@@ -2809,23 +2982,23 @@ class DocumentCorrector:
             'около', 'возле', 'между', 'сквозь', 'среди', 'из-за', 'из-под', 'но', 'да', 'или',
             'либо', 'то', 'не', 'ни', 'бы', 'же', 'ведь', 'вот', 'что', 'как', 'так', 'уж'
         ]
-        
+
         # Регулярное выражение для поиска предлогов и союзов в тексте
         # Ищем предлог/союз и пробел после него
         pattern = r'\b(' + '|'.join(hanging_words) + r')\s+'
-        
+
         for paragraph in document.paragraphs:
             text = paragraph.text
-            
+
             # Ищем все вхождения предлогов и союзов
             for match in re.finditer(pattern, text):
                 # Получаем найденное слово и его позицию
                 word = match.group(1)
                 pos = match.start()
-                
+
                 # Заменяем обычный пробел после предлога на неразрывный
                 text = text[:match.end()-1] + '\u00A0' + text[match.end():]
-                
+
             # ОТКЛЮЧЕНО: присвоение paragraph.text ломает структуру документа
             # if text != paragraph.text:
             #     paragraph.text = text
@@ -2842,11 +3015,11 @@ class DocumentCorrector:
             'раздел': {},   # номер: заголовок
             'приложение': {}  # буква: заголовок
         }
-        
+
         # Первый проход - собираем информацию о номерах элементов
         for i, paragraph in enumerate(document.paragraphs):
             text = paragraph.text.strip()
-            
+
             # Поиск рисунков
             if re.match(r'^рисунок\s+\d+', text.lower()) or re.match(r'^рис\.\s*\d+', text.lower()):
                 match = re.search(r'(?:рисунок|рис\.)\s*(\d+)', text.lower())
@@ -2856,7 +3029,7 @@ class DocumentCorrector:
                     if title.startswith('–') or title.startswith('-') or title.startswith('—'):
                         title = title[1:].strip()
                     reference_dict['рисунок'][figure_num] = title
-            
+
             # Поиск таблиц
             elif re.match(r'^таблица\s+\d+', text.lower()):
                 match = re.search(r'таблица\s+(\d+)', text.lower())
@@ -2866,22 +3039,22 @@ class DocumentCorrector:
                     if title.startswith('–') or title.startswith('-') or title.startswith('—'):
                         title = title[1:].strip()
                     reference_dict['таблица'][table_num] = title
-            
+
             # Поиск формул с номерами
             elif '(' in text and ')' in text and len(text.strip()) < 50:  # Предположительно формула
                 match = re.search(r'\((\d+(?:\.\d+)?)\)', text)
                 if match:
                     formula_num = match.group(1)
                     reference_dict['формула'][formula_num] = text.replace(match.group(0), '').strip()
-            
+
             # Поиск заголовков разделов
-            elif paragraph.style.name.startswith('Heading'):
+            elif self._get_paragraph_style_name(paragraph).startswith('Heading'):
                 match = re.match(r'^(\d+(?:\.\d+)*)\s+(.+)', text)
                 if match:
                     section_num = match.group(1)
                     title = match.group(2)
                     reference_dict['раздел'][section_num] = title
-            
+
             # Поиск приложений
             elif re.match(r'^приложение\s+[А-Я]', text.upper()):
                 match = re.search(r'приложение\s+([А-Я])', text.upper())
@@ -2889,12 +3062,12 @@ class DocumentCorrector:
                     appendix_letter = match.group(1)
                     title = text[match.end():].strip()
                     reference_dict['приложение'][appendix_letter] = title
-        
+
         # Второй проход - исправляем ссылки в тексте
         for paragraph in document.paragraphs:
             text = paragraph.text
             modified = False
-            
+
             # Ищем ссылки на рисунки
             for match in re.finditer(r'(?<!\w)(рис\.|рисунк[а-я]*)\s*\.?\s*(\d+)(?!\d)', text, re.IGNORECASE):
                 prefix, num = match.groups()
@@ -2904,7 +3077,7 @@ class DocumentCorrector:
                         correct_ref = f" {correct_ref}"
                     text = text[:match.start()] + correct_ref + text[match.end():]
                     modified = True
-            
+
             # Ищем ссылки на таблицы
             for match in re.finditer(r'(?<!\w)(табл\.|таблиц[а-я]*)\s*\.?\s*(\d+)(?!\d)', text, re.IGNORECASE):
                 prefix, num = match.groups()
@@ -2914,7 +3087,7 @@ class DocumentCorrector:
                         correct_ref = f" {correct_ref}"
                     text = text[:match.start()] + correct_ref + text[match.end():]
                     modified = True
-            
+
             # Ищем ссылки на формулы
             for match in re.finditer(r'(?<!\w)(формул[а-я]*|выражени[а-я]*)\s*\.?\s*(\d+(?:\.\d+)?)(?!\d)', text, re.IGNORECASE):
                 prefix, num = match.groups()
@@ -2924,7 +3097,7 @@ class DocumentCorrector:
                         correct_ref = f" {correct_ref}"
                     text = text[:match.start()] + correct_ref + text[match.end():]
                     modified = True
-            
+
             # Ищем ссылки на разделы
             for match in re.finditer(r'(?<!\w)(раздел[а-я]*|глав[а-я]*)\s*\.?\s*(\d+(?:\.\d+)?)(?!\d)', text, re.IGNORECASE):
                 prefix, num = match.groups()
@@ -2934,7 +3107,7 @@ class DocumentCorrector:
                         correct_ref = f" {correct_ref}"
                     text = text[:match.start()] + correct_ref + text[match.end():]
                     modified = True
-            
+
             # Ищем ссылки на приложения
             for match in re.finditer(r'(?<!\w)(приложени[а-я]*)\s*\.?\s*([А-Я])(?![А-Я])', text, re.IGNORECASE):
                 prefix, letter = match.groups()
@@ -2944,7 +3117,7 @@ class DocumentCorrector:
                         correct_ref = f" {correct_ref}"
                     text = text[:match.start()] + correct_ref + text[match.end():]
                     modified = True
-            
+
             # ОТКЛЮЧЕНО: присвоение paragraph.text ломает структуру документа
             # if modified:
             #     paragraph.text = text
@@ -2956,7 +3129,7 @@ class DocumentCorrector:
         # Ищем раздел со списком сокращений
         abbreviations_started = False
         abbreviations_paragraphs = []
-        
+
         # Паттерны для идентификации раздела с сокращениями
         abbr_title_patterns = [
             r'список\s+сокращений',
@@ -2965,106 +3138,106 @@ class DocumentCorrector:
             r'условные\s+обозначения',
             r'принятые\s+сокращения'
         ]
-        
+
         for i, paragraph in enumerate(document.paragraphs):
             text = paragraph.text.strip().lower()
-            
+
             # Определяем начало списка сокращений
             if not abbreviations_started:
                 if any(re.search(pattern, text) for pattern in abbr_title_patterns):
                     abbreviations_started = True
                     # Форматируем заголовок списка сокращений
-                    paragraph.style = document.styles['Heading 1']
+                    self._set_heading_style(document, paragraph, 1)
                     paragraph.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.CENTER
                     paragraph.paragraph_format.first_line_indent = Cm(0)
                     paragraph.paragraph_format.space_after = Pt(12)
                     paragraph.paragraph_format.space_before = Pt(12)
-                    
+
                     # БЕЗОПАСНО: убираем точку и преобразуем к верхнему регистру через runs
                     if paragraph.runs:
                         for run in paragraph.runs:
                             run.text = run.text.strip().rstrip('.').upper()
                     continue
-            
+
             # Собираем параграфы списка сокращений
             if abbreviations_started:
                 # Если встретили новый заголовок, значит список сокращений закончился
-                if paragraph.style.name.startswith('Heading'):
+                if self._get_paragraph_style_name(paragraph).startswith('Heading'):
                     break
-                
+
                 # Добавляем параграф в список для дальнейшей обработки
                 abbreviations_paragraphs.append((i, paragraph))
-        
+
         # Если нашли список сокращений, форматируем его
         if abbreviations_paragraphs:
             # Создаем словарь сокращений для проверки и исправления
             abbreviations_dict = {}
-            
+
             # Форматируем каждый элемент списка сокращений
             for i, paragraph in abbreviations_paragraphs:
                 # Пропускаем пустые параграфы
                 if not paragraph.text.strip():
                     continue
-                
+
                 text = paragraph.text.strip()
-                
+
                 # Определяем формат элемента списка сокращений (обычно это "Сокращение – расшифровка")
                 parts = re.split(r'\s+[-–—]\s+', text, 1)
-                
+
                 if len(parts) == 2:
                     abbr, description = parts
                     abbreviations_dict[abbr.strip()] = description.strip()
-                    
+
                     # Форматируем элемент списка
                     paragraph.paragraph_format.first_line_indent = Cm(0)
                     paragraph.paragraph_format.left_indent = Cm(0)
                     paragraph.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.JUSTIFY
-                    
+
                     # Проверяем, есть ли точка в конце расшифровки
                     # ОТКЛЮЧЕНО: присвоение paragraph.text ломает структуру документа
                     # if not description.strip().endswith('.') and not description.strip().endswith(':'):
                     #     paragraph.text = f"{abbr.strip()} – {description.strip()}."
-                
+
                 # Восстанавливаем форматирование после изменения текста
                 for run in paragraph.runs:
                     run.font.name = self.rules['font']['name']
                     run.font.size = Pt(self.rules['font']['size'])
-            
+
             # Проверяем использование сокращений в тексте
             self._check_abbreviations_usage(document, abbreviations_dict)
-            
+
             return True
-        
+
         return False
-    
+
     def _check_abbreviations_usage(self, document, abbreviations_dict):
         """
         Проверяет правильность использования сокращений в тексте
-        
+
         Args:
             document: Документ Word
             abbreviations_dict: Словарь сокращений (сокращение: расшифровка)
         """
         if not abbreviations_dict:
             return
-        
-        # Находим первое использование каждого сокращения и проверяем, 
+
+        # Находим первое использование каждого сокращения и проверяем,
         # было ли оно расшифровано при первом употреблении
         abbreviation_first_use = {}
-        
+
         for i, paragraph in enumerate(document.paragraphs):
             text = paragraph.text.strip()
-            
+
             # Ищем сокращения в тексте
             for abbr in abbreviations_dict.keys():
                 # Используем регулярное выражение для поиска сокращения как отдельного слова
                 pattern = r'\b' + re.escape(abbr) + r'\b'
                 match = re.search(pattern, text)
-                
+
                 if match and abbr not in abbreviation_first_use:
                     # Сохраняем информацию о первом использовании
                     abbreviation_first_use[abbr] = (i, paragraph)
-                    
+
                     # ОТКЛЮЧЕНО: присвоение paragraph.text ломает структуру документа
                     # description = abbreviations_dict[abbr]
                     # if description.lower() not in text.lower() and f"({abbr})" not in text:

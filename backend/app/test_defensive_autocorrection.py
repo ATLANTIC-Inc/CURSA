@@ -173,3 +173,48 @@ class TestForceAutofixableIssuesSafetyLoop:
         )
         # final auto_fixable count should be 0
         assert metrics['remaining_autofixable'] == 0
+
+
+class TestBibliographyNotAutocorrectable:
+    """bibliography_* issue types must NOT be reported as autocorrectable."""
+
+    def _get_corrector_cls(self):
+        from app.services.document_corrector import DocumentCorrector
+        return DocumentCorrector
+
+    def test_bibliography_gost_format_not_supported(self):
+        DC = self._get_corrector_cls()
+        assert DC.is_issue_type_autocorrect_supported('bibliography_gost_format') is False
+
+    def test_bibliography_unknown_format_not_supported(self):
+        DC = self._get_corrector_cls()
+        assert DC.is_issue_type_autocorrect_supported('bibliography_unknown_format') is False
+
+    def test_bibliography_missing_not_supported(self):
+        DC = self._get_corrector_cls()
+        assert DC.is_issue_type_autocorrect_supported('bibliography_missing') is False
+
+    def test_bibliography_law_format_not_supported(self):
+        DC = self._get_corrector_cls()
+        assert DC.is_issue_type_autocorrect_supported('bibliography_law_format') is False
+
+    def test_bibliography_web_resource_format_not_supported(self):
+        DC = self._get_corrector_cls()
+        assert DC.is_issue_type_autocorrect_supported('bibliography_web_resource_format') is False
+
+    def test_bibliography_missing_year_not_supported(self):
+        DC = self._get_corrector_cls()
+        assert DC.is_issue_type_autocorrect_supported('bibliography_missing_year') is False
+
+    def test_bibliography_2_3_authors_format_not_supported(self):
+        DC = self._get_corrector_cls()
+        assert DC.is_issue_type_autocorrect_supported('bibliography_2_3_authors_format') is False
+
+    def test_font_name_still_supported(self):
+        """Sanity: font_* must still be autocorrectable."""
+        DC = self._get_corrector_cls()
+        assert DC.is_issue_type_autocorrect_supported('font_name') is True
+
+    def test_line_spacing_still_supported(self):
+        DC = self._get_corrector_cls()
+        assert DC.is_issue_type_autocorrect_supported('line_spacing') is True
