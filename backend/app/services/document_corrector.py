@@ -1139,14 +1139,6 @@ class DocumentCorrector:
         Добавлена защита и обработка ошибок
         """
         try:
-            # Получаем список всех параграфов внутри таблиц для особой обработки
-            table_paragraphs = set()
-            for table in document.tables:
-                for row in table.rows:
-                    for cell in row.cells:
-                        for para in cell.paragraphs:
-                            table_paragraphs.add(id(para))
-
             for paragraph in document.paragraphs:
                 # Пропускаем пустые параграфы
                 if not paragraph.text.strip():
@@ -1191,6 +1183,26 @@ class DocumentCorrector:
                 except Exception as e:
                     print(f"ОШИБКА при обработке параграфа '{paragraph.text[:50]}...': {str(e)}")
                     continue
+
+            # document.paragraphs omits table cell paragraphs; fix font inside all tables too
+            # (title page tables in particular need this — that's why title_page_font_size
+            # issues are under-fixed when the title page uses a table layout).
+            target_size = Pt(self.rules['font']['size'])
+            target_name = self.rules['font']['name']
+            for table in document.tables:
+                for row in table.rows:
+                    for cell in row.cells:
+                        for para in cell.paragraphs:
+                            if not para.text.strip():
+                                continue
+                            for run in para.runs:
+                                try:
+                                    if run.font.name != target_name:
+                                        run.font.name = target_name
+                                    if run.font.size != target_size:
+                                        run.font.size = target_size
+                                except Exception:
+                                    pass
 
         except Exception as e:
             print(f"КРИТИЧЕСКАЯ ОШИБКА в _correct_font: {str(e)}")
@@ -1401,6 +1413,20 @@ class DocumentCorrector:
                         or (re.match(r'^\d+\.\s+', text) and len(text) > 80 and not _mostly_upper)
                     )
                     if is_bibliography_entry:
+                        continue
+
+                    # Заключительные/обобщающие параграфы («1. Выводы.», «1. Таким образом, …»)
+                    # не должны получать стиль Heading — иначе они разбивают структуру глав и
+                    # вызывают ложные chapter_conclusion_missing.
+                    _text_no_num = re.sub(r'^\d+\.\s+', '', text).strip()
+                    _is_conclusion_para = bool(
+                        re.match(
+                            r'^(вывод|итог|выводы|резюме|таким образом|следовательно)',
+                            _text_no_num,
+                            re.IGNORECASE,
+                        )
+                    )
+                    if _is_conclusion_para:
                         continue
 
                     # Проверяем по регулярным выражениям
