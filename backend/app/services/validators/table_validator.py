@@ -72,7 +72,7 @@ class TableValidator(BaseValidator):
                         location=f"Таблица {table_idx}",
                         expected="Наличие подписи таблицы",
                         actual="Подпись не найдена",
-                        suggestion=f"Добавьте подпись в формате: {caption_format.format(number=table_idx, title='Название')}",
+                        suggestion=f"Добавьте подпись в формате: {caption_format.format(n=table_idx, number=table_idx, title='Название')}",
                         can_autocorrect=False,
                     )
                 )
@@ -209,7 +209,7 @@ class TableValidator(BaseValidator):
                     description="Неправильный формат подписи",
                     severity=Severity.WARNING,
                     location=f"Подпись таблицы {table_number}",
-                    expected=expected_format.format(number=table_number, title="Название"),
+                    expected=expected_format.format(n=table_number, number=table_number, title="Название"),
                     actual=text,
                     suggestion="Используйте формат: Таблица X",
                     can_autocorrect=True,
