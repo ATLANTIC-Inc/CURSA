@@ -424,14 +424,19 @@ class DocumentProcessor:
                 
             # Пытаемся получить заголовок таблицы из предыдущего параграфа
             table_title = None
+            table_number = None
             table_xml_element = table._element
             prev_elem = table_xml_element.getprevious()
-            
+
             if prev_elem is not None and isinstance(prev_elem, CT_P):
                 prev_para = Paragraph(prev_elem, table._parent)
                 if prev_para.text.strip().lower().startswith('таблица'):
                     table_title = prev_para.text.strip()
-            
+                    import re as _re
+                    m = _re.search(r'таблица\s+(\d+)', table_title, _re.IGNORECASE)
+                    if m:
+                        table_number = int(m.group(1))
+
             tables.append({
                 'index': i,
                 'rows': rows,
@@ -439,6 +444,7 @@ class DocumentProcessor:
                 'num_rows': len(table.rows),
                 'num_cols': len(table.rows[0].cells) if table.rows else 0,
                 'title': table_title,
+                'number': table_number,
                 'has_header': self._table_has_header(table)
             })
         return tables
@@ -466,7 +472,7 @@ class DocumentProcessor:
         """
         headings = []
         for i, para in enumerate(self.document.paragraphs):
-            if para.style.name.startswith('Heading'):
+            if para.style and para.style.name and para.style.name.startswith('Heading'):
                 try:
                     level = int(para.style.name.replace('Heading ', ''))
                 except ValueError:
@@ -522,7 +528,7 @@ class DocumentProcessor:
                     continue
             else:
                 # Проверка на окончание списка литературы
-                if para.style.name.startswith('Heading') or \
+                if (para.style and para.style.name and para.style.name.startswith('Heading')) or \
                    any(para_text.startswith(end) for end in end_section_identifiers):
                     break
                 
@@ -772,6 +778,21 @@ class DocumentProcessor:
                     else:
                         # Если не установлен явно, предполагаем, что нумерация начинается со второй страницы
                         page_numbers['first_numbered_page'] = 2
+
+                    # Если основной колонтитул имеет PAGE, но первая страница — отдельная (titlePg),
+                    # проверяем first_page_header: если он пуст, первая страница не нумерована
+                    if page_numbers.get('has_page_numbers'):
+                        try:
+                            first_hdr = section.first_page_header
+                            first_page_has_number = any(
+                                'PAGE' in (f.text or '')
+                                for para in first_hdr.paragraphs
+                                for f in para._element.xpath('.//w:instrText')
+                            )
+                            if not first_page_has_number:
+                                page_numbers['first_page_suppressed'] = True
+                        except Exception:
+                            pass
             
         except Exception as e:
             print(f"Ошибка при извлечении нумерации страниц: {str(e)}")

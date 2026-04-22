@@ -454,3 +454,144 @@ class TestRegisterExhaustedAutofixIssues:
         new_sig = routes._build_issue_signature(issue)
         assert 'old_sig' not in saved['sha256:deadbeef']['signatures']
         assert new_sig in saved['sha256:deadbeef']['signatures']
+
+
+# ============================================================================
+# Tests for _add_table_numbers
+# ============================================================================
+
+def _make_docx_with_tables(caption_texts):
+    """Return a python-docx Document with alternating caption paragraph + empty table.
+
+    Both paragraph and table XML elements are appended directly to body so that
+    the document order is exactly [p_caption, tbl, p_caption, tbl, ...] without
+    python-docx's add_paragraph inserting before sectPr at a different position.
+    """
+    from docx import Document
+    from docx.oxml.ns import qn
+    from docx.oxml import OxmlElement
+    doc = Document()
+
+    for caption in caption_texts:
+        # Build paragraph XML directly and append to body
+        p_elem = OxmlElement('w:p')
+        r_elem = OxmlElement('w:r')
+        t_elem = OxmlElement('w:t')
+        t_elem.text = caption
+        r_elem.append(t_elem)
+        p_elem.append(r_elem)
+        doc.element.body.append(p_elem)
+
+        # Add a minimal table (1x1)
+        tbl = OxmlElement('w:tbl')
+        tr = OxmlElement('w:tr')
+        tc = OxmlElement('w:tc')
+        tc_pr = OxmlElement('w:tcPr')
+        tc_w = OxmlElement('w:tcW')
+        tc_w.set(qn('w:w'), '0')
+        tc_w.set(qn('w:type'), 'auto')
+        tc_pr.append(tc_w)
+        tc.append(tc_pr)
+        inner_p = OxmlElement('w:p')
+        tc.append(inner_p)
+        tr.append(tc)
+        tbl.append(tr)
+        doc.element.body.append(tbl)
+    return doc
+
+
+def _import_corrector():
+    from app.services.document_corrector import DocumentCorrector
+    return DocumentCorrector
+
+
+class TestAddTableNumbers:
+    def _corrector(self):
+        cls = _import_corrector()
+        return cls.__new__(cls)
+
+    def test_unnumbered_captions_get_sequential_numbers(self):
+        doc = _make_docx_with_tables(['Таблица – Первая', 'Таблица – Вторая'])
+        c = self._corrector()
+        c._add_table_numbers(doc)
+        texts = [p.text for p in doc.paragraphs if p.text.strip().lower().startswith('таблица')]
+        assert 'Таблица 1 – Первая' in texts
+        assert 'Таблица 2 – Вторая' in texts
+
+    def test_already_numbered_captions_are_preserved(self):
+        doc = _make_docx_with_tables(['Таблица 3 – Уже пронумерована'])
+        c = self._corrector()
+        c._add_table_numbers(doc)
+        texts = [p.text for p in doc.paragraphs if p.text.strip().lower().startswith('таблица')]
+        assert texts[0] == 'Таблица 3 – Уже пронумерована'
+
+    def test_missing_number_continues_after_existing(self):
+        doc = _make_docx_with_tables(['Таблица 2 – Пронумерована', 'Таблица – Без номера'])
+        c = self._corrector()
+        c._add_table_numbers(doc)
+        texts = [p.text for p in doc.paragraphs if p.text.strip().lower().startswith('таблица')]
+        assert 'Таблица 2 – Пронумерована' in texts
+        assert 'Таблица 3 – Без номера' in texts
+
+    def test_no_tables_does_not_crash(self):
+        from docx import Document
+        doc = Document()
+        c = self._corrector()
+        c._add_table_numbers(doc)  # should not raise
+
+
+# ============================================================================
+# Tests for _correct_text_accents
+# ============================================================================
+
+def _make_para_with_runs(doc, run_specs):
+    """
+    run_specs: list of (text, bold) tuples.
+    Returns added paragraph.
+    """
+    para = doc.add_paragraph()
+    for text, bold in run_specs:
+        run = para.add_run(text)
+        run.font.bold = bold
+    return para
+
+
+class TestCorrectTextAccents:
+    def _corrector(self):
+        cls = _import_corrector()
+        c = cls.__new__(cls)
+        return c
+
+    def test_inconsistent_bold_gets_reset_to_none(self):
+        from docx import Document
+        doc = Document()
+        para = _make_para_with_runs(doc, [('Normal text ', False), ('Bold part', True)])
+        c = self._corrector()
+        c._correct_text_accents(doc)
+        for run in para.runs:
+            assert run.font.bold is None
+
+    def test_consistent_bold_unchanged(self):
+        from docx import Document
+        doc = Document()
+        para = _make_para_with_runs(doc, [('All bold ', True), ('also bold', True)])
+        c = self._corrector()
+        c._correct_text_accents(doc)
+        # All runs had the same bold value – the method should not have changed them
+        for run in para.runs:
+            assert run.font.bold is True
+
+    def test_single_run_paragraph_untouched(self):
+        from docx import Document
+        doc = Document()
+        para = _make_para_with_runs(doc, [('Single run', True)])
+        c = self._corrector()
+        c._correct_text_accents(doc)
+        assert para.runs[0].font.bold is True
+
+    def test_empty_paragraph_skipped(self):
+        from docx import Document
+        doc = Document()
+        doc.add_paragraph('')
+        c = self._corrector()
+        c._correct_text_accents(doc)  # should not raise

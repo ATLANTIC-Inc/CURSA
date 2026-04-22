@@ -1934,13 +1934,74 @@ class DocumentCorrector:
                     paragraph.paragraph_format.space_after = Pt(6)
                     paragraph.paragraph_format.space_before = Pt(12)
                     paragraph.paragraph_format.first_line_indent = Cm(0)
-
-                    # Добавляем точку в конце подписи, если её нет
-                    # БЕЗОПАСНО: используем runs вместо paragraph.text
-                    if paragraph.runs and not paragraph.text.strip().endswith('.'):
-                        paragraph.runs[-1].text = paragraph.runs[-1].text.rstrip() + '.'
         except Exception as e:
             print(f"ОШИБКА при исправлении заголовков таблиц: {str(e)}")
+
+        # Добавляем порядковые номера таблицам, у которых их нет
+        self._add_table_numbers(document)
+
+    def _add_table_numbers(self, document):
+        """Assigns sequential numbers to table caption paragraphs that lack them.
+
+        Format per BGPU §6.10.3: «Таблица N – Название».
+        Only paragraphs directly preceding a table are considered captions.
+        Already-numbered captions are preserved; missing numbers are inserted.
+        """
+        try:
+            # Build ordered list of (paragraph, para_index) for table captions.
+            # A caption is a paragraph immediately before a table that starts with «таблица».
+            table_elements = document.element.body
+            caption_paras = []
+            prev_para = None
+            prev_para_idx = -1
+            for idx, child in enumerate(table_elements):
+                tag = child.tag.split('}')[-1] if '}' in child.tag else child.tag
+                if tag == 'p':
+                    from docx.text.paragraph import Paragraph as _Para
+                    para = _Para(child, document)
+                    if para.text.strip().lower().startswith('таблица'):
+                        prev_para = para
+                        prev_para_idx = idx
+                    else:
+                        prev_para = None
+                elif tag == 'tbl':
+                    if prev_para is not None:
+                        caption_paras.append(prev_para)
+                    prev_para = None
+
+            if not caption_paras:
+                return
+
+            # Find highest existing number to avoid duplicates.
+            highest = 0
+            for para in caption_paras:
+                m = re.search(r'таблица\s+(\d+)', para.text, re.IGNORECASE)
+                if m:
+                    highest = max(highest, int(m.group(1)))
+
+            next_num = highest + 1
+
+            # Assign numbers to unnumbered captions in document order.
+            for para in caption_paras:
+                if re.search(r'таблица\s+\d+', para.text, re.IGNORECASE):
+                    continue  # already numbered
+                if not para.runs:
+                    continue
+                full_text = para.text.strip()
+                # Build new text: «Таблица N – <rest>» or just «Таблица N» if no title follows
+                new_text = re.sub(
+                    r'^(Таблица|таблица)\s*([–—\-]\s*)?',
+                    f'Таблица {next_num} – ',
+                    full_text,
+                    flags=re.IGNORECASE,
+                )
+                # Redistribute: put full new text in first run, clear the rest
+                para.runs[0].text = new_text
+                for run in para.runs[1:]:
+                    run.text = ''
+                next_num += 1
+        except Exception as e:
+            print(f"ОШИБКА при добавлении номеров таблиц: {str(e)}")
 
     def _correct_page_numbers(self, document):
         """
@@ -2678,62 +2739,30 @@ class DocumentCorrector:
             if self._get_paragraph_style_name(paragraph).startswith('Heading'):
                 continue
 
-            # Проверяем форматирование текста (акценты)
-            has_inconsistent_formatting = False
-            expected_bold = None
-            expected_italic = None
-            expected_font_size = None
-            runs_count = len(paragraph.runs)
-
-            # Пропускаем параграфы с одним run - они не требуют выравнивания форматирования
-            if runs_count <= 1:
+            # Use the same detection logic as document_processor (font.name, font.size, font.bold
+            # for ALL runs, including short ones) so that corrections match what the checker flags.
+            non_empty_runs = [r for r in paragraph.runs if r.text.strip()]
+            if len(non_empty_runs) <= 1:
                 continue
 
-            # Если количество runs больше 1, проверяем необходимость выравнивания форматирования
-            for i, run in enumerate(paragraph.runs):
-                # Пропускаем пустые runs
-                if not run.text.strip():
-                    continue
+            ref = non_empty_runs[0]
+            ref_bold = ref.font.bold
+            ref_name = ref.font.name
+            ref_size = ref.font.size
 
-                # Если это первый непустой run, запоминаем его форматирование как ожидаемое
-                if expected_bold is None:
-                    expected_bold = run.bold
-                    expected_italic = run.italic
-                    if hasattr(run.font, 'size') and run.font.size:
-                        expected_font_size = run.font.size
+            has_inconsistent_formatting = any(
+                r.font.bold != ref_bold or
+                (r.font.name is not None and ref_name is not None and r.font.name != ref_name) or
+                (r.font.size is not None and ref_size is not None and r.font.size != ref_size)
+                for r in non_empty_runs[1:]
+            )
 
-                # Проверяем наличие несоответствий в форматировании
-                if run.bold != expected_bold or run.italic != expected_italic:
-                    # Если текст содержит всего несколько символов и отличается по форматированию,
-                    # вероятно, это специально выделенный фрагмент (акцент)
-                    if len(run.text.strip()) <= 5 or re.match(r'^[\s\.\,\:\;\"\'\(\)\[\]\-]+$', run.text):
-                        # Сохраняем отдельное форматирование для акцентов
-                        continue
-
-                    # Иначе считаем это ошибкой форматирования
-                    has_inconsistent_formatting = True
-                    break
-
-                # Проверяем размер шрифта
-                if hasattr(run.font, 'size') and run.font.size and expected_font_size and run.font.size != expected_font_size:
-                    # Для небольших фрагментов текста допускаем разный размер шрифта
-                    if len(run.text.strip()) <= 5:
-                        continue
-
-                    has_inconsistent_formatting = True
-                    break
-
-            # Если обнаружено несогласованное форматирование, выравниваем его
+            # Normalize: reset bold/italic to None (inherit from paragraph style).
+            # font.name and font.size are already normalized by _correct_font.
             if has_inconsistent_formatting:
-                # Используем основной стиль текста документа
                 for run in paragraph.runs:
-                    # Устанавливаем стандартный шрифт и размер
-                    run.font.name = self.rules['font']['name']
-                    run.font.size = Pt(self.rules['font']['size'])
-
-                    # Сбрасываем жирность и курсив
-                    run.font.bold = False
-                    run.font.italic = False
+                    run.font.bold = None
+                    run.font.italic = None
 
     def _correct_text_formatting(self, document):
         """
