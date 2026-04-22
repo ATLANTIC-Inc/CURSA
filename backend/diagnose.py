@@ -31,7 +31,10 @@ def format_issue(issue: Dict[str, Any]) -> str:
     rule = issue.get('rule_name', '?')
     desc = issue.get('description', '')
     loc = issue.get('location') or {}
-    loc_str = ', '.join(f'{k}={v}' for k, v in loc.items()) if loc else ''
+    if isinstance(loc, dict):
+        loc_str = ', '.join(f'{k}={v}' for k, v in loc.items()) if loc else ''
+    else:
+        loc_str = str(loc)
 
     line = f'  {label} {rule}'
     if loc_str:
