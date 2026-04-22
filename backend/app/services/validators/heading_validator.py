@@ -44,6 +44,18 @@ class HeadingValidator(BaseValidator):
     def name(self) -> str:
         return "HeadingValidator"
 
+    def _normalize_alignment(self, value: Any) -> Any:
+        """Convert profile string ('JUSTIFY', 'CENTER', …) to WD_PARAGRAPH_ALIGNMENT enum."""
+        if isinstance(value, str):
+            mapping = {
+                "LEFT": WD_PARAGRAPH_ALIGNMENT.LEFT,
+                "CENTER": WD_PARAGRAPH_ALIGNMENT.CENTER,
+                "RIGHT": WD_PARAGRAPH_ALIGNMENT.RIGHT,
+                "JUSTIFY": WD_PARAGRAPH_ALIGNMENT.JUSTIFY,
+            }
+            return mapping.get(value.upper(), WD_PARAGRAPH_ALIGNMENT.JUSTIFY)
+        return value
+
     def validate(self, document: Any, document_data: Dict[str, Any]) -> ValidationResult:
         """
         Проверяет оформление заголовков в документе.
@@ -173,7 +185,7 @@ class HeadingValidator(BaseValidator):
             )
 
         # Проверка выравнивания (обычно по центру)
-        expected_alignment = config.get("alignment", WD_PARAGRAPH_ALIGNMENT.CENTER)
+        expected_alignment = self._normalize_alignment(config.get("alignment", WD_PARAGRAPH_ALIGNMENT.CENTER))
         if paragraph.alignment != expected_alignment:
             alignment_name = self._get_alignment_name(paragraph.alignment)
             expected_alignment_name = self._get_alignment_name(expected_alignment)
@@ -252,7 +264,7 @@ class HeadingValidator(BaseValidator):
                 )
 
         # Проверка выравнивания (по ширине с отступом)
-        expected_alignment = config.get("alignment", WD_PARAGRAPH_ALIGNMENT.JUSTIFY)
+        expected_alignment = self._normalize_alignment(config.get("alignment", WD_PARAGRAPH_ALIGNMENT.JUSTIFY))
         if paragraph.alignment and paragraph.alignment != expected_alignment:
             issues.append(
                 self._create_issue(

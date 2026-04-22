@@ -66,11 +66,13 @@ class PageBreakValidator(BaseValidator):
             # Проверим отсутствие неправильных разрывов
             issues.extend(self._check_invalid_breaks(document, headings, breaks_info))
 
+            heading_indices = {h["index"] for h in headings}
+
             # Проверим отсутствие пустых страниц
-            issues.extend(self._check_empty_pages(document, breaks_info))
+            issues.extend(self._check_empty_pages(document, breaks_info, heading_indices))
 
             # Проверим отсутствие нескольких разрывов
-            issues.extend(self._check_multiple_breaks(breaks_info))
+            issues.extend(self._check_multiple_breaks(breaks_info, heading_indices))
 
             execution_time = time.time() - start_time
             return ValidationResult(
@@ -290,7 +292,7 @@ class PageBreakValidator(BaseValidator):
         return issues
 
     def _check_empty_pages(
-        self, document: Any, breaks_info: Dict[str, Any]
+        self, document: Any, breaks_info: Dict[str, Any], heading_indices: set = None
     ) -> List[ValidationIssue]:
         """
         Проверяет отсутствие пустых страниц.
@@ -299,6 +301,8 @@ class PageBreakValidator(BaseValidator):
             List of validation issues
         """
         issues = []
+        if heading_indices is None:
+            heading_indices = set()
 
         try:
             # Пустая страница обычно означает
@@ -315,6 +319,10 @@ class PageBreakValidator(BaseValidator):
 
                 # Если разрывы близко друг к другу
                 if next_idx - curr_idx <= 3:
+                    # Два соседних разрыва перед заголовками — нормально
+                    if curr_idx in heading_indices and next_idx in heading_indices:
+                        continue
+
                     # Скорее всего есть пустая страница
                     issues.append(
                         self._create_issue(
@@ -337,7 +345,9 @@ class PageBreakValidator(BaseValidator):
 
         return issues
 
-    def _check_multiple_breaks(self, breaks_info: Dict[str, Any]) -> List[ValidationIssue]:
+    def _check_multiple_breaks(
+        self, breaks_info: Dict[str, Any], heading_indices: set = None
+    ) -> List[ValidationIssue]:
         """
         Проверяет отсутствие нескольких разрывов подряд.
 
@@ -345,6 +355,8 @@ class PageBreakValidator(BaseValidator):
             List of validation issues
         """
         issues = []
+        if heading_indices is None:
+            heading_indices = set()
 
         try:
             break_indices = breaks_info["break_indices"]
@@ -357,6 +369,12 @@ class PageBreakValidator(BaseValidator):
             for break_idx in break_indices[1:]:
                 # Если разрывы очень близко (в пределах 1-2)
                 if break_idx - prev_idx <= 2:
+                    # Два соседних разрыва перед заголовками — нормально (каждый раздел
+                    # начинается с новой страницы), не считаем это ошибкой.
+                    if prev_idx in heading_indices and break_idx in heading_indices:
+                        prev_idx = break_idx
+                        continue
+
                     issues.append(
                         self._create_issue(
                             rule_id=10,
