@@ -1415,13 +1415,13 @@ class DocumentCorrector:
                     if is_bibliography_entry:
                         continue
 
-                    # Заключительные/обобщающие параграфы («1. Выводы.», «1. Таким образом, …»)
-                    # не должны получать стиль Heading — иначе они разбивают структуру глав и
-                    # вызывают ложные chapter_conclusion_missing.
+                    # Заключительные/обобщающие параграфы («1. Выводы.», «1. Таким образом, …»,
+                    # «2. Заключение главы») не должны получать стиль Heading — иначе они
+                    # разбивают структуру глав и вызывают ложные chapter_conclusion_missing.
                     _text_no_num = re.sub(r'^\d+\.\s+', '', text).strip()
                     _is_conclusion_para = bool(
                         re.match(
-                            r'^(вывод|итог|выводы|резюме|таким образом|следовательно)',
+                            r'^(вывод|итог|выводы|резюме|заключ|таким образом|следовательно)',
                             _text_no_num,
                             re.IGNORECASE,
                         )
@@ -1551,6 +1551,10 @@ class DocumentCorrector:
                         level = int(level_str)
                     except (ValueError, AttributeError):
                         level = 2
+                    # Checker expects space_after = 24 pt for ALL heading levels.
+                    # Second pass already sets this for promoted headings; third pass
+                    # ensures pre-existing headings (style-inherited spacing = None ≈ 0)
+                    # also pass the heading_spacing_after check.
                     if level == 1:
                         paragraph.paragraph_format.space_before = Pt(36)
                         paragraph.paragraph_format.space_after = Pt(24)
@@ -1562,12 +1566,9 @@ class DocumentCorrector:
                         paragraph.paragraph_format.first_line_indent = Cm(1.25) if _numbered else Cm(0)
                         if self.rules.get('headings', {}).get('h1', {}).get('new_page', True):
                             paragraph.paragraph_format.page_break_before = True
-                    elif level == 2:
-                        paragraph.paragraph_format.space_before = Pt(24)
-                        paragraph.paragraph_format.space_after = Pt(12)
                     else:
-                        paragraph.paragraph_format.space_before = Pt(12)
-                        paragraph.paragraph_format.space_after = Pt(12)
+                        paragraph.paragraph_format.space_before = Pt(24)
+                        paragraph.paragraph_format.space_after = Pt(24)
         except Exception:
             pass
 
