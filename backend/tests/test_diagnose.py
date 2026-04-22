@@ -97,3 +97,25 @@ def test_compute_diff_detects_new_bugs():
     assert diff['new_bugs'] == 1
     assert diff['fixed'] == 0
     assert diff['remaining'] == 1
+
+
+def test_format_issue_no_location():
+    # Build issues directly so location=None/empty are not overridden by _make_issue
+    issue = {
+        'rule_name': 'margin_left',
+        'severity': 'info',
+        'description': 'margin_left problem',
+        'location': None,
+        'actual': None,
+        'expected': None,
+        'can_autocorrect': True,
+    }
+    result = format_issue(issue)
+    assert '[INFO]' in result
+    assert 'margin_left' in result
+    # Should not crash and should not contain '@'
+    assert '@' not in result
+
+    issue_empty = dict(issue, location={})
+    result_empty = format_issue(issue_empty)
+    assert '@' not in result_empty

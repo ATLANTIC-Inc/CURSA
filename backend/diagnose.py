@@ -71,8 +71,8 @@ def compute_diff(
     post_issues: List[Dict[str, Any]],
 ) -> Dict[str, Any]:
     """Compare pre/post issue lists and return fixed/remaining/new_bugs counts."""
-    pre_keys = [i.get('rule_name') for i in pre_issues]
-    post_keys = [i.get('rule_name') for i in post_issues]
+    pre_keys = [i.get('rule_name') for i in pre_issues if i.get('rule_name') is not None]
+    post_keys = [i.get('rule_name') for i in post_issues if i.get('rule_name') is not None]
 
     pre_counter: Dict[str, int] = {}
     for k in pre_keys:
@@ -151,27 +151,31 @@ def run_pipeline(
 
         pre_report = engine.validate_document(docx_path)
 
-        tmpdir = tempfile.mkdtemp(prefix='diag_')
-        tmp_path = os.path.join(tmpdir, os.path.basename(docx_path))
-        shutil.copy2(docx_path, tmp_path)
-
-        correction_report = None
+        tmpdir = None
+        tmp_path = None
         try:
-            _corrected_path, correction_report = corrector.correct_document_multipass(
-                tmp_path, out_path=tmp_path
-            )
-            post_report = engine.validate_document(tmp_path)
-        except Exception:
-            tb = traceback.format_exc()
-            handler.records.append(
-                logging.makeLogRecord({
-                    'levelname': 'ERROR',
-                    'msg': f'Correction crashed:\n{tb}',
-                })
-            )
-            post_report = pre_report
+            tmpdir = tempfile.mkdtemp(prefix='diag_')
+            tmp_path = os.path.join(tmpdir, os.path.basename(docx_path))
+            shutil.copy2(docx_path, tmp_path)
+
+            correction_report = None
+            try:
+                _corrected_path, correction_report = corrector.correct_document_multipass(
+                    tmp_path, out_path=tmp_path
+                )
+                post_report = engine.validate_document(tmp_path)
+            except Exception:
+                tb = traceback.format_exc()
+                handler.records.append(
+                    logging.makeLogRecord({
+                        'levelname': 'ERROR',
+                        'msg': f'Correction crashed:\n{tb}',
+                    })
+                )
+                post_report = pre_report
         finally:
-            shutil.rmtree(tmpdir, ignore_errors=True)
+            if tmpdir:
+                shutil.rmtree(tmpdir, ignore_errors=True)
 
     finally:
         root_logger.removeHandler(handler)
@@ -269,10 +273,12 @@ def print_report(docx_path: str) -> int:
             print(f'  - {rule}')
 
     error_logs = [l for l in log_lines if l.startswith('[ERROR') or l.startswith('[CRITICAL')]
+    print(f'\n=== [5] ERRORS FROM LOGS ===')
     if error_logs:
-        print(f'\n=== [5] ERRORS FROM LOGS ===')
         for line in error_logs:
             print(f'  {line}')
+    else:
+        print('  (none)')
 
     print('\n' + '=' * 70)
 
@@ -280,6 +286,8 @@ def print_report(docx_path: str) -> int:
 
 
 if __name__ == '__main__':
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     if len(sys.argv) < 2:
         print('Usage: python diagnose.py <path/to/document.docx> [> dump.txt]')
         sys.exit(2)
