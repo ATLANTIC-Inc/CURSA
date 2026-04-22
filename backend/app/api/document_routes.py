@@ -789,6 +789,9 @@ def _autocorrect_from_session(document_token, data):
                 autofix_metrics['fixed_autofixable'] = max(0, initial - remaining_after_postcheck)
 
             result['check_results'] = corrected_check_results
+            # Register corrected file in registry so re-upload shows 0 auto_fixable
+            if full_corrected_path and os.path.exists(full_corrected_path):
+                _register_exhausted_autofix_issues(full_corrected_path, corrected_check_results)
             result['autofix_metrics'] = autofix_metrics
             result['improvement'] = _build_improvement_summary(
                 before_check_results,
@@ -1238,6 +1241,10 @@ def analyze_document():
                 'error': 'Р В РЎвЂєР РЋРІвЂљВ¬Р В РЎвЂР В Р’В±Р В РЎвЂќР В Р’В° Р В РЎвЂ”Р РЋР вЂљР В РЎвЂ Р В Р’В°Р В Р вЂ¦Р В Р’В°Р В Р’В»Р В РЎвЂР В Р’В·Р В Р’Вµ Р РЋРІР‚С›Р В Р’В°Р В РІвЂћвЂ“Р В Р’В»Р В Р’В°',
                 'details': result['errors']
             }), 500
+
+        if result.get('check_results'):
+            _apply_autofix_registry_overrides(file_path, result['check_results'])
+            _refresh_autofixable_statistics(result['check_results'])
 
         document_token = workflow_service.create_document_session(
             file_path,

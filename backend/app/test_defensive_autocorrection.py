@@ -280,3 +280,177 @@ class TestCorrectGostBibliographyNoStyleMutation:
             "Run text was mutated by _correct_gost_bibliography. "
             f"Before: {before}\nAfter: {after}"
         )
+
+
+class TestApplyAutofixRegistryOverrides:
+    """_apply_autofix_registry_overrides reclassifies known-exhausted issues."""
+
+    def _routes(self):
+        import app.api.document_routes as routes
+        return routes
+
+    def _make_issue(self, *, type_='font_name', location='p1', auto_fixable=True):
+        return {
+            'type': type_,
+            'rule_name': type_,
+            'location': location,
+            'description': f'{type_} issue',
+            'auto_fixable': auto_fixable,
+            'can_autocorrect': auto_fixable,
+        }
+
+    def test_reclassifies_matching_issue(self):
+        routes = self._routes()
+        issue = self._make_issue()
+        sig = routes._build_issue_signature(issue)
+        check_results = {'issues': [issue], 'auto_fixable_count': 1, 'total_issues_count': 1}
+
+        registry = {
+            'sha256:abc': {
+                'signatures': [sig],
+                'updated_at': '2026-04-22T00:00:00+00:00',
+                'file_hash': 'abc',
+                'content_fingerprint': 'fp1',
+            }
+        }
+
+        with patch('app.api.document_routes.os.path.exists', return_value=True), \
+             patch('app.api.document_routes._calculate_file_sha256', return_value='abc'), \
+             patch('app.api.document_routes._calculate_docx_content_fingerprint', return_value='fp1'), \
+             patch('app.api.document_routes._load_autofix_registry', return_value=registry):
+            count = routes._apply_autofix_registry_overrides('/fake/path.docx', check_results)
+
+        assert count == 1
+        assert issue['auto_fixable'] is False
+        assert issue['can_autocorrect'] is False
+        assert issue.get('autocorrect_exhausted') is True
+
+    def test_unmatched_issue_unchanged(self):
+        routes = self._routes()
+        issue = self._make_issue()
+        check_results = {'issues': [issue], 'auto_fixable_count': 1, 'total_issues_count': 1}
+        # registry has a different signature
+        registry = {
+            'sha256:abc': {
+                'signatures': ['other_type||p2|other desc'],
+                'updated_at': '2026-04-22T00:00:00+00:00',
+                'file_hash': 'abc',
+                'content_fingerprint': None,
+            }
+        }
+
+        with patch('app.api.document_routes.os.path.exists', return_value=True), \
+             patch('app.api.document_routes._calculate_file_sha256', return_value='abc'), \
+             patch('app.api.document_routes._calculate_docx_content_fingerprint', return_value=None), \
+             patch('app.api.document_routes._load_autofix_registry', return_value=registry):
+            count = routes._apply_autofix_registry_overrides('/fake/path.docx', check_results)
+
+        assert count == 0
+        assert issue['auto_fixable'] is True
+
+    def test_empty_registry_returns_zero(self):
+        routes = self._routes()
+        issue = self._make_issue()
+        check_results = {'issues': [issue], 'auto_fixable_count': 1, 'total_issues_count': 1}
+
+        with patch('app.api.document_routes.os.path.exists', return_value=True), \
+             patch('app.api.document_routes._calculate_file_sha256', return_value='abc'), \
+             patch('app.api.document_routes._calculate_docx_content_fingerprint', return_value=None), \
+             patch('app.api.document_routes._load_autofix_registry', return_value={}):
+            count = routes._apply_autofix_registry_overrides('/fake/path.docx', check_results)
+
+        assert count == 0
+
+    def test_file_not_exist_returns_zero(self):
+        routes = self._routes()
+        check_results = {'issues': [self._make_issue()]}
+
+        with patch('app.api.document_routes.os.path.exists', return_value=False):
+            count = routes._apply_autofix_registry_overrides('/fake/path.docx', check_results)
+
+        assert count == 0
+
+
+class TestRegisterExhaustedAutofixIssues:
+    """_register_exhausted_autofix_issues saves sha256: and docx: keys."""
+
+    def _routes(self):
+        import app.api.document_routes as routes
+        return routes
+
+    def test_saves_both_keys(self):
+        routes = self._routes()
+        issue = {
+            'type': 'font_name', 'rule_name': 'font_name',
+            'location': 'p1', 'description': 'bad font',
+            'auto_fixable': False, 'autocorrect_exhausted': True,
+        }
+        check_results = {'issues': [issue]}
+        saved = {}
+
+        def fake_save(reg):
+            saved.update(reg)
+
+        with patch('app.api.document_routes.os.path.exists', return_value=True), \
+             patch('app.api.document_routes._calculate_file_sha256', return_value='deadbeef'), \
+             patch('app.api.document_routes._calculate_docx_content_fingerprint', return_value='fp42'), \
+             patch('app.api.document_routes._load_autofix_registry', return_value={}), \
+             patch('app.api.document_routes._save_autofix_registry', side_effect=fake_save):
+            routes._register_exhausted_autofix_issues('/fake/file.docx', check_results)
+
+        assert 'sha256:deadbeef' in saved
+        assert 'docx:fp42' in saved
+        sig = routes._build_issue_signature(issue)
+        assert sig in saved['sha256:deadbeef']['signatures']
+
+    def test_no_exhausted_issues_does_not_write(self):
+        routes = self._routes()
+        issue = {
+            'type': 'font_name', 'rule_name': 'font_name',
+            'location': 'p1', 'description': 'bad font',
+            'auto_fixable': True,
+            # autocorrect_exhausted NOT set
+        }
+        check_results = {'issues': [issue]}
+        save_called = []
+
+        with patch('app.api.document_routes.os.path.exists', return_value=True), \
+             patch('app.api.document_routes._calculate_file_sha256', return_value='abc'), \
+             patch('app.api.document_routes._calculate_docx_content_fingerprint', return_value='fp'), \
+             patch('app.api.document_routes._load_autofix_registry', return_value={}), \
+             patch('app.api.document_routes._save_autofix_registry', side_effect=lambda r: save_called.append(r)):
+            routes._register_exhausted_autofix_issues('/fake/file.docx', check_results)
+
+        assert save_called == [], "Should not write registry when no exhausted issues"
+
+    def test_overrides_existing_entry(self):
+        routes = self._routes()
+        issue = {
+            'type': 'line_spacing', 'rule_name': 'line_spacing',
+            'location': 'p2', 'description': 'wrong spacing',
+            'auto_fixable': False, 'autocorrect_exhausted': True,
+        }
+        check_results = {'issues': [issue]}
+        old_registry = {
+            'sha256:deadbeef': {
+                'signatures': ['old_sig'],
+                'updated_at': '2025-01-01T00:00:00+00:00',
+                'file_hash': 'deadbeef',
+                'content_fingerprint': 'fp42',
+            }
+        }
+        saved = {}
+
+        def fake_save(reg):
+            saved.update(reg)
+
+        with patch('app.api.document_routes.os.path.exists', return_value=True), \
+             patch('app.api.document_routes._calculate_file_sha256', return_value='deadbeef'), \
+             patch('app.api.document_routes._calculate_docx_content_fingerprint', return_value='fp42'), \
+             patch('app.api.document_routes._load_autofix_registry', return_value=old_registry), \
+             patch('app.api.document_routes._save_autofix_registry', side_effect=fake_save):
+            routes._register_exhausted_autofix_issues('/fake/file.docx', check_results)
+
+        new_sig = routes._build_issue_signature(issue)
+        assert 'old_sig' not in saved['sha256:deadbeef']['signatures']
+        assert new_sig in saved['sha256:deadbeef']['signatures']
