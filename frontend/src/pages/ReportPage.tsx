@@ -2,7 +2,6 @@ import { motion } from "framer-motion";
 import {
     AlertTriangle,
     ArrowLeft,
-    ArrowRight,
     BookOpenCheck,
     CheckCircle2,
     ChevronDown,
@@ -120,6 +119,18 @@ interface CategoryStat {
  medium?: number;
  low?: number;
  fixable?: number;
+}
+
+interface CorrectionResultProps {
+ fallbackApplied: boolean;
+ initialCount: number;
+ currentCount: number;
+ correctionDiff?: CorrectionDiff;
+ backendWarnings: string[];
+ autofixableBefore: number;
+ autofixableFixed: number;
+ autofixableAfter: number;
+ attemptedAfterTotalIssues?: number | null;
 }
 
 interface Statistics {
@@ -863,6 +874,175 @@ const IssueItem: FC<IssueItemProps> = ({ issue }) => {
  );
 };
 
+const CorrectionResult: FC<CorrectionResultProps> = ({
+ fallbackApplied,
+ initialCount,
+ currentCount,
+ correctionDiff,
+ backendWarnings,
+ autofixableBefore,
+ autofixableFixed,
+ autofixableAfter,
+ attemptedAfterTotalIssues,
+}) => {
+ const [detailsOpen, setDetailsOpen] = useState(false);
+ const delta = Math.max(0, initialCount - currentCount);
+
+ const hasDetails =
+  Boolean(correctionDiff?.fixed_by_type && Object.keys(correctionDiff.fixed_by_type).length > 0) ||
+  Boolean(correctionDiff?.regressions_by_type && Object.keys(correctionDiff.regressions_by_type).length > 0) ||
+  backendWarnings.length > 0 ||
+  autofixableBefore > 0;
+
+ return (
+  <div className="space-y-3">
+   {/* Numbers row */}
+   <div className="flex items-center gap-2 sm:gap-3">
+    <div className="flex-1 rounded-2xl border border-red-500/20 bg-red-500/5 px-4 py-3 text-center">
+     <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-red-600 dark:text-red-400">
+      Было
+     </span>
+     <span className="mt-1 block text-3xl font-semibold leading-none text-foreground">
+      {initialCount}
+     </span>
+     <span className="mt-1 block text-[11px] text-muted-foreground">типов нарушений</span>
+    </div>
+
+    <div
+     className={cn(
+      "shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold",
+      fallbackApplied
+       ? "bg-amber-500/10 text-amber-700 dark:text-amber-300"
+       : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+     )}
+    >
+     {fallbackApplied ? "= без изм." : `− ${delta}`}
+    </div>
+
+    <div
+     className={cn(
+      "flex-1 rounded-2xl border px-4 py-3 text-center",
+      fallbackApplied
+       ? "border-amber-500/20 bg-amber-500/5"
+       : "border-emerald-500/20 bg-emerald-500/5",
+     )}
+    >
+     <span
+      className={cn(
+       "block text-[10px] font-semibold uppercase tracking-[0.2em]",
+       fallbackApplied
+        ? "text-amber-600 dark:text-amber-400"
+        : "text-emerald-600 dark:text-emerald-400",
+      )}
+     >
+      Стало
+     </span>
+     <span className="mt-1 block text-3xl font-semibold leading-none text-foreground">
+      {currentCount}
+     </span>
+     <span className="mt-1 block text-[11px] text-muted-foreground">
+      {fallbackApplied
+       ? "исходный файл"
+       : currentCount > 0
+        ? "требуют правки вручную"
+        : "нарушений не осталось"}
+     </span>
+    </div>
+   </div>
+
+   {/* Neutral message for fallback */}
+   {fallbackApplied ? (
+    <p className="rounded-2xl border border-border bg-[rgba(28,28,28,0.03)] px-4 py-3 text-sm text-muted-foreground">
+     Автоисправление не применено — система не смогла улучшить документ без новых нарушений. Исходный файл сохранён.
+    </p>
+   ) : null}
+
+   {/* Collapsible details */}
+   {hasDetails ? (
+    <div className="rounded-2xl border border-border bg-[rgba(28,28,28,0.02)]">
+     <button
+      type="button"
+      onClick={() => setDetailsOpen((prev) => !prev)}
+      className="flex w-full select-none items-center justify-between px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-muted-foreground hover:text-foreground"
+      aria-expanded={detailsOpen}
+     >
+      {fallbackApplied ? "Почему не получилось" : "Подробности исправления"}
+      <ChevronDown className={cn("size-3.5 transition-transform", detailsOpen && "rotate-180")} />
+     </button>
+
+     {detailsOpen ? (
+      <div className="space-y-4 px-4 pb-4">
+       {correctionDiff?.fixed_by_type && Object.keys(correctionDiff.fixed_by_type).length > 0 ? (
+        <div>
+         <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+          <span className="inline-block size-2 rounded-full bg-emerald-500" />
+          Устранено автоматически (−{correctionDiff.total_fixed ?? 0})
+         </p>
+         <ul className="space-y-1">
+          {Object.entries(correctionDiff.fixed_by_type).map(([type, count]) => (
+           <li
+            key={type}
+            className="flex items-center justify-between gap-2 text-xs text-muted-foreground"
+           >
+            <span className="truncate">{ISSUE_TYPE_LABELS[type] ?? type}</span>
+            <span className="shrink-0 rounded-full bg-emerald-500/10 px-2 py-0.5 font-semibold text-emerald-600 dark:text-emerald-400">
+             −{count}
+            </span>
+           </li>
+          ))}
+         </ul>
+        </div>
+       ) : null}
+
+       {correctionDiff?.regressions_by_type && Object.keys(correctionDiff.regressions_by_type).length > 0 ? (
+        <div>
+         <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
+          <span className="inline-block size-2 rounded-full bg-amber-500" />
+          Новые нарушения после правок (+{correctionDiff.total_new ?? 0})
+         </p>
+         <ul className="space-y-1">
+          {Object.entries(correctionDiff.regressions_by_type).map(([type, count]) => (
+           <li
+            key={type}
+            className="flex items-center justify-between gap-2 text-xs text-muted-foreground"
+           >
+            <span className="truncate">{ISSUE_TYPE_LABELS[type] ?? type}</span>
+            <span className="shrink-0 rounded-full bg-amber-500/10 px-2 py-0.5 font-semibold text-amber-600 dark:text-amber-400">
+             +{count}
+            </span>
+           </li>
+          ))}
+         </ul>
+        </div>
+       ) : null}
+
+       {fallbackApplied && typeof attemptedAfterTotalIssues === "number" ? (
+        <p className="text-xs text-muted-foreground opacity-80">
+         При попытке исправления замечаний стало больше: {initialCount} → {attemptedAfterTotalIssues}. Подробности — в разделе ниже.
+        </p>
+       ) : null}
+
+       {backendWarnings.length > 0 ? (
+        <p className="text-xs text-muted-foreground opacity-90">{backendWarnings[0]}</p>
+       ) : null}
+
+       {autofixableBefore > 0 ? (
+        <p className="text-xs text-muted-foreground">
+         {fallbackApplied
+          ? autofixableFixed > 0
+           ? `Автоматические правки отменены из-за ухудшения результата. Корректор исправил ${autofixableFixed} из ${autofixableBefore} автоисправляемых типов, но одновременно создал новые нарушения.`
+           : `Автоматические правки отменены — корректор не смог улучшить документ. Автоисправляемых типов: ${autofixableBefore}.`
+          : `Автоисправляемых типов: было ${autofixableBefore}, исправлено ${autofixableFixed}, осталось ${autofixableAfter}.`}
+        </p>
+       ) : null}
+      </div>
+     ) : null}
+    </div>
+   ) : null}
+  </div>
+ );
+};
+
 const CategoryBreakdown: FC<{
  categoriesMap: Map<string, { total: number; fixable: number; critical: number; warning: number }>;
  activeCategory: string | null;
@@ -1291,26 +1471,25 @@ const ReportPage: FC<ReportPageProps> = ({ className = "" }) => {
      <Card
       className={cn(
        "rounded-2xl border shadow-none",
-       gradeToneClasses[activeGrade.tone],
+       fallbackApplied ? "border-border bg-card" : gradeToneClasses[activeGrade.tone],
       )}
      >
-      <CardContent className="space-y-6 p-6 md:p-8">
+      <CardContent className="space-y-5 p-6 md:p-8">
+       {/* ── Шапка: оценка + описание ── */}
        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="space-y-2">
-         {improvementSummary ? (
-          <h2 className="text-xs font-semibold uppercase tracking-[0.28em] text-muted-foreground">
-             {fallbackApplied ? "После безопасного отката" : "После автокоррекции"}
-          </h2>
-         ) : (
-          <h2 className="text-xs font-semibold uppercase tracking-[0.28em] text-muted-foreground">
-           Отчёт проверки
-          </h2>
-         )}
+         <h2 className="text-xs font-semibold uppercase tracking-[0.28em] text-muted-foreground">
+          {improvementSummary
+           ? fallbackApplied
+            ? "Результат проверки"
+            : "После автокоррекции"
+           : "Отчёт проверки"}
+         </h2>
          <h1 className="text-3xl font-semibold tracking-[-0.05em] text-foreground md:text-4xl">
-          {activeGrade.label}
+          {fallbackApplied ? initialGrade.label : activeGrade.label}
          </h1>
          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">
-          {activeGrade.description}
+          {fallbackApplied ? initialGrade.description : activeGrade.description}
          </p>
          <p className="text-sm text-muted-foreground">
           {fileName} · {resolvedProfileName}
@@ -1320,221 +1499,85 @@ const ReportPage: FC<ReportPageProps> = ({ className = "" }) => {
          </p>
         </div>
 
-        <div className="flex flex-col items-start gap-3 lg:items-end">
-         <div className="flex flex-wrap justify-start gap-2 lg:justify-end">
-          <Badge variant="outline" className="rounded-full px-3 py-1 text-foreground">
-           {primaryIssuesCount} {getPluralIssues(primaryIssuesCount)}
-          </Badge>
-          {!improvementSummary && autocorrectableIssuesCount > 0 ? (
-           <Badge className="rounded-full bg-emerald-500/15 px-3 py-1 text-emerald-600 dark:text-emerald-300">
-            <Sparkles className="mr-1 size-3" />
-            {autocorrectableIssuesCount} исправимо автоматически
+        {!improvementSummary ? (
+         <div className="flex flex-col items-start gap-3 lg:items-end">
+          <div className="flex flex-wrap justify-start gap-2 lg:justify-end">
+           <Badge variant="outline" className="rounded-full px-3 py-1 text-foreground">
+            {primaryIssuesCount} {getPluralIssues(primaryIssuesCount)}
            </Badge>
-          ) : null}
-         </div>
-        </div>
-       </div>
-
-
-        {improvementSummary ? (
-         <div
-          className={cn(
-           "rounded-2xl border px-4 py-3 text-sm",
-           fallbackApplied
-            ? "border-amber-500/30 bg-amber-500/10 text-amber-900 dark:text-amber-100"
-            : "border-emerald-500/25 bg-emerald-500/10 text-emerald-900 dark:text-emerald-100",
-          )}
-         >
-          <p className="font-semibold">
-           {fallbackApplied
-            ? "Автоматическое исправление не удалось применить без ухудшений — документ возвращён к исходному состоянию."
-            : remainingAutocorrectableTypesCount > 0
-             ? "Автокоррекция выполнена — часть замечаний всё ещё потенциально автоисправляема, но требуется проверка и ручная доработка."
-             : "Автокоррекция выполнена — скачайте документ и доработайте замечания вручную."}
-          </p>
-          <p className="mt-1">
-           {fallbackApplied
-            ? "Исходный файл сохранён без изменений. Устраните оставшиеся замечания вручную."
-            : `Найдено типов нарушений: ${initialGroupedIssues.length}. Устранено: ${Math.max(0, initialGroupedIssues.length - groupedIssues.length)}. Осталось: ${groupedIssues.length}${remainingAutocorrectableTypesCount > 0 ? `. Из них потенциально автоисправляемых: ${remainingAutocorrectableTypesCount}` : ""}.`}
-          </p>
-          {fallbackApplied && typeof attemptedAfterTotalIssues === "number" ? (
-           <p className="mt-1 opacity-80 text-xs">
-            При попытке исправления замечаний стало больше: {improvementSummary.before_total_issues ?? 0} → {attemptedAfterTotalIssues}. Подробности — в разделе ниже.
-           </p>
-          ) : null}
-          {!fallbackApplied && backendWarnings.length > 0 ? (
-           <p className="mt-1 opacity-90">{backendWarnings[0]}</p>
-          ) : null}
-         </div>
-        ) : null}
-
-        {correctionDiff && (
-         (correctionDiff.regressions_by_type && Object.keys(correctionDiff.regressions_by_type).length > 0) ||
-         (correctionDiff.fixed_by_type && Object.keys(correctionDiff.fixed_by_type).length > 0)
-        ) ? (
-         <details className="group rounded-2xl border border-border bg-[rgba(28,28,28,0.02)] text-sm" open={fallbackApplied}>
-          <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-muted-foreground select-none hover:text-foreground">
-           <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" />
-           {fallbackApplied ? "Что пошло не так при исправлении" : "Детали автоисправления"}
-          </summary>
-          <div className="grid gap-4 px-4 pb-4 sm:grid-cols-2">
-           {correctionDiff.regressions_by_type && Object.keys(correctionDiff.regressions_by_type).length > 0 ? (
-            <div>
-             <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
-              <span className="inline-block size-2 rounded-full bg-amber-500" />
-              Новые нарушения после правок (+{correctionDiff.total_new ?? 0})
-             </p>
-             <ul className="space-y-1">
-              {Object.entries(correctionDiff.regressions_by_type).map(([type, count]) => (
-               <li key={type} className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                <span className="truncate">{ISSUE_TYPE_LABELS[type] ?? type}</span>
-                <span className="shrink-0 rounded-full bg-amber-500/10 px-2 py-0.5 font-semibold text-amber-600 dark:text-amber-400">
-                 +{count}
-                </span>
-               </li>
-              ))}
-             </ul>
-            </div>
+           {autocorrectableIssuesCount > 0 ? (
+            <Badge className="rounded-full bg-emerald-500/15 px-3 py-1 text-emerald-600 dark:text-emerald-300">
+             <Sparkles className="mr-1 size-3" />
+             {autocorrectableIssuesCount} исправимо автоматически
+            </Badge>
            ) : null}
-           {correctionDiff.fixed_by_type && Object.keys(correctionDiff.fixed_by_type).length > 0 ? (
-            <div>
-             <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-              <span className="inline-block size-2 rounded-full bg-emerald-500" />
-              Устранено автоматически (−{correctionDiff.total_fixed ?? 0})
-             </p>
-             <ul className="space-y-1">
-              {Object.entries(correctionDiff.fixed_by_type).map(([type, count]) => (
-               <li key={type} className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                <span className="truncate">{ISSUE_TYPE_LABELS[type] ?? type}</span>
-                <span className="shrink-0 rounded-full bg-emerald-500/10 px-2 py-0.5 font-semibold text-emerald-600 dark:text-emerald-400">
-                 −{count}
-                </span>
-               </li>
-              ))}
-             </ul>
-            </div>
-           ) : null}
-          </div>
-         </details>
-        ) : null}
-
-       <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-        <div className="flex flex-wrap gap-2">
-         <Button
-          data-testid="report-primary-action"
-          className="rounded-2xl"
-          onClick={correctedFilePath ? handleDownload : handleAutocorrect}
-          disabled={
-           isDownloading || isCorrecting || (!correctedFilePath && !canStartAutocorrect)
-          }
-          aria-label={
-           correctedFilePath
-            ? fallbackApplied
-             ? "Скачать безопасный файл"
-             : "Скачать исправленный файл"
-            : "Исправить автоматически"
-          }
-         >
-          {correctedFilePath ? (
-           <Download className="size-4" />
-          ) : (
-           <Wand2 className="size-4" />
-          )}
-          {correctedFilePath
-           ? isDownloading
-            ? "Загрузка..."
-            : fallbackApplied
-             ? "Скачать безопасный файл"
-             : "Скачать исправленный файл"
-           : isCorrecting
-            ? "Исправляем документ..."
-            : "Исправить автоматически"}
-         </Button>
-         <Button
-          variant="outline"
-          className="rounded-2xl"
-          onClick={() => window.print()}
-          aria-label="Распечатать отчёт"
-         >
-          <Printer className="size-4" />
-          Печать
-         </Button>
-        </div>
-
-           {improvementSummary ? (
-         <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
-          <div className="flex-1 rounded-2xl border border-red-500/20 bg-red-500/5 px-4 py-3">
-           <span className="block text-[11px] font-semibold uppercase tracking-[0.24em] text-red-600 dark:text-red-400">
-            До исправления
-           </span>
-           <span className="mt-1.5 block text-3xl font-semibold leading-none text-foreground">
-            {initialGroupedIssues.length}
-           </span>
-           <span className="mt-1 block text-xs text-muted-foreground">
-            типов нарушений
-           </span>
-          </div>
-
-          <div className="flex items-center justify-center sm:flex-shrink-0">
-           <div className={cn(
-            "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold",
-            fallbackApplied
-             ? "bg-amber-500/10 text-amber-700 dark:text-amber-300"
-             : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-           )}>
-            <ArrowRight className="size-3.5" />
-            {!fallbackApplied
-             ? `−${Math.max(0, initialGroupedIssues.length - groupedIssues.length)}`
-             : "Откат"}
-           </div>
-          </div>
-
-          <div className={cn(
-           "flex-1 rounded-2xl border px-4 py-3",
-           fallbackApplied
-            ? "border-amber-500/20 bg-amber-500/5"
-            : "border-emerald-500/20 bg-emerald-500/5",
-          )}>
-           <span className={cn(
-            "block text-[11px] font-semibold uppercase tracking-[0.24em]",
-            fallbackApplied
-             ? "text-amber-600 dark:text-amber-400"
-             : "text-emerald-600 dark:text-emerald-400",
-           )}>
-            {fallbackApplied ? "После отката" : "После исправления"}
-           </span>
-           <span className="mt-1.5 block text-3xl font-semibold leading-none text-foreground">
-            {groupedIssues.length}
-           </span>
-           <span className="mt-1 block text-xs text-muted-foreground">
-            {groupedIssues.length > 0
-             ? remainingAutocorrectableTypesCount > 0
-              ? "типов — часть ещё автоисправляема"
-              : "типов — только вручную"
-             : "нарушений не осталось"}
-           </span>
           </div>
          </div>
         ) : null}
        </div>
 
-           {improvementSummary ? (
-          <div className="rounded-2xl border border-border bg-[rgba(28,28,28,0.03)] px-4 py-3 text-sm text-muted-foreground">
-           {fallbackApplied
-            ? (() => {
-               const attemptedFixed = qualityMetrics?.autofixable_fixed;
-               if (attemptedFixed && attemptedFixed > 0) {
-                return `Автоматические правки отменены из-за ухудшения результата. Корректор исправил ${attemptedFixed} из ${autofixableBefore} автоисправляемых типов, но одновременно создал новые нарушения.`;
-               }
-               return `Автоматические правки отменены — корректор не смог улучшить документ. Автоисправляемых типов: ${autofixableBefore}.`;
-              })()
-            : `Автоисправляемых типов: было ${autofixableBefore}, исправлено ${autofixableFixed}, осталось ${autofixableAfter}.`}
-          </div>
-           ) : null}
+       <Separator className="bg-border/70" />
+
+       {/* ── Результат исправления (только после автокоррекции) ── */}
+       {improvementSummary ? (
+        <CorrectionResult
+         fallbackApplied={fallbackApplied}
+         initialCount={initialGroupedIssues.length}
+         currentCount={groupedIssues.length}
+         correctionDiff={correctionDiff}
+         backendWarnings={backendWarnings}
+         autofixableBefore={autofixableBefore}
+         autofixableFixed={autofixableFixed}
+         autofixableAfter={autofixableAfter}
+         attemptedAfterTotalIssues={attemptedAfterTotalIssues}
+        />
+       ) : null}
+
+       {/* ── Кнопки действий ── */}
+       <div className="flex flex-wrap gap-2">
+        <Button
+         data-testid="report-primary-action"
+         className="rounded-2xl"
+         onClick={correctedFilePath ? handleDownload : handleAutocorrect}
+         disabled={
+          isDownloading || isCorrecting || (!correctedFilePath && !canStartAutocorrect)
+         }
+         aria-label={
+          correctedFilePath
+           ? fallbackApplied
+            ? "Скачать безопасный файл"
+            : "Скачать исправленный файл"
+           : "Исправить автоматически"
+         }
+        >
+         {correctedFilePath ? (
+          <Download className="size-4" />
+         ) : (
+          <Wand2 className="size-4" />
+         )}
+         {correctedFilePath
+          ? isDownloading
+           ? "Загрузка..."
+           : fallbackApplied
+            ? "Скачать безопасный файл"
+            : "Скачать исправленный файл"
+          : isCorrecting
+           ? "Исправляем документ..."
+           : "Исправить автоматически"}
+        </Button>
+        <Button
+         variant="outline"
+         className="rounded-2xl"
+         onClick={() => window.print()}
+         aria-label="Распечатать отчёт"
+        >
+         <Printer className="size-4" />
+         Печать
+        </Button>
+       </div>
 
        {correctionError ? <p className="text-sm text-red-500">{correctionError}</p> : null}
        {downloadError ? <p className="text-sm text-red-500">{downloadError}</p> : null}
-
       </CardContent>
      </Card>
     </motion.div>
