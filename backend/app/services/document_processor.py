@@ -437,16 +437,18 @@ class DocumentProcessor:
                     if m:
                         table_number = int(m.group(1))
 
-            tables.append({
+            entry = {
                 'index': i,
                 'rows': rows,
                 'style': table.style.name if hasattr(table, 'style') and table.style else 'TableNormal',
                 'num_rows': len(table.rows),
                 'num_cols': len(table.rows[0].cells) if table.rows else 0,
                 'title': table_title,
-                'number': table_number,
                 'has_header': self._table_has_header(table)
-            })
+            }
+            if table_number is not None:
+                entry['number'] = table_number
+            tables.append(entry)
         return tables
     
     def _table_has_header(self, table):
