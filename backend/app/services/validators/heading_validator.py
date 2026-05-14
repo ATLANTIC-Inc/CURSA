@@ -444,6 +444,15 @@ class HeadingValidator(BaseValidator):
 
         for idx, paragraph in enumerate(document.paragraphs):
             text = paragraph.text.strip()
+            if not text:
+                continue
+
+            # Проверяем только параграфы с heading-стилем, чтобы не ловить
+            # строки оглавления, библиографию и нумерованные списки
+            style_name = paragraph.style.name.lower() if paragraph.style else ""
+            is_heading_style = "heading" in style_name or "заголовок" in style_name
+            if not is_heading_style:
+                continue
 
             # Главы/разделы: ГЛАВА 1, 1. НАЗВАНИЕ
             chapter_match = re.match(r"^(?:глава|раздел)\s+(\d+)", text, re.IGNORECASE)

@@ -47,6 +47,10 @@ class FontValidator(BaseValidator):
             if not paragraph.text.strip():
                 continue
 
+            # Листинги кода используют моноширинные шрифты — это норма
+            if self._is_code_listing(paragraph):
+                continue
+
             # Проверяем каждый run в параграфе
             for run in paragraph.runs:
                 if not run.text.strip():
@@ -125,6 +129,31 @@ class FontValidator(BaseValidator):
         return ValidationResult(
             validator_name=self.name, passed=passed, issues=issues, execution_time=execution_time
         )
+
+    # Подстроки в имени стиля, указывающие на листинг кода
+    _CODE_STYLE_MARKERS = (
+        'code', 'listing', 'preformat', 'verbatim', 'monospace', 'source',
+        'программный', 'листинг', 'код', 'листинг кода',
+    )
+
+    # Шрифты с фиксированной шириной символов
+    _MONOSPACE_FONTS = frozenset([
+        'consolas', 'courier new', 'courier', 'lucida console',
+        'menlo', 'monaco', 'source code pro', 'inconsolata',
+        'anonymous pro', 'fira code', 'ubuntu mono', 'deja vu sans mono',
+        'liberation mono', 'noto mono',
+    ])
+
+    def _is_code_listing(self, paragraph) -> bool:
+        """Возвращает True, если параграф является листингом кода."""
+        style_name = paragraph.style.name.lower() if paragraph.style else ""
+        if any(marker in style_name for marker in self._CODE_STYLE_MARKERS):
+            return True
+        # Детектируем по шрифту: если любой run использует моноширинный шрифт
+        for run in paragraph.runs:
+            if run.font.name and run.font.name.lower() in self._MONOSPACE_FONTS:
+                return True
+        return False
 
     def _is_heading(self, paragraph) -> bool:
         """

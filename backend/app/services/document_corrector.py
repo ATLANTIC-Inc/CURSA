@@ -574,6 +574,11 @@ class DocumentCorrector:
         # Повторно проверяем и исправляем шрифты
         for i, para in enumerate(document.paragraphs):
             para_style_name = self._get_paragraph_style_name(para)
+
+            # Листинги кода — не трогаем шрифт
+            if self._is_code_listing(para):
+                continue
+
             for run in para.runs:
                 expected_font = self.rules.get('font', {}).get('name', 'Times New Roman')
                 expected_size = Pt(self.rules.get('font', {}).get('size', 14))
@@ -938,6 +943,26 @@ class DocumentCorrector:
         except Exception:
             return ''
 
+    _CODE_STYLE_MARKERS = (
+        'code', 'listing', 'preformat', 'verbatim', 'monospace', 'source',
+        'программный', 'листинг', 'код',
+    )
+    _MONOSPACE_FONTS = frozenset([
+        'consolas', 'courier new', 'courier', 'lucida console',
+        'menlo', 'monaco', 'source code pro', 'inconsolata',
+        'anonymous pro', 'fira code', 'ubuntu mono', 'liberation mono',
+    ])
+
+    def _is_code_listing(self, paragraph) -> bool:
+        """Возвращает True если параграф является листингом кода."""
+        style_name = self._get_paragraph_style_name(paragraph).lower()
+        if any(m in style_name for m in self._CODE_STYLE_MARKERS):
+            return True
+        for run in paragraph.runs:
+            if run.font.name and run.font.name.lower() in self._MONOSPACE_FONTS:
+                return True
+        return False
+
     def _get_heading_style(self, document, level: int):
         """Return the heading style for the given level, trying English and Russian names."""
         for name in (f'Heading {level}', f'Заголовок {level}'):
@@ -1145,6 +1170,10 @@ class DocumentCorrector:
                     continue
 
                 try:
+                    # Листинги кода — не трогаем шрифт
+                    if self._is_code_listing(paragraph):
+                        continue
+
                     # Определяем, является ли параграф заголовком
                     style_name = self._get_paragraph_style_name(paragraph)
                     is_heading = style_name.startswith('Heading')
@@ -1411,6 +1440,12 @@ class DocumentCorrector:
                         or re.search(r'\(\s*\d{4}\s*\)', text)
                         # Длинная строка, но НЕ заглавные буквы → точно не заголовок
                         or (re.match(r'^\d+\.\s+', text) and len(text) > 80 and not _mostly_upper)
+                        # Нормативные документы и стандарты (ГОСТ, ФЗ, ISO и т.д.)
+                        or re.match(
+                            r'^\d+\.\s+(ГОСТ|ФЗ|СТО|ISO|ГПНТБ|Федеральн|Приказ|Постановлен|СНиП|СП\s|РД\s)',
+                            text,
+                            re.IGNORECASE,
+                        )
                     )
                     if is_bibliography_entry:
                         continue
@@ -1673,6 +1708,24 @@ class DocumentCorrector:
 
             # Пропускаем пустые параграфы
             if not paragraph.text.strip():
+                continue
+
+            # Листинги кода — не трогаем выравнивание
+            if self._is_code_listing(paragraph):
+                continue
+
+            text_stripped = paragraph.text.strip()
+
+            # Структурные элементы (ВВЕДЕНИЕ, ЗАКЛЮЧЕНИЕ и т.д.) — по центру
+            _STRUCTURAL = frozenset([
+                'введение', 'заключение', 'список литературы',
+                'список использованных источников', 'список используемых источников',
+                'список источников', 'содержание', 'оглавление', 'реферат',
+                'приложение', 'приложения', 'библиография', 'глоссарий',
+            ])
+            _text_lower = text_stripped.lower()
+            if _text_lower in _STRUCTURAL or text_stripped.upper() in [s.upper() for s in _STRUCTURAL]:
+                paragraph.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.CENTER
                 continue
 
             # Обрабатываем заголовки (English and Russian style names)

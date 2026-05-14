@@ -223,14 +223,26 @@ class XMLDocumentEditor:
         
         return fixed_count
     
+    _MONOSPACE_FONTS = frozenset([
+        'consolas', 'courier new', 'courier', 'lucida console',
+        'menlo', 'monaco', 'source code pro', 'inconsolata',
+        'anonymous pro', 'fira code', 'ubuntu mono', 'liberation mono',
+        'dejavu sans mono', 'noto mono',
+    ])
+
     def _fix_run_properties(self, rPr: etree._Element, font_name: str, font_size: int) -> int:
         """Исправляет свойства текста (rPr)"""
         fixed = 0
         w = '{%s}' % NAMESPACES['w']
-        
+
         # Исправляем название шрифта (rFonts)
         rFonts = rPr.find(f'{w}rFonts')
         if rFonts is not None:
+            # Не трогаем моноширинные шрифты (листинги кода)
+            for attr in ('ascii', 'hAnsi'):
+                val = rFonts.get(f'{w}{attr}', '')
+                if val.lower() in self._MONOSPACE_FONTS:
+                    return 0
             # Проверяем все атрибуты шрифта
             for attr in ['ascii', 'hAnsi', 'cs', 'eastAsia']:
                 full_attr = f'{w}{attr}'
@@ -308,19 +320,52 @@ class XMLDocumentEditor:
         root = self.document_xml.getroot()
         w = '{%s}' % NAMESPACES['w']
         
+        _STRUCTURAL = frozenset([
+            'введение', 'заключение', 'список литературы',
+            'список использованных источников', 'список используемых источников',
+            'список источников', 'содержание', 'оглавление', 'реферат',
+            'приложение', 'приложения', 'библиография', 'глоссарий',
+        ])
+
         # Находим все абзацы
         for p in root.iter(f'{w}p'):
             # Пропускаем заголовки (проверяем стиль)
             pPr = p.find(f'{w}pPr')
+            para_alignment = alignment  # default
             if pPr is not None:
                 pStyle = pPr.find(f'{w}pStyle')
                 if pStyle is not None:
                     style_val = pStyle.get(f'{w}val', '')
                     if 'Heading' in style_val or 'heading' in style_val.lower():
                         continue  # Пропускаем заголовки
-            
-            fixed_count += self._fix_paragraph_properties(p, line_spacing, 
-                                                         first_indent, alignment)
+
+            # Листинги кода — пропускаем (есть хотя бы один run с моноширинным шрифтом)
+            is_code = False
+            for r in p.iter(f'{w}r'):
+                r_pr = r.find(f'{w}rPr')
+                if r_pr is not None:
+                    rf = r_pr.find(f'{w}rFonts')
+                    if rf is not None:
+                        for attr in ('ascii', 'hAnsi'):
+                            fv = rf.get(f'{w}{attr}', '').lower()
+                            if fv in self._MONOSPACE_FONTS:
+                                is_code = True
+                                break
+                if is_code:
+                    break
+            if is_code:
+                continue
+
+            # Структурные элементы — по центру
+            para_text = ''.join(t.text or '' for t in p.iter(f'{w}t')).strip().lower()
+            if para_text in _STRUCTURAL or para_text.rstrip('.') in _STRUCTURAL:
+                para_alignment = 'center'
+            # Подписи таблиц — по левому краю
+            elif para_text.startswith('таблица'):
+                para_alignment = 'left'
+
+            fixed_count += self._fix_paragraph_properties(p, line_spacing,
+                                                         first_indent, para_alignment)
         
         return fixed_count
     

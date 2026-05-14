@@ -28,6 +28,18 @@ class StructureValidator(BaseValidator):
         'список литературы'
     ]
 
+    # Допустимые варианты названия раздела с источниками (ГОСТ допускает разные формулировки)
+    BIBLIOGRAPHY_ALIASES = [
+        'список литературы',
+        'список использованных источников',
+        'список используемых источников',
+        'список источников',
+        'библиография',
+        'список литературы и источников',
+        'список нормативных документов и литературы',
+        'перечень использованных источников',
+    ]
+
     DEFAULT_RECOMMENDED_SECTIONS = [
         'реферат',
         'аннотация'
@@ -157,9 +169,10 @@ class StructureValidator(BaseValidator):
                         break
 
             # Проверка нумерованных разделов: ГЛАВА 1, 1. НАЗВАНИЕ
+            # Ограничение по длине исключает пронумерованные строки библиографии
             if re.match(r'^(глава|раздел)\s+\d+', text_lower):
                 is_heading = True
-            elif re.match(r'^\d+\.?\s+[А-ЯЁ]', text):
+            elif re.match(r'^\d+\.?\s+[А-ЯЁ]', text) and len(text) <= 120:
                 is_heading = True
 
             if is_heading:
@@ -194,11 +207,22 @@ class StructureValidator(BaseValidator):
         for required_section in required:
             required_lower = required_section.lower()
 
+            # Для раздела "список литературы" принимаем любой из допустимых вариантов
+            is_bibliography = required_lower in [a.lower() for a in self.BIBLIOGRAPHY_ALIASES]
+            check_names = (
+                [a.lower() for a in self.BIBLIOGRAPHY_ALIASES]
+                if is_bibliography
+                else [required_lower]
+            )
+
             # Проверяем различные варианты названия
             found = False
             for found_name in found_section_names:
-                if required_lower in found_name or found_name in required_lower:
-                    found = True
+                for check_name in check_names:
+                    if check_name in found_name or found_name in check_name:
+                        found = True
+                        break
+                if found:
                     break
 
             if not found:

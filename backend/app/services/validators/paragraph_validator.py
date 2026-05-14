@@ -103,6 +103,30 @@ class ParagraphValidator(BaseValidator):
             execution_time=execution_time
         )
 
+    # Подстроки в имени стиля для определения листингов кода
+    _CODE_STYLE_MARKERS = (
+        'code', 'listing', 'preformat', 'verbatim', 'monospace', 'source',
+        'программный', 'листинг', 'код',
+    )
+
+    # Моноширинные шрифты
+    _MONOSPACE_FONTS = frozenset([
+        'consolas', 'courier new', 'courier', 'lucida console',
+        'menlo', 'monaco', 'source code pro', 'inconsolata',
+        'anonymous pro', 'fira code', 'ubuntu mono', 'deja vu sans mono',
+        'liberation mono', 'noto mono',
+    ])
+
+    def _is_code_listing(self, paragraph: Any) -> bool:
+        """Возвращает True если параграф является листингом кода."""
+        style_name = paragraph.style.name.lower() if paragraph.style else ""
+        if any(marker in style_name for marker in self._CODE_STYLE_MARKERS):
+            return True
+        for run in paragraph.runs:
+            if run.font.name and run.font.name.lower() in self._MONOSPACE_FONTS:
+                return True
+        return False
+
     def _is_special_paragraph(self, paragraph: Any, text: str) -> bool:
         """
         Проверяет, является ли параграф специальным (заголовок, список и т.д.).
@@ -114,6 +138,10 @@ class ParagraphValidator(BaseValidator):
         Returns:
             True если это специальный параграф
         """
+        # Листинги кода не проверяем на отступ/выравнивание/интервалы
+        if self._is_code_listing(paragraph):
+            return True
+
         # Проверка стиля
         style_name = paragraph.style.name.lower() if paragraph.style else ""
 
