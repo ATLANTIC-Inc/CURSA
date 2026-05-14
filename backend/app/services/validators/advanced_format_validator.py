@@ -147,6 +147,18 @@ class AdvancedFormatValidator(BaseValidator):
                 text = para.text
 
                 # Ищем символ табуляции
+                if "\t" not in text:
+                    continue
+
+                # Пропускаем оглавление (строки вида "Заголовок\t42")
+                style_name = para.style.name.lower() if para.style else ""
+                if 'toc' in style_name or 'оглавл' in style_name or 'содержан' in style_name:
+                    continue
+                # TOC-строки: текст + таб + номер страницы в конце
+                import re as _re
+                if _re.search(r'\t\d+\s*$', text):
+                    continue
+
                 if "\t" in text:
                     issues.append(
                         self._create_issue(

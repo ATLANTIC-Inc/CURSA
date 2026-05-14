@@ -141,11 +141,12 @@ class HeadingValidator(BaseValidator):
                 return {"type": "structural", "level": 1}
 
         # Проверка по нумерации: ГЛАВА 1 или 1. НАЗВАНИЕ
-        if re.match(r"^(глава\s+\d+|раздел\s+\d+|\d+\.?\s+[А-ЯЁ])", text, re.IGNORECASE):
+        # Ограничение длины исключает длинные строки библиографии вида "1. ГОСТ 7.32-2017..."
+        if re.match(r"^(глава\s+\d+|раздел\s+\d+|\d+\.?\s+[А-ЯЁ])", text, re.IGNORECASE) and len(text) <= 120:
             return {"type": "chapter", "level": 2}
 
         # Проверка подразделов: 1.1, 1.1.1
-        if re.match(r"^\d+\.\d+\.?\s+", text):
+        if re.match(r"^\d+\.\d+\.?\s+", text) and len(text) <= 120:
             return {"type": "section", "level": 3}
 
         return {"type": None, "level": 0}
