@@ -10,9 +10,9 @@ gantt
     PostgreSQL Migration           :crit, db, 2026-01-15, 2w
     JWT Authentication            :crit, auth, 2026-02-01, 2w
     Role Model                    :crit, roles, 2026-03-01, 1w
-    Payment Integration           :payment, 2026-03-10, 2w
+    Access Management             :access, 2026-03-10, 2w
     User Dashboard                :dashboard, 2026-03-20, 2w
-    
+
     section Q2 2026
     Kubernetes Setup              :k8s, 2026-04-01, 3w
     CDN Integration               :cdn, 2026-04-15, 1w
@@ -20,14 +20,14 @@ gantt
     i18n Frontend                 :i18n-fe, 2026-05-10, 2w
     UI Redesign                   :redesign, 2026-06-01, 2w
     Interactive Preview           :preview, 2026-06-15, 2w
-    
+
     section Q3 2026
     Admin Panel - Users           :admin-users, 2026-07-01, 2w
     Admin Panel - Analytics       :admin-analytics, 2026-07-15, 2w
     Bibliography Check            :bibliography, 2026-08-15, 2w
     Plagiarism Check              :plagiarism, 2026-09-01, 3w
     AI Assistant                  :ai, 2026-09-01, 3w
-    
+
     section Q4 2026
     LMS Plugins                   :lms, 2026-10-01, 4w
     MS Word Add-in                :word, 2026-11-01, 4w
@@ -43,7 +43,7 @@ timeline
     title Релизы 2026
     section Q1
         v1.4.0 : PostgreSQL : JWT Auth : Роли
-        v1.5.0 : Платежи : Личный кабинет : Тарифы
+        v1.5.0 : Личный кабинет : Расширенные роли : Доступы
     section Q2
         v1.6.0 : Kubernetes : CDN : Оптимизация
         v1.7.0 : Мультиязычность (RU/EN)
@@ -67,14 +67,14 @@ graph TB
         PWA[PWA Service Worker]
         I18N[i18next]
     end
-    
+
     subgraph "Backend (Flask)"
         API[REST API]
         WS[WebSocket]
         AUTH[JWT Auth]
         LIMITER[Rate Limiter]
     end
-    
+
     subgraph "Services"
         CHECKER[Norm Control Checker]
         CORRECTOR[Document Corrector]
@@ -82,27 +82,26 @@ graph TB
         AI[AI Assistant]
         PLAGIARISM[Plagiarism Detector]
     end
-    
+
     subgraph "Infrastructure"
         POSTGRES[(PostgreSQL)]
         REDIS[(Redis)]
         CELERY[Celery Workers]
         S3[S3 Storage]
     end
-    
+
     subgraph "Monitoring"
         PROMETHEUS[Prometheus]
         GRAFANA[Grafana]
         SENTRY[Sentry]
     end
-    
+
     subgraph "Integrations"
-        STRIPE[Stripe/Yookassa]
         LMS[Moodle/Canvas]
         CLOUD[Google Drive/OneDrive]
         WORD[MS Word Add-in]
     end
-    
+
     UI --> API
     UI --> WS
     API --> AUTH
@@ -112,17 +111,16 @@ graph TB
     API --> XML
     API --> AI
     API --> PLAGIARISM
-    
+
     CORRECTOR --> CELERY
     CELERY --> REDIS
     API --> POSTGRES
     API --> S3
-    
+
     API --> PROMETHEUS
     PROMETHEUS --> GRAFANA
     API --> SENTRY
-    
-    API --> STRIPE
+
     API --> LMS
     API --> CLOUD
     UI --> WORD
@@ -140,7 +138,7 @@ sequenceDiagram
     participant Checker
     participant S3
     participant Email
-    
+
     User->>Frontend: Загрузка DOCX
     Frontend->>API: POST /api/document/upload
     API->>Auth: Проверка JWT
@@ -148,42 +146,42 @@ sequenceDiagram
     API->>S3: Сохранить файл
     API->>Celery: Запуск задачи
     API-->>Frontend: 202 Accepted (task_id)
-    
+
     Frontend->>API: WebSocket подключение
     Celery->>Checker: Проверка правил
     Checker-->>Celery: Результаты (30+ правил)
     Celery->>API: Обновление статуса
     API-->>Frontend: Progress 50%
-    
+
     Celery->>Checker: Автоисправление
     Checker-->>Celery: Исправленный DOCX
     Celery->>S3: Сохранить результат
     Celery->>API: Завершено
     API-->>Frontend: Progress 100%
-    
+
     API->>Email: Отправить уведомление
     Frontend->>User: Показать результаты
 ```
 
-## Monetization Flow
+## Access Tier Flow
 
 ```mermaid
 stateDiagram-v2
     [*] --> Guest
     Guest --> Free: Регистрация
-    Free --> Pro: Оплата ₽499/мес
-    Free --> Team: Оплата ₽2999/мес
+    Free --> Pro: Запрос расширенного доступа
+    Free --> Team: Подключение командного режима
     Pro --> Team: Upgrade
     Team --> Enterprise: Связь с Sales
     Pro --> Enterprise: Связь с Sales
-    
+
     Guest: 1 проверка/день
     Free: 5 проверок/день
     Pro: Безлимит + Автоисправление + API
     Team: 10 юзеров + Статистика
     Enterprise: Кастомные профили + AI + SLA
-    
-    Free --> [*]: Отказ от подписки
+
+    Free --> [*]: Отключение аккаунта
     Pro --> Free: Downgrade
     Team --> Pro: Downgrade
 ```
@@ -197,23 +195,23 @@ graph LR
         A2[Kubernetes]
         A3[AI Assistant]
     end
-    
+
     subgraph "High Impact + Low Effort"
         B1[JWT Auth]
-        B2[Payment Integration]
+        B2[Access Management]
         B3[i18n]
     end
-    
+
     subgraph "Low Impact + High Effort"
         C1[Mobile App]
         C2[LibreOffice Extension]
     end
-    
+
     subgraph "Low Impact + Low Effort"
         D1[Dark Theme]
         D2[Email Templates]
     end
-    
+
     style A1 fill:#ff6b6b
     style A2 fill:#ff6b6b
     style A3 fill:#ff6b6b
@@ -258,5 +256,5 @@ xychart-beta
 
 ---
 
-**Версия:** 1.0  
+**Версия:** 1.0
 **Дата:** 02.02.2026

@@ -1,0 +1,95 @@
+<style>
+  .demo-card {
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 16px;
+    padding: 24px;
+    background: var(--card, #fff);
+    font-family: system-ui, sans-serif;
+  }
+  .demo-card.success { border-color: #d1fae5; background: #f0fdf4; }
+  .demo-card.warning { border-color: #fef3c7; background: #fffbeb; }
+  .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: #6b7280; }
+  .grade { font-size: 32px; font-weight: 600; letter-spacing: -0.04em; margin: 4px 0 8px; }
+  .desc { font-size: 14px; color: #6b7280; line-height: 1.5; }
+  .numbers-row { display: flex; align-items: center; gap: 12px; margin: 16px 0; }
+  .num-box { flex: 1; border-radius: 12px; padding: 12px 16px; text-align: center; border: 1px solid; }
+  .num-box.before { border-color: #fecaca; background: #fef2f2; }
+  .num-box.after { border-color: #bbf7d0; background: #f0fdf4; }
+  .num-box .lbl { font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #6b7280; }
+  .num-box .val { font-size: 28px; font-weight: 600; letter-spacing: -0.04em; color: #111; }
+  .num-box .sub { font-size: 11px; color: #6b7280; margin-top: 2px; }
+  .arrow-badge { background: #d1fae5; color: #059669; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+  .arrow-badge.warn { background: #fef3c7; color: #b45309; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .btn { padding: 8px 18px; border-radius: 12px; font-size: 14px; font-weight: 500; border: none; cursor: pointer; }
+  .btn.primary { background: #111; color: #fff; }
+  .btn.outline { background: transparent; border: 1px solid #d1d5db; color: #374151; }
+  .details-toggle { margin-top: 12px; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; }
+  .details-header { padding: 10px 16px; font-size: 12px; font-weight: 600; color: #6b7280; letter-spacing: 0.15em; text-transform: uppercase; background: rgba(0,0,0,0.02); cursor: pointer; display: flex; justify-content: space-between; }
+  .details-body { padding: 12px 16px; font-size: 13px; color: #374151; border-top: 1px solid #e5e7eb; display: none; }
+  .toast { position: absolute; top: 12px; right: 12px; background: #111; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+  .toast-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; }
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #9ca3af; margin-bottom: 6px; }
+  .separator { border: none; border-top: 1px solid #f0f0f0; margin: 14px 0; }
+</style>
+
+<h2>Как выглядит карточка после исправления?</h2>
+<p class="subtitle">Два варианта структуры — выбери что лучше передаёт результат</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Карточка перестраивается: результат внутри</h3>
+      <p style="margin-bottom:14px; color:#6b7280; font-size:13px;">Та же карточка меняет содержимое — появляется компактный блок до/после и кнопка скачать</p>
+      <div class="demo-card success">
+        <div class="eyebrow">После автокоррекции</div>
+        <div class="grade">Хорошо</div>
+        <div class="desc">Автокоррекция применена — скачайте файл и проверьте оставшиеся замечания.</div>
+        <hr class="separator">
+        <div class="numbers-row">
+          <div class="num-box before">
+            <div class="lbl">Было</div>
+            <div class="val">20</div>
+            <div class="sub">типов нарушений</div>
+          </div>
+          <div class="arrow-badge">− 12</div>
+          <div class="num-box after">
+            <div class="lbl">Стало</div>
+            <div class="val">8</div>
+            <div class="sub">требуют ручной правки</div>
+          </div>
+        </div>
+        <div class="details-toggle">
+          <div class="details-header">Подробности исправления <span>↓</span></div>
+          <div class="details-body">Здесь — список что именно исправлено, если нужно</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn primary">↓ Скачать исправленный файл</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Toast + карточка остаётся как есть</h3>
+      <p style="margin-bottom:14px; color:#6b7280; font-size:13px;">Всплывает уведомление «Готово», кнопка меняется на «Скачать», числа появляются в отдельной маленькой плашке</p>
+      <div style="position:relative; padding-top: 48px;">
+        <div class="toast"><div class="toast-dot"></div> Исправлено 12 из 20 · Скачать файл →</div>
+        <div class="demo-card" style="margin-top:0">
+          <div class="eyebrow">Отчёт проверки</div>
+          <div class="grade" style="font-size:24px;">Нужна доработка</div>
+          <div class="desc">Исходный отчёт без изменений — результат автоисправления в уведомлении выше.</div>
+          <div class="btn-row" style="margin-top:12px">
+            <button class="btn primary">↓ Скачать исправленный файл</button>
+            <button class="btn outline">Печать</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="subtitle" style="margin-top:1.5rem">Моя рекомендация: <strong>A</strong> — карточка перестраивается. Результат очевидно связан с действием, не нужно искать уведомление.</p>

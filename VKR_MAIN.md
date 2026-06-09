@@ -576,7 +576,7 @@ backend/
 │   │   ├── profile_routes.py     # Маршруты профилей
 │   │   ├── health_routes.py      # Health/readiness/metrics
 │   │   ├── auth_routes.py        # Authentication
-│   │   └── api_key_routes.py     # API keys и аудит
+│   │   └── validation_routes.py  # Валидация и быстрые проверки
 │   ├── services/
 │   │   ├── validation_engine.py  # Orchestrator всех валидаторов
 │   │   ├── validators/           # 15 валидаторов ГОСТ
@@ -585,14 +585,9 @@ backend/
 │   │   └── preview_service.py    # Генерация предпросмотра
 │   ├── models/
 │   │   ├── user.py               # ORM модели
-│   │   ├── document.py
-│   │   ├── api_key.py
-│   │   ├── api_key_audit.py
-│   │   ├── subscription.py
-│   │   └── payment.py
+│   │   └── document.py
 │   └── config/
-│       ├── profile_config.py     # Конфигурация профилей
-│       └── payment_plans.py      # Тарифные планы
+│       └── profile_config.py     # Конфигурация профилей
 ├── tests/
 │   ├── unit/
 │   │   ├── test_validators_comprehensive.py

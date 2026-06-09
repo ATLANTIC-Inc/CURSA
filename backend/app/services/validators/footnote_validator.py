@@ -116,9 +116,19 @@ class FootnoteValidator(BaseValidator):
         }
 
         try:
-            # В python-docx доступ к сноскам ограничен
-            # Проверим наличие ссылок на сноски в тексте
-            pattern = r"\[\d+\]"  # Формат [1], [2] и т.д.
+            # [N] в ГОСТ-документах — это библиографические ссылки, а не сноски.
+            # Если в документе есть раздел библиографии, пропускаем такие ссылки.
+            _bib_keywords = {'список литературы', 'список использованных', 'библиография'}
+            has_bibliography = any(
+                any(k in para.text.lower() for k in _bib_keywords)
+                for para in document.paragraphs
+            )
+            if has_bibliography:
+                # Документ использует [N] как цитаты, не как сноски
+                return notes_info
+
+            # Только если нет библиографии — считаем [N] сносками
+            pattern = r"\[\d+\]"
 
             for paragraph in document.paragraphs:
                 text = paragraph.text
@@ -259,24 +269,8 @@ class FootnoteValidator(BaseValidator):
                 note_num = int(note_ref[1:-1])
                 found_references.add(note_num)
 
-            # Проверим форматирование ссылок
-            # Они должны быть после пунктуации
-            bad_format = re.findall(r"[a-яA-Я]\s\[\d+\]", full_text, re.UNICODE)
-
-            if bad_format:
-                issues.append(
-                    self._create_issue(
-                        rule_id=30,
-                        rule_name="Формат ссылки",
-                        description=("Неправильный формат ссылки: " "пробел перед скобкой"),
-                        severity=Severity.WARNING,
-                        location="Document",
-                        expected=("Ссылка сразу после пунктуации"),
-                        actual="Есть пробел перед скобкой",
-                        suggestion=("Удалите пробел перед " "ссылкой на сноску"),
-                        can_autocorrect=True,
-                    )
-                )
+            # Пробел перед [N] — нормальное оформление библиографических ссылок
+            # в ГОСТ-документах, поэтому эта проверка намеренно отключена.
 
         except Exception as e:
             logger.warning(f"Error checking note references: {e}")

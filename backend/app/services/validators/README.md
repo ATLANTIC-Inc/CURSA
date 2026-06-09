@@ -183,7 +183,7 @@ POST /api/validation/check
 Content-Type: multipart/form-data
 
 file: document.docx
-profile_id: gost_7_32_2017 (optional)
+profile_id: bgpu_2023 (optional)
 ```
 
 **Response:**
@@ -365,14 +365,14 @@ file: document.docx
   "status": "success",
   "profiles": [
     {
-      "id": "gost_7_32_2017",
+      "id": "bgpu_2023",
       "name": "Стандарт ГОСТ 7.32-2017",
       "description": "ГОСТ 7.32-2017 — Отчёт о научно-исследовательской работе",
       "version": "7.32-2017",
       "category": "gost"
     },
     {
-      "id": "mgu_requirements",
+      "id": "bgpu_2023",
       "name": "Требования МГУ",
       "description": "Требования Московского государственного университета",
       "version": "2023",

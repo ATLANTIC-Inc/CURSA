@@ -62,14 +62,14 @@ def process_document(document, profile=None):
 def correct_font(paragraph: Paragraph, target_font: str) -> bool:
     """
     Исправляет шрифт в параграфе.
-    
+
     Args:
         paragraph: Параграф для исправления
         target_font: Целевое название шрифта
-        
+
     Returns:
         True если шрифт был изменен, False в противном случае
-        
+
     Raises:
         ValueError: Если target_font невалиден
     """
@@ -110,7 +110,6 @@ except:
 ```python
 # ✅ Good
 users = User.query.options(
-    joinedload(User.subscriptions),
     joinedload(User.documents)
 ).filter_by(is_active=True).all()
 
@@ -118,7 +117,7 @@ users = User.query.options(
 users = User.query.filter_by(is_active=True).all()
 for user in users:
     # N+1 query!
-    subscriptions = user.subscriptions
+  documents = user.documents
 ```
 
 ### Security
@@ -208,7 +207,7 @@ useEffect(() => {
   const interval = setInterval(() => {
     fetchStatus();
   }, 1000);
-  
+
   return () => clearInterval(interval);  // Cleanup!
 }, [fetchStatus]);
 
@@ -316,17 +315,17 @@ const result = await uploadDocument(file);
 # ✅ Good
 class User(db.Model):
     __tablename__ = 'users'
-    
+
     id = db.Column(db.Integer, primary_key=True)
     email = db.Column(db.String(255), unique=True, nullable=False, index=True)
-    
+
     documents = db.relationship(
         'Document',
         backref='user',
         lazy='dynamic',
         cascade='all, delete-orphan'
     )
-    
+
     def __repr__(self):
         return f'<User {self.email}>'
 ```

@@ -63,17 +63,13 @@ sqlite_conn = connect('instance/cursa.db')
 
 - **users** - пользователи с ролями и OAuth
 - **documents** - загруженные документы
-- **subscriptions** - подписки пользователей
-- **payments** - платежи через Stripe/Yookassa
 - **api_keys** - API ключи для интеграций
 
 ### Соотношения:
 
 ```
 User
-├── Subscriptions (1:*) → Subscription
 ├── Documents (1:*) → Document (с валидацией reports)
-├── Payments (1:*) → Payment
 └── APIKeys (1:*) → APIKey
 ```
 

@@ -5,107 +5,107 @@ import { ColorModeContext } from "../../App";
 import Header from "../Header";
 
 jest.mock(
-  "react-router-dom",
-  () => ({
-    Link: ({ to, children, ...props }) => (
-      <a href={to} {...props}>
-        {children}
-      </a>
-    ),
-    useLocation: () => ({ pathname: "/" }),
-  }),
-  { virtual: true },
+ "react-router-dom",
+ () => ({
+  Link: ({ to, children, ...props }) => (
+   <a href={to} {...props}>
+    {children}
+   </a>
+  ),
+  useLocation: () => ({ pathname: "/" }),
+ }),
+ { virtual: true },
 );
 
 const setMatchMedia = (matches) => {
-  Object.defineProperty(window, "matchMedia", {
-    writable: true,
-    value: (query) => ({
-      matches,
-      media: query,
-      onchange: null,
-      addListener: jest.fn(),
-      removeListener: jest.fn(),
-      addEventListener: jest.fn(),
-      removeEventListener: jest.fn(),
-      dispatchEvent: jest.fn(),
-    }),
-  });
+ Object.defineProperty(window, "matchMedia", {
+  writable: true,
+  value: (query) => ({
+   matches,
+   media: query,
+   onchange: null,
+   addListener: jest.fn(),
+   removeListener: jest.fn(),
+   addEventListener: jest.fn(),
+   removeEventListener: jest.fn(),
+   dispatchEvent: jest.fn(),
+  }),
+ });
 };
 
 describe("Header", () => {
-  const mockToggleColorMode = jest.fn();
+ const mockToggleColorMode = jest.fn();
 
-  beforeEach(() => {
-    jest.clearAllMocks();
-    setMatchMedia(false);
+ beforeEach(() => {
+  jest.clearAllMocks();
+  setMatchMedia(false);
+ });
+
+ const renderHeader = (isMobile = false) => {
+  setMatchMedia(isMobile);
+
+  // Создаем тему для тестирования
+  const theme = createTheme({
+   palette: {
+    mode: "light",
+   },
+   breakpoints: {
+    values: {
+     xs: 0,
+     sm: 600,
+     md: 900,
+     lg: 1200,
+     xl: 1536,
+    },
+   },
   });
 
-  const renderHeader = (isMobile = false) => {
-    setMatchMedia(isMobile);
+  return render(
+   <ColorModeContext.Provider value={{ toggleColorMode: mockToggleColorMode }}>
+    <ThemeProvider theme={theme}>
+     <Header />
+    </ThemeProvider>
+   </ColorModeContext.Provider>,
+  );
+ };
 
-    // Создаем тему для тестирования
-    const theme = createTheme({
-      palette: {
-        mode: "light",
-      },
-      breakpoints: {
-        values: {
-          xs: 0,
-          sm: 600,
-          md: 900,
-          lg: 1200,
-          xl: 1536,
-        },
-      },
-    });
+ test("отображает логотип", () => {
+  renderHeader();
 
-    return render(
-      <ColorModeContext.Provider value={{ toggleColorMode: mockToggleColorMode }}>
-        <ThemeProvider theme={theme}>
-          <Header />
-        </ThemeProvider>
-      </ColorModeContext.Provider>,
-    );
-  };
+  // CursaLogo компонент может быть сложно протестировать напрямую
+  // Проверяем, что логотип рендерится как ссылка на домашнюю страницу
+  const homeLink = screen.getByRole("link", { name: /cursa/i });
+  expect(homeLink).toHaveAttribute("href", "/");
+ });
 
-  test("отображает логотип", () => {
-    renderHeader();
+ test("отображает навигационные ссылки на десктопе", () => {
+  renderHeader();
 
-    // CursaLogo компонент может быть сложно протестировать напрямую
-    // Проверяем, что логотип рендерится как ссылка на домашнюю страницу
-    const homeLink = screen.getByRole("link", { name: /cursa/i });
-    expect(homeLink).toHaveAttribute("href", "/");
-  });
+  expect(screen.getByText("Требования")).toBeInTheDocument();
+  expect(screen.getByText("Примеры")).toBeInTheDocument();
+  expect(screen.getByText("Ресурсы")).toBeInTheDocument();
+  expect(screen.getByText("История")).toBeInTheDocument();
+ });
 
-  test("отображает навигационные ссылки на десктопе", () => {
-    renderHeader();
+ test("отображает кнопку переключения темы", () => {
+  renderHeader();
 
-    expect(screen.getByText("Требования")).toBeInTheDocument();
-    expect(screen.getByText("Примеры")).toBeInTheDocument();
-    expect(screen.getByText("Ресурсы")).toBeInTheDocument();
-    expect(screen.getByText("История")).toBeInTheDocument();
-  });
+  const themeToggleButton = screen.getByRole("button", { name: /переключить тему/i });
+  expect(themeToggleButton).toBeInTheDocument();
+ });
 
-  test("отображает кнопку переключения темы", () => {
-    renderHeader();
+ test('отображает кнопку "Проверить"', () => {
+  renderHeader();
 
-    const themeToggleButton = screen.getByRole("button", { name: /переключить тему/i });
-    expect(themeToggleButton).toBeInTheDocument();
-  });
+  const checkButton = screen.getByRole("link", { name: /проверить/i });
+  expect(checkButton).toBeInTheDocument();
+  expect(checkButton).toHaveAttribute("href", "/");
+ });
 
-  test('отображает кнопку "Проверить"', () => {
-    renderHeader();
+ test("отображает переключатель мобильного меню на мобильных устройствах", () => {
+  renderHeader(true);
 
-    const checkButton = screen.getByRole("link", { name: /проверить/i });
-    expect(checkButton).toBeInTheDocument();
-    expect(checkButton).toHaveAttribute("href", "/");
-  });
-
-  test("отображает переключатель мобильного меню на мобильных устройствах", () => {
-    renderHeader(true);
-
-    const menuToggleButton = screen.getByRole("button", { name: /открыть меню/i });
-    expect(menuToggleButton).toBeInTheDocument();
-  });
+  const menuToggleButton = screen.getByRole("button", { name: /открыть меню/i });
+  expect(menuToggleButton).toBeInTheDocument();
+ });
 });

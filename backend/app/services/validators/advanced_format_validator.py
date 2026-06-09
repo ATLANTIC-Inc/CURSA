@@ -150,13 +150,25 @@ class AdvancedFormatValidator(BaseValidator):
                 if "\t" not in text:
                     continue
 
+                # Пропускаем параграфы титульного листа (первые 25) — там табуляция
+                # используется для выравнивания подписей, что является нормой.
+                if para_idx <= 25:
+                    continue
+
                 # Пропускаем оглавление (строки вида "Заголовок\t42")
                 style_name = para.style.name.lower() if para.style else ""
                 if 'toc' in style_name or 'оглавл' in style_name or 'содержан' in style_name:
                     continue
-                # TOC-строки: текст + таб + номер страницы в конце
                 import re as _re
+                # TOC-строки: текст + таб + номер страницы в конце
                 if _re.search(r'\t\d+\s*$', text):
+                    continue
+                # Пропускаем параграфы с нумерованными перечислениями Word
+                # вида "1.\tПункт первый" (автоматические нумерованные списки)
+                if _re.match(r'^\d+\.\t', text) or _re.match(r'^[•–\-]\t', text):
+                    continue
+                # Пропускаем строки кода (в листингах нередко есть \t для отступов)
+                if any(m in style_name for m in ('code', 'listing', 'листинг', 'код', 'mono')):
                     continue
 
                 if "\t" in text:
@@ -230,49 +242,71 @@ class AdvancedFormatValidator(BaseValidator):
         """
         issues = []
 
+        # Ключевые слова заголовка раздела библиографии
+        _BIB_KEYWORDS = [
+            'список использованных источников',
+            'список литературы',
+            'библиография',
+            'список источников',
+            'references',
+        ]
+        # Фильтр TOC-записей: «Название\t42» или «Название....42»
+        _toc_re = re.compile(r'\t\s*\d+\s*$|\.{3,}\s*\d+\s*$')
+        # Стоп-слова: встретили — перестаём сканировать список
+        _stop_re = re.compile(
+            r'^(приложени[еяи]|введение|заключение|содержание|оглавление)',
+            re.IGNORECASE,
+        )
+
         try:
-            full_text = self._get_full_text(document)
+            paragraphs = document.paragraphs
+            bib_start_idx = None
 
-            # Найдём раздел "Список литературы"
-            bibliography_match = re.search(
-                r"(?:Список\s+литературы|Литература|References)", full_text, re.IGNORECASE
-            )
-
-            if not bibliography_match:
-                # Нет явной критики если нет списка
-                return issues
-
-            # Извлечём текст после списка литературы
-            start_pos = bibliography_match.start()
-            bib_section = full_text[start_pos:]
-
-            # Проверим на проблемы в оформлении
-            # Ищем источники с неправильным форматом
-
-            # Проверим на отсутствие: авторов, названия, года
-            lines = bib_section.split("\n")
-            for line_idx, line in enumerate(lines[1:], 1):
-                line = line.strip()
-
-                if not line or line.startswith("Рисунок") or line.startswith("Таблица"):
+            # Ищем ПЕРВЫЙ параграф, который начинается с ключевого слова библиографии
+            # и не является TOC-записью
+            for idx, para in enumerate(paragraphs):
+                raw = para.text.strip()
+                if not raw:
+                    continue
+                if _toc_re.search(raw):
+                    continue
+                raw_lower = raw.lower()
+                for kw in _BIB_KEYWORDS:
+                    if raw_lower.startswith(kw):
+                        bib_start_idx = idx
+                        break
+                if bib_start_idx is not None:
                     break
 
-                # Хeuristic: источник должен содержать число (год)
-                if line and not re.search(r"\d{4}", line):
+            if bib_start_idx is None:
+                return issues
+
+            # Проверяем первый источник после заголовка
+            for para in paragraphs[bib_start_idx + 1:]:
+                line = para.text.strip()
+                if not line:
+                    continue
+                if _stop_re.match(line):
+                    break
+                if line.startswith('Рисунок') or line.startswith('Таблица'):
+                    break
+
+                # Эвристика: источник должен содержать год
+                if not re.search(r'\d{4}', line):
                     issues.append(
                         self._create_issue(
                             rule_id=25,
                             rule_name="Оформление источников",
                             description=(
-                                f"Источник в списке литературы "
-                                f"может быть неполным: отсутствует год"
+                                "Источник в списке литературы "
+                                "может быть неполным: отсутствует год"
                             ),
                             severity=Severity.WARNING,
                             location="Список литературы",
                             can_autocorrect=False,
                         )
                     )
-                    break
+                break  # проверяем только первый источник
 
         except Exception as e:
             logger.warning(f"Error checking source format: {e}")

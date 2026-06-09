@@ -3,11 +3,11 @@ import { FC } from "react";
 import LegacyGuidelinesPage from "./GuidelinesPage.js";
 
 interface GuidelinesPageProps {
-  className?: string;
+ className?: string;
 }
 
 const GuidelinesPage: FC<GuidelinesPageProps> = () => {
-  return <LegacyGuidelinesPage />;
+ return <LegacyGuidelinesPage />;
 };
 
 export default GuidelinesPage;

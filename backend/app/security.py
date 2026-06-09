@@ -5,7 +5,7 @@ import hashlib
 import hmac
 from functools import wraps
 from typing import Callable, Optional, Dict, Any
-from flask import request, jsonify, g
+from flask import current_app, has_app_context, request, jsonify, g
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from app.config.security import RATE_LIMITS
@@ -34,7 +34,7 @@ class SecurityHeaders:
         "X-Frame-Options": "SAMEORIGIN",
         "X-XSS-Protection": "1; mode=block",
         "Referrer-Policy": "strict-origin-when-cross-origin",
-        "Permissions-Policy": "geolocation=(), microphone=(), camera=(), payment=()",
+        "Permissions-Policy": "geolocation=(), microphone=(), camera=()",
     }
 
     @staticmethod
@@ -76,24 +76,21 @@ def add_security_headers(f: Callable) -> Callable:
 
 
 def rate_limit(limit: str = "10 per minute"):
-    """
-    Decorator to rate limit endpoints
+    """Decorator to rate limit endpoints.
 
-    Examples:
-        @rate_limit("5 per minute")
-        def login():
-            pass
-
-        @rate_limit("10/hour")
-        def register():
-            pass
+    When rate limiting is disabled in the active Flask app config, the wrapped
+    function is executed directly so local development is not blocked by 429s.
     """
 
     def decorator(f: Callable) -> Callable:
+        limited_function = limiter.limit(limit)(f)
+
         @wraps(f)
-        @limiter.limit(limit)
         def decorated_function(*args, **kwargs):
-            return f(*args, **kwargs)
+            if not has_app_context() or not current_app.config.get("RATELIMIT_ENABLED", True):
+                return f(*args, **kwargs)
+
+            return limited_function(*args, **kwargs)
 
         return decorated_function
 

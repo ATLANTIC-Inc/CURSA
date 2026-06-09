@@ -23,58 +23,58 @@ from .base import BaseCorrector
 
 class ContentCorrector(BaseCorrector):
     """Корректор содержимого документа."""
-    
+
     def __init__(self, rules: Dict[str, Any] = None):
         """Инициализация корректора содержимого.
-        
+
         Args:
             rules: Словарь правил
         """
         super().__init__()
         self.rules = rules or {}
-    
+
     def analyze(self, document: Document) -> List[Dict[str, Any]]:
         """Анализирует содержимое документа.
-        
+
         Args:
             document: Документ для анализа
-            
+
         Returns:
             Список проблем с содержимым
         """
         issues = []
-        
+
         # Проверка таблиц
         table_issues = self._check_tables(document)
         issues.extend(table_issues)
-        
+
         # Проверка списков
         list_issues = self._check_lists(document)
         issues.extend(list_issues)
-        
+
         return issues
-    
+
     def correct(self, document: Document) -> int:
         """Исправляет содержимое документа.
-        
+
         Args:
             document: Документ для коррекции
-            
+
         Returns:
             Количество исправленных проблем
         """
         self.clear_actions()
         corrected = 0
-        
+
         # Исправление подписей рисунков
         corrected += self._correct_images(document)
 
         # Исправление таблиц
         corrected += self._correct_tables(document)
-        
+
         # Исправление списков
         corrected += self._correct_lists(document)
-        
+
         # Исправление нумерации страниц
         corrected += self._correct_page_numbers(document)
 
@@ -96,6 +96,9 @@ class ContentCorrector(BaseCorrector):
         # Исправление акцентов в тексте
         corrected += self._correct_text_accents(document)
 
+        # Нормализация тире по всему тексту: em dash -> en dash
+        corrected += self._normalize_dash_symbols(document)
+
         # Исправление сносок
         corrected += self._correct_footnotes(document)
 
@@ -107,51 +110,51 @@ class ContentCorrector(BaseCorrector):
 
         # Исправление списка сокращений
         corrected += self._correct_abbreviations_list(document)
-        
+
         return corrected
-    
+
     # ========== Анализ ==========
-    
+
     def _check_tables(self, document: Document) -> List[Dict[str, Any]]:
         """Проверяет таблицы в документе.
-        
+
         Args:
             document: Документ для проверки
-            
+
         Returns:
             Список проблем с таблицами
         """
         issues = []
-        
+
         for table_idx, table in enumerate(document.tables):
             # TODO: Добавить проверки таблиц
             pass
-        
+
         return issues
-    
+
     def _check_lists(self, document: Document) -> List[Dict[str, Any]]:
         """Проверяет списки в документе.
-        
+
         Args:
             document: Документ для проверки
-            
+
         Returns:
             Список проблем со списками
         """
         issues = []
-        
+
         # TODO: Добавить проверки списков
-        
+
         return issues
-    
+
     # ========== Коррекция ==========
-    
+
     def _correct_tables(self, document: Document) -> int:
         """Исправляет таблицы в документе.
-        
+
         Args:
             document: Документ для коррекции
-            
+
         Returns:
             Количество примененных исправлений
         """
@@ -254,13 +257,13 @@ class ContentCorrector(BaseCorrector):
             )
 
         return corrected
-    
+
     def _correct_lists(self, document: Document) -> int:
         """Исправляет списки в документе.
-        
+
         Args:
             document: Документ для коррекции
-            
+
         Returns:
             Количество примененных исправлений
         """
@@ -341,13 +344,13 @@ class ContentCorrector(BaseCorrector):
             )
 
         return corrected
-    
+
     def _correct_page_numbers(self, document: Document) -> int:
         """Исправляет нумерацию страниц.
-        
+
         Args:
             document: Документ для коррекции
-            
+
         Returns:
             Количество примененных исправлений
         """
@@ -411,10 +414,12 @@ class ContentCorrector(BaseCorrector):
                                 number = number_match.group(1)
                                 text_after = text[number_match.end():].lstrip()
 
-                                if text_after.startswith('-'):
-                                    text_after = text_after[1:].lstrip()
-                                elif not text_after.startswith('–') and not text_after.startswith('—'):
-                                    text_after = '– ' + text_after
+                                if text_after.startswith('—') or text_after.startswith('–'):
+                                    text_after = '– ' + text_after[1:].lstrip()
+                                elif text_after.startswith('-'):
+                                    text_after = '- ' + text_after[1:].lstrip()
+                                elif text_after:
+                                    text_after = '- ' + text_after
 
                                 new_text = f"Рисунок {number} {text_after}"
 
@@ -1123,6 +1128,74 @@ class ContentCorrector(BaseCorrector):
 
         return corrected
 
+    def _normalize_dash_symbols(self, document: Document) -> int:
+        """Заменяет длинное тире (—) на среднее тире (–) во всём тексте документа."""
+        corrected = 0
+
+        for paragraph in self._iter_document_paragraphs(document):
+            for run in paragraph.runs:
+                if run.text and '—' in run.text:
+                    replacements_count = run.text.count('—')
+                    run.text = run.text.replace('—', '–')
+                    corrected += replacements_count
+
+        return corrected
+
+    def _iter_document_paragraphs(self, document: Document):
+        """Итерирует абзацы основного текста, таблиц, колонтитулов и сносок."""
+        for paragraph in document.paragraphs:
+            yield paragraph
+
+        for table in document.tables:
+            yield from self._iter_table_paragraphs(table)
+
+        for section in document.sections:
+            for paragraph in section.header.paragraphs:
+                yield paragraph
+            for table in section.header.tables:
+                yield from self._iter_table_paragraphs(table)
+
+            for paragraph in section.footer.paragraphs:
+                yield paragraph
+            for table in section.footer.tables:
+                yield from self._iter_table_paragraphs(table)
+
+        yield from self._iter_footnote_paragraphs(document)
+
+    def _iter_table_paragraphs(self, table):
+        """Итерирует абзацы таблицы рекурсивно."""
+        for row in table.rows:
+            for cell in row.cells:
+                for paragraph in cell.paragraphs:
+                    yield paragraph
+                for nested_table in cell.tables:
+                    yield from self._iter_table_paragraphs(nested_table)
+
+    def _iter_footnote_paragraphs(self, document: Document):
+        """Итерирует абзацы сносок, если они доступны в документе."""
+        try:
+            if hasattr(document, '_element') and hasattr(document._element, 'xpath'):
+                footnote_refs = document._element.xpath('//w:footnoteReference')
+                if not footnote_refs:
+                    return
+
+                footnotes_part = getattr(document._part, 'footnotes_part', None)
+                if not footnotes_part:
+                    return
+
+                footnotes_element = footnotes_part.element
+                footnotes = footnotes_element.xpath('.//w:footnote')
+
+                for footnote in footnotes:
+                    footnote_id = footnote.get('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}id')
+                    if footnote_id in ('0', '1'):
+                        continue
+                    footnote_paras = footnote.xpath('.//w:p')
+                    for para in footnote_paras:
+                        yield Paragraph(para, document)
+        except Exception:
+            return
+
     def _correct_footnotes(self, document: Document) -> int:
         """Исправляет оформление подстрочных ссылок."""
         corrected = 0
@@ -1251,6 +1324,11 @@ class ContentCorrector(BaseCorrector):
                     continue
 
                 if not paragraph.text.strip():
+                    continue
+
+                lower_text = paragraph.text.strip().lower()
+                if lower_text.startswith(('рисунок', 'рис.', 'рис ', 'таблица')):
+                    # Для подписей сохраняем авторскую пунктуацию вокруг дефиса.
                     continue
 
                 try:

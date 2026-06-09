@@ -1,0 +1,619 @@
+======================================================================
+=== DIAGNOSTIC REPORT ===
+File: VKR_output.docx  |  Size: 0.07 MB  |  2026-05-18 03:34:06
+======================================================================
+
+=== [1] PRE-CORRECTION VALIDATION ===
+TOTAL: 121 issues  (CRITICAL: 1 | ERROR: 16 | WARNING: 101 | INFO: 3)
+  [CRITICAL] Обязательные разделы  @ Документ в целом
+    Отсутствует обязательный раздел: содержание
+    actual: Раздел не найден  |  expected: Наличие раздела 'содержание'
+  [ERROR]    Оглавление/Содержание  @ Документ в целом
+    Не найдено оглавление/содержание
+    actual: Оглавление не найдено  |  expected: Наличие оглавления с перечислением разделов
+  [ERROR]    Размер шрифта  @ paragraph_index=0, paragraph_number=1, text_preview=ВЫПУСКНАЯ КВАЛИФИКАЦИОННАЯ РАБОТА
+    Неверный размер шрифта: 16.0pt
+    actual: 16.0pt  |  expected: 14.0pt
+  [ERROR]    Размер шрифта  @ paragraph_index=3, paragraph_number=4, text_preview=ВВЕДЕНИЕ
+    Неверный размер шрифта: 16.0pt
+    actual: 16.0pt  |  expected: 14.0pt
+  [ERROR]    Размер шрифта  @ paragraph_index=45, paragraph_number=46, text_preview=ГЛАВА 1. АНАЛИТИЧЕСКАЯ ЧАСТЬ
+    Неверный размер шрифта: 16.0pt
+    actual: 16.0pt  |  expected: 14.0pt
+  [ERROR]    Размер шрифта  @ paragraph_index=177, paragraph_number=178, text_preview=ГЛАВА 2. ПРОЕКТНАЯ ЧАСТЬ
+    Неверный размер шрифта: 16.0pt
+    actual: 16.0pt  |  expected: 14.0pt
+  [ERROR]    Размер шрифта  @ paragraph_index=456, paragraph_number=457, text_preview=Загрузка документа
+    Неверный размер шрифта: 16.0pt
+    actual: 16.0pt  |  expected: 14.0pt
+  [ERROR]    Размер шрифта  @ paragraph_index=461, paragraph_number=462, text_preview=Ответ:
+    Неверный размер шрифта: 16.0pt
+    actual: 16.0pt  |  expected: 14.0pt
+  [ERROR]    Размер шрифта  @ paragraph_index=473, paragraph_number=474, text_preview=Получение результата проверки
+    Неверный размер шрифта: 16.0pt
+    actual: 16.0pt  |  expected: 14.0pt
+  [ERROR]    Размер шрифта  @ paragraph_index=476, paragraph_number=477, text_preview=Ответ:
+    Неверный размер шрифта: 16.0pt
+    actual: 16.0pt  |  expected: 14.0pt
+  [ERROR]    Размер шрифта  @ paragraph_index=684, paragraph_number=685, text_preview=ГЛАВА 3. РЕАЛИЗАЦИЯ И ТЕСТИРОВАНИЕ ПРОГРАММНОГО КО
+    Неверный размер шрифта: 16.0pt
+    actual: 16.0pt  |  expected: 14.0pt
+  [ERROR]    Размер шрифта  @ paragraph_index=1566, paragraph_number=1567, text_preview=ЗАКЛЮЧЕНИЕ
+    Неверный размер шрифта: 16.0pt
+    actual: 16.0pt  |  expected: 14.0pt
+  [ERROR]    Размер шрифта  @ paragraph_index=1592, paragraph_number=1593, text_preview=СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ
+    Неверный размер шрифта: 16.0pt
+    actual: 16.0pt  |  expected: 14.0pt
+  [ERROR]    Правое поле  @ section_index=0, section_name=Секция 1
+    Неверное правое поле: 1.50 см
+    actual: 1.50 см  |  expected: 1.00 см
+  [ERROR]    Подпись таблицы  @ Таблица 1
+    Не найдена подпись для таблицы 1
+    actual: Подпись не найдена  |  expected: Наличие подписи таблицы
+  [ERROR]    Подпись таблицы  @ Таблица 2
+    Не найдена подпись для таблицы 2
+    actual: Подпись не найдена  |  expected: Наличие подписи таблицы
+  [ERROR]    Подпись таблицы  @ Таблица 3
+    Не найдена подпись для таблицы 3
+    actual: Подпись не найдена  |  expected: Наличие подписи таблицы
+  [WARNING]  Нумерация страниц  @ Колонтитулы
+    Не обнаружена нумерация страниц
+    actual: Нумерация не найдена  |  expected: Наличие нумерации страниц
+  [WARNING]  Выравнивание текста  @ paragraph_index=0, paragraph_number=1, text_preview=ВЫПУСКНАЯ КВАЛИФИКАЦИОННАЯ РАБОТА
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=1, paragraph_number=2, text_preview=Тема: «Разработка программного комплекса для автом
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=1, paragraph_number=2, text_preview=Тема: «Разработка программного
+    Неправильный интервал до параграфа
+    actual: 12.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=1, paragraph_number=2, text_preview=Тема: «Разработка программного
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=4, paragraph_number=5, text_preview=Актуальность темы исследования
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=4, paragraph_number=5, text_preview=Актуальность темы исследования
+    Неправильный интервал до параграфа
+    actual: 12.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=4, paragraph_number=5, text_preview=Актуальность темы исследования
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=9, paragraph_number=10, text_preview=Степень разработанности проблемы
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=9, paragraph_number=10, text_preview=Степень разработанности пробле
+    Неправильный интервал до параграфа
+    actual: 12.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=9, paragraph_number=10, text_preview=Степень разработанности пробле
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=12, paragraph_number=13, text_preview=Объект исследования
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=12, paragraph_number=13, text_preview=Объект исследования
+    Неправильный интервал до параграфа
+    actual: 12.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=12, paragraph_number=13, text_preview=Объект исследования
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=14, paragraph_number=15, text_preview=Предмет исследования
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=14, paragraph_number=15, text_preview=Предмет исследования
+    Неправильный интервал до параграфа
+    actual: 12.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=14, paragraph_number=15, text_preview=Предмет исследования
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=16, paragraph_number=17, text_preview=Цель и задачи исследования
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=16, paragraph_number=17, text_preview=Цель и задачи исследования
+    Неправильный интервал до параграфа
+    actual: 12.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=16, paragraph_number=17, text_preview=Цель и задачи исследования
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=25, paragraph_number=26, text_preview=Методы исследования
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=25, paragraph_number=26, text_preview=Методы исследования
+    Неправильный интервал до параграфа
+    actual: 12.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=25, paragraph_number=26, text_preview=Методы исследования
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=27, paragraph_number=28, text_preview=Научная новизна
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=27, paragraph_number=28, text_preview=Научная новизна
+    Неправильный интервал до параграфа
+    actual: 12.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=27, paragraph_number=28, text_preview=Научная новизна
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=29, paragraph_number=30, text_preview=Теоретическая и практическая значимость
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=29, paragraph_number=30, text_preview=Теоретическая и практическая з
+    Неправильный интервал до параграфа
+    actual: 12.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=29, paragraph_number=30, text_preview=Теоретическая и практическая з
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=32, paragraph_number=33, text_preview=Основные результаты, выносимые на защиту
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=32, paragraph_number=33, text_preview=Основные результаты, выносимые
+    Неправильный интервал до параграфа
+    actual: 12.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=32, paragraph_number=33, text_preview=Основные результаты, выносимые
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=38, paragraph_number=39, text_preview=Структура работы
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=38, paragraph_number=39, text_preview=Структура работы
+    Неправильный интервал до параграфа
+    actual: 12.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=38, paragraph_number=39, text_preview=Структура работы
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=45, paragraph_number=46, text_preview=ГЛАВА 1. АНАЛИТИЧЕСКАЯ ЧАСТЬ
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=170, paragraph_number=171, text_preview=Выводы по главе 1
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=170, paragraph_number=171, text_preview=Выводы по главе 1
+    Неправильный интервал до параграфа
+    actual: 12.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=170, paragraph_number=171, text_preview=Выводы по главе 1
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=177, paragraph_number=178, text_preview=ГЛАВА 2. ПРОЕКТНАЯ ЧАСТЬ
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=456, paragraph_number=457, text_preview=Загрузка документа
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=461, paragraph_number=462, text_preview=Ответ:
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=473, paragraph_number=474, text_preview=Получение результата проверки
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=476, paragraph_number=477, text_preview=Ответ:
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=684, paragraph_number=685, text_preview=ГЛАВА 3. РЕАЛИЗАЦИЯ И ТЕСТИРОВАНИЕ ПРОГРАММНОГО КО
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=1583, paragraph_number=1584, text_preview=Перспективы развития
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=1583, paragraph_number=1584, text_preview=Перспективы развития
+    Неправильный интервал до параграфа
+    actual: 12.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=1583, paragraph_number=1584, text_preview=Перспективы развития
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=1592, paragraph_number=1593, text_preview=СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Выравнивание разделов  @ paragraph_index=45, paragraph_number=46, text_preview=ГЛАВА 1. АНАЛИТИЧЕСКАЯ ЧАСТЬ
+    Неправильное выравнивание раздела
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Выравнивание разделов  @ paragraph_index=177, paragraph_number=178, text_preview=ГЛАВА 2. ПРОЕКТНАЯ ЧАСТЬ
+    Неправильное выравнивание раздела
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Выравнивание разделов  @ paragraph_index=684, paragraph_number=685, text_preview=ГЛАВА 3. РЕАЛИЗАЦИЯ И ТЕСТИРОВАНИЕ ПРОГРАММНОГО КО
+    Неправильное выравнивание раздела
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Формат источника  @ paragraph_index=1593, paragraph_number=1594, source_number=1, text_preview=1. ГОСТ 7.32-2017. Система стандартов по информации, библиотечному и издательскому делу. Отчёт о нау
+    Источник №1 может не соответствовать ГОСТ Р 7.0.5-2008
+    actual: 1. ГОСТ 7.32-2017. Система стандартов по информации, библиотечному и издательско...  |  expected: Формат ГОСТ Р 7.0.5-2008
+  [WARNING]  Формат источника  @ paragraph_index=1594, paragraph_number=1595, source_number=2, text_preview=2. ГОСТ Р 7.0.5-2008. Система стандартов по информации, библиотечному и издательскому делу. Библиогр
+    Источник №2 может не соответствовать ГОСТ Р 7.0.5-2008
+    actual: 2. ГОСТ Р 7.0.5-2008. Система стандартов по информации, библиотечному и издатель...  |  expected: Формат ГОСТ Р 7.0.5-2008
+  [WARNING]  Формат источника  @ paragraph_index=1595, paragraph_number=1596, source_number=3, text_preview=3. ГОСТ 7.1-2003. Система стандартов по информации, библиотечному и издательскому делу. Библиографич
+    Источник №3 может не соответствовать ГОСТ Р 7.0.5-2008
+    actual: 3. ГОСТ 7.1-2003. Система стандартов по информации, библиотечному и издательском...  |  expected: Формат ГОСТ Р 7.0.5-2008
+  [WARNING]  Формат источника  @ paragraph_index=1596, paragraph_number=1597, source_number=4, text_preview=4. ISO 8601:2004. Data elements and their formats — Information interchange — Representation of date
+    Источник №4 может не соответствовать ГОСТ Р 7.0.5-2008
+    actual: 4. ISO 8601:2004. Data elements and their formats — Information interchange — Re...  |  expected: Формат ГОСТ Р 7.0.5-2008
+  [WARNING]  Формат источника  @ paragraph_index=1604, paragraph_number=1605, source_number=12, text_preview=12. Котеров Д.В., Симдянов И.В. Python 3 и PyQt 6. Разработка приложений. — СПб.: БХВ-Петербург, 202
+    Источник №12 может не соответствовать ГОСТ Р 7.0.5-2008
+    actual: 12. Котеров Д.В., Симдянов И.В. Python 3 и PyQt 6. Разработка приложений. — СПб....  |  expected: Формат ГОСТ Р 7.0.5-2008
+  [WARNING]  Формат источника  @ paragraph_index=1605, paragraph_number=1606, source_number=13, text_preview=13. Лутц М. Программирование на Python: в 2 т. Т. 1. — 4-е изд. — СПб.: Символ-Плюс, 2022. — 992 с.
+    Источник №13 может не соответствовать ГОСТ Р 7.0.5-2008
+    actual: 13. Лутц М. Программирование на Python: в 2 т. Т. 1. — 4-е изд. — СПб.: Символ-П...  |  expected: Формат ГОСТ Р 7.0.5-2008
+  [WARNING]  Формат источника  @ paragraph_index=1606, paragraph_number=1607, source_number=14, text_preview=14. Summerfield M. Programming in Python 3: A Complete Introduction to the Python Language. — 2nd ed
+    Источник №14 может не соответствовать ГОСТ Р 7.0.5-2008
+    actual: 14. Summerfield M. Programming in Python 3: A Complete Introduction to the Pytho...  |  expected: Формат ГОСТ Р 7.0.5-2008
+  [WARNING]  Формат источника  @ paragraph_index=1607, paragraph_number=1608, source_number=15, text_preview=15. VanderPlas J. Python Data Science Handbook: Essential Tools for Working with Data. — 2nd ed. — S
+    Источник №15 может не соответствовать ГОСТ Р 7.0.5-2008
+    actual: 15. VanderPlas J. Python Data Science Handbook: Essential Tools for Working with...  |  expected: Формат ГОСТ Р 7.0.5-2008
+  [WARNING]  Формат источника  @ paragraph_index=1608, paragraph_number=1609, source_number=16, text_preview=16. Martin R.C. Clean Code: A Handbook of Agile Software Craftsmanship. — Upper Saddle River: Prenti
+    Источник №16 может не соответствовать ГОСТ Р 7.0.5-2008
+    actual: 16. Martin R.C. Clean Code: A Handbook of Agile Software Craftsmanship. — Upper ...  |  expected: Формат ГОСТ Р 7.0.5-2008
+  [WARNING]  Формат источника  @ paragraph_index=1609, paragraph_number=1610, source_number=17, text_preview=17. Gamma E., Helm R., Johnson R., Vlissides J. Design Patterns: Elements of Reusable Object-Oriente
+    Источник №17 может не соответствовать ГОСТ Р 7.0.5-2008
+    actual: 17. Gamma E., Helm R., Johnson R., Vlissides J. Design Patterns: Elements of Reu...  |  expected: Формат ГОСТ Р 7.0.5-2008
+  [WARNING]  Формат источника  @ paragraph_index=1610, paragraph_number=1611, source_number=18, text_preview=18. Fowler M. Patterns of Enterprise Application Architecture. — Boston: Addison-Wesley, 2002. — 533
+    Источник №18 может не соответствовать ГОСТ Р 7.0.5-2008
+    actual: 18. Fowler M. Patterns of Enterprise Application Architecture. — Boston: Addison...  |  expected: Формат ГОСТ Р 7.0.5-2008
+  [WARNING]  Формат источника  @ paragraph_index=1611, paragraph_number=1612, source_number=19, text_preview=19. Richardson L., Ruby S. RESTful Web Services. — Sebastopol: O'Reilly Media, 2007. — 419 p.
+    Источник №19 может не соответствовать ГОСТ Р 7.0.5-2008
+    actual: 19. Richardson L., Ruby S. RESTful Web Services. — Sebastopol: O'Reilly Media, 2...  |  expected: Формат ГОСТ Р 7.0.5-2008
+  [WARNING]  Актуальность источника  @ paragraph_index=1593, paragraph_number=1594, source_number=1
+    Источник №1 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1594, paragraph_number=1595, source_number=2
+    Источник №2 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1595, paragraph_number=1596, source_number=3
+    Источник №3 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1596, paragraph_number=1597, source_number=4
+    Источник №4 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1597, paragraph_number=1598, source_number=5
+    Источник №5 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1598, paragraph_number=1599, source_number=6
+    Источник №6 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1599, paragraph_number=1600, source_number=7
+    Источник №7 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1600, paragraph_number=1601, source_number=8
+    Источник №8 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1601, paragraph_number=1602, source_number=9
+    Источник №9 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1602, paragraph_number=1603, source_number=10
+    Источник №10 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1603, paragraph_number=1604, source_number=11
+    Источник №11 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1604, paragraph_number=1605, source_number=12
+    Источник №12 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1605, paragraph_number=1606, source_number=13
+    Источник №13 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1606, paragraph_number=1607, source_number=14
+    Источник №14 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1607, paragraph_number=1608, source_number=15
+    Источник №15 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1608, paragraph_number=1609, source_number=16
+    Источник №16 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1609, paragraph_number=1610, source_number=17
+    Источник №17 устарел (19 год, 2007 лет назад)
+    actual: 2007 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1610, paragraph_number=1611, source_number=18
+    Источник №18 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1611, paragraph_number=1612, source_number=19
+    Источник №19 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1612, paragraph_number=1613, source_number=20
+    Источник №20 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1613, paragraph_number=1614, source_number=21
+    Источник №21 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1614, paragraph_number=1615, source_number=22
+    Источник №22 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1615, paragraph_number=1616, source_number=23
+    Источник №23 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1616, paragraph_number=1617, source_number=24
+    Источник №24 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1617, paragraph_number=1618, source_number=25
+    Источник №25 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Библиографическая ссылка  @ paragraph_index=849, paragraph_number=850, text_preview=                    'text_preview': run.text[:50]
+    Ссылка на несуществующий источник [50]
+    actual: 50  |  expected: Номер от 1 до 25
+  [WARNING]  Ссылки на источники
+    Не все источники процитированы в тексте: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]
+    actual: Не процитировано 25 источников  |  expected: Все источники должны быть процитированы
+  [WARNING]  Последовательность нумерации  @ Таблица 4
+    Нарушена нумерация в главе 2
+    actual: Таблица 2.3  |  expected: Таблица 2.1
+  [WARNING]  Нумерация формул  @ paragraph_index=600, paragraph_number=601, text_preview=Score = 100 × (1 - weighted_issues / max_possible_
+    Формула не пронумерована
+    actual: Номер не найден  |  expected: Формула должна быть пронумерована
+  [WARNING]  Нумерация формул  @ paragraph_index=602, paragraph_number=603, text_preview=- weighted_issues = Σ (issues[severity] × weight[s
+    Формула не пронумерована
+    actual: Номер не найден  |  expected: Формула должна быть пронумерована
+  [WARNING]  Колонтитулы  @ Document
+    Отсутствуют нижние колонтитулы в документе
+    actual: Колонтитулы отсутствуют  |  expected: Наличие нижних колонтитулов
+  [WARNING]  Колонтитулы  @ Footer
+    Не найдены номера страниц в колонтитулах
+    actual: Номера страниц отсутствуют  |  expected: Номера страниц в колонтитуле
+  [WARNING]  Разрыв перед главой  @ Параграф 45
+    Отсутствует разрыв перед главой ГЛАВА 1. АНАЛИТИЧЕСКАЯ ЧАСТЬ
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 177
+    Отсутствует разрыв перед главой ГЛАВА 2. ПРОЕКТНАЯ ЧАСТЬ
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 684
+    Отсутствует разрыв перед главой ГЛАВА 3. РЕАЛИЗАЦИЯ И ТЕСТИРОВ
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 1566
+    Отсутствует разрыв перед главой ЗАКЛЮЧЕНИЕ
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 1592
+    Отсутствует разрыв перед главой СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИК
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [INFO]     Рекомендуемые разделы  @ Документ в целом
+    Рекомендуется добавить раздел: реферат
+    actual: Раздел не найден  |  expected: Наличие раздела 'реферат'
+  [INFO]     Рекомендуемые разделы  @ Документ в целом
+    Рекомендуется добавить раздел: аннотация
+    actual: Раздел не найден  |  expected: Наличие раздела 'аннотация'
+  [INFO]     Рисунки и диаграммы  @ Document
+    При наличии нескольких рисунков рекомендуется 'Список рисунков'
+
+=== [2] CORRECTION LOG ===
+Passes completed: 2
+Issues found: 11  |  Fixed: 12  |  Remaining: 0
+
+  -- Phase: structure --
+  ✓ apply_core_styles  @  styles[0]
+  ✓ margins  @  section[0]
+  ✓ promote_headings  @  headings[0]
+  ✓ section_headings  @  headings[0]
+
+  -- Phase: formatting --
+  ✓ font_correction  @  font[0]
+  ✓ line_spacing  @  spacing[0]
+  ✓ tables  @  table[0]
+  ✓ images  @  image[0]
+  ✓ lists  @  list[0]
+  ✓ formulas  @  formula[0]
+  ✓ bibliography  @  bibliography[0]
+  ✓ alignment_indent  @  paragraph[0]
+
+=== [3] POST-CORRECTION VALIDATION ===
+TOTAL: 66 issues  (CRITICAL: 1 | ERROR: 4 | WARNING: 58 | INFO: 3)
+  [CRITICAL] Обязательные разделы  @ Документ в целом
+    Отсутствует обязательный раздел: содержание
+    actual: Раздел не найден  |  expected: Наличие раздела 'содержание'
+  [ERROR]    Оглавление/Содержание  @ Документ в целом
+    Не найдено оглавление/содержание
+    actual: Оглавление не найдено  |  expected: Наличие оглавления с перечислением разделов
+  [ERROR]    Подпись таблицы  @ Таблица 1
+    Не найдена подпись для таблицы 1
+    actual: Подпись не найдена  |  expected: Наличие подписи таблицы
+  [ERROR]    Подпись таблицы  @ Таблица 2
+    Не найдена подпись для таблицы 2
+    actual: Подпись не найдена  |  expected: Наличие подписи таблицы
+  [ERROR]    Подпись таблицы  @ Таблица 3
+    Не найдена подпись для таблицы 3
+    actual: Подпись не найдена  |  expected: Наличие подписи таблицы
+  [WARNING]  Нумерация страниц  @ Колонтитулы
+    Не обнаружена нумерация страниц
+    actual: Нумерация не найдена  |  expected: Наличие нумерации страниц
+  [WARNING]  Выравнивание текста  @ paragraph_index=0, paragraph_number=1, text_preview=ВЫПУСКНАЯ КВАЛИФИКАЦИОННАЯ РАБОТА
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=1, paragraph_number=2, text_preview=Тема: «Разработка программного комплекса для автом
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=1, paragraph_number=2, text_preview=Тема: «Разработка программного
+    Неправильный интервал до параграфа
+    actual: 12.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=1, paragraph_number=2, text_preview=Тема: «Разработка программного
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Интервал до параграфа  @ paragraph_index=1395, paragraph_number=1396, text_preview=run.font.size = Pt(14)
+    Неправильный интервал до параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=1395, paragraph_number=1396, text_preview=run.font.size = Pt(14)
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Интервал до параграфа  @ paragraph_index=1404, paragraph_number=1405, text_preview=run.font.size = Pt(12)
+    Неправильный интервал до параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=1404, paragraph_number=1405, text_preview=run.font.size = Pt(12)
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=1592, paragraph_number=1593, text_preview=СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Формат источника  @ paragraph_index=1593, paragraph_number=1594, source_number=1, text_preview=1. ГОСТ 7.32-2017. Система стандартов по информации, библиотечному и издательскому делу. Отчёт о нау
+    Источник №1 может не соответствовать ГОСТ Р 7.0.5-2008
+    actual: 1. ГОСТ 7.32-2017. Система стандартов по информации, библиотечному и издательско...  |  expected: Формат ГОСТ Р 7.0.5-2008
+  [WARNING]  Формат источника  @ paragraph_index=1594, paragraph_number=1595, source_number=2, text_preview=2. ГОСТ Р 7.0.5-2008. Система стандартов по информации, библиотечному и издательскому делу. Библиогр
+    Источник №2 может не соответствовать ГОСТ Р 7.0.5-2008
+    actual: 2. ГОСТ Р 7.0.5-2008. Система стандартов по информации, библиотечному и издатель...  |  expected: Формат ГОСТ Р 7.0.5-2008
+  [WARNING]  Формат источника  @ paragraph_index=1595, paragraph_number=1596, source_number=3, text_preview=3. ГОСТ 7.1-2003. Система стандартов по информации, библиотечному и издательскому делу. Библиографич
+    Источник №3 может не соответствовать ГОСТ Р 7.0.5-2008
+    actual: 3. ГОСТ 7.1-2003. Система стандартов по информации, библиотечному и издательском...  |  expected: Формат ГОСТ Р 7.0.5-2008
+  [WARNING]  Формат источника  @ paragraph_index=1596, paragraph_number=1597, source_number=4, text_preview=4. ISO 8601:2004. Data elements and their formats — Information interchange — Representation of date
+    Источник №4 может не соответствовать ГОСТ Р 7.0.5-2008
+    actual: 4. ISO 8601:2004. Data elements and their formats — Information interchange — Re...  |  expected: Формат ГОСТ Р 7.0.5-2008
+  [WARNING]  Формат источника  @ paragraph_index=1604, paragraph_number=1605, source_number=12, text_preview=12. Котеров Д.В., Симдянов И.В. Python 3 и PyQt 6. Разработка приложений. — СПб.: БХВ-Петербург, 202
+    Источник №12 может не соответствовать ГОСТ Р 7.0.5-2008
+    actual: 12. Котеров Д.В., Симдянов И.В. Python 3 и PyQt 6. Разработка приложений. — СПб....  |  expected: Формат ГОСТ Р 7.0.5-2008
+  [WARNING]  Формат источника  @ paragraph_index=1605, paragraph_number=1606, source_number=13, text_preview=13. Лутц М. Программирование на Python: в 2 т. Т. 1. — 4-е изд. — СПб.: Символ-Плюс, 2022. — 992 с.
+    Источник №13 может не соответствовать ГОСТ Р 7.0.5-2008
+    actual: 13. Лутц М. Программирование на Python: в 2 т. Т. 1. — 4-е изд. — СПб.: Символ-П...  |  expected: Формат ГОСТ Р 7.0.5-2008
+  [WARNING]  Формат источника  @ paragraph_index=1606, paragraph_number=1607, source_number=14, text_preview=14. Summerfield M. Programming in Python 3: A Complete Introduction to the Python Language. — 2nd ed
+    Источник №14 может не соответствовать ГОСТ Р 7.0.5-2008
+    actual: 14. Summerfield M. Programming in Python 3: A Complete Introduction to the Pytho...  |  expected: Формат ГОСТ Р 7.0.5-2008
+  [WARNING]  Формат источника  @ paragraph_index=1607, paragraph_number=1608, source_number=15, text_preview=15. VanderPlas J. Python Data Science Handbook: Essential Tools for Working with Data. — 2nd ed. — S
+    Источник №15 может не соответствовать ГОСТ Р 7.0.5-2008
+    actual: 15. VanderPlas J. Python Data Science Handbook: Essential Tools for Working with...  |  expected: Формат ГОСТ Р 7.0.5-2008
+  [WARNING]  Формат источника  @ paragraph_index=1608, paragraph_number=1609, source_number=16, text_preview=16. Martin R.C. Clean Code: A Handbook of Agile Software Craftsmanship. — Upper Saddle River: Prenti
+    Источник №16 может не соответствовать ГОСТ Р 7.0.5-2008
+    actual: 16. Martin R.C. Clean Code: A Handbook of Agile Software Craftsmanship. — Upper ...  |  expected: Формат ГОСТ Р 7.0.5-2008
+  [WARNING]  Формат источника  @ paragraph_index=1609, paragraph_number=1610, source_number=17, text_preview=17. Gamma E., Helm R., Johnson R., Vlissides J. Design Patterns: Elements of Reusable Object-Oriente
+    Источник №17 может не соответствовать ГОСТ Р 7.0.5-2008
+    actual: 17. Gamma E., Helm R., Johnson R., Vlissides J. Design Patterns: Elements of Reu...  |  expected: Формат ГОСТ Р 7.0.5-2008
+  [WARNING]  Формат источника  @ paragraph_index=1610, paragraph_number=1611, source_number=18, text_preview=18. Fowler M. Patterns of Enterprise Application Architecture. — Boston: Addison-Wesley, 2002. — 533
+    Источник №18 может не соответствовать ГОСТ Р 7.0.5-2008
+    actual: 18. Fowler M. Patterns of Enterprise Application Architecture. — Boston: Addison...  |  expected: Формат ГОСТ Р 7.0.5-2008
+  [WARNING]  Формат источника  @ paragraph_index=1611, paragraph_number=1612, source_number=19, text_preview=19. Richardson L., Ruby S. RESTful Web Services. — Sebastopol: O'Reilly Media, 2007. — 419 p.
+    Источник №19 может не соответствовать ГОСТ Р 7.0.5-2008
+    actual: 19. Richardson L., Ruby S. RESTful Web Services. — Sebastopol: O'Reilly Media, 2...  |  expected: Формат ГОСТ Р 7.0.5-2008
+  [WARNING]  Актуальность источника  @ paragraph_index=1593, paragraph_number=1594, source_number=1
+    Источник №1 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1594, paragraph_number=1595, source_number=2
+    Источник №2 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1595, paragraph_number=1596, source_number=3
+    Источник №3 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1596, paragraph_number=1597, source_number=4
+    Источник №4 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1597, paragraph_number=1598, source_number=5
+    Источник №5 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1598, paragraph_number=1599, source_number=6
+    Источник №6 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1599, paragraph_number=1600, source_number=7
+    Источник №7 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1600, paragraph_number=1601, source_number=8
+    Источник №8 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1601, paragraph_number=1602, source_number=9
+    Источник №9 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1602, paragraph_number=1603, source_number=10
+    Источник №10 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1603, paragraph_number=1604, source_number=11
+    Источник №11 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1604, paragraph_number=1605, source_number=12
+    Источник №12 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1605, paragraph_number=1606, source_number=13
+    Источник №13 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1606, paragraph_number=1607, source_number=14
+    Источник №14 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1607, paragraph_number=1608, source_number=15
+    Источник №15 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1608, paragraph_number=1609, source_number=16
+    Источник №16 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1609, paragraph_number=1610, source_number=17
+    Источник №17 устарел (19 год, 2007 лет назад)
+    actual: 2007 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1610, paragraph_number=1611, source_number=18
+    Источник №18 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1611, paragraph_number=1612, source_number=19
+    Источник №19 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1612, paragraph_number=1613, source_number=20
+    Источник №20 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1613, paragraph_number=1614, source_number=21
+    Источник №21 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1614, paragraph_number=1615, source_number=22
+    Источник №22 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1615, paragraph_number=1616, source_number=23
+    Источник №23 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1616, paragraph_number=1617, source_number=24
+    Источник №24 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Актуальность источника  @ paragraph_index=1617, paragraph_number=1618, source_number=25
+    Источник №25 устарел (20 год, 2006 лет назад)
+    actual: 2006 лет назад  |  expected: Источники не старше 10 лет
+  [WARNING]  Библиографическая ссылка  @ paragraph_index=849, paragraph_number=850, text_preview=                    'text_preview': run.text[:50]
+    Ссылка на несуществующий источник [50]
+    actual: 50  |  expected: Номер от 1 до 25
+  [WARNING]  Ссылки на источники
+    Не все источники процитированы в тексте: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]
+    actual: Не процитировано 25 источников  |  expected: Все источники должны быть процитированы
+  [WARNING]  Последовательность нумерации  @ Таблица 4
+    Нарушена нумерация в главе 2
+    actual: Таблица 2.3  |  expected: Таблица 2.1
+  [WARNING]  Нумерация формул  @ paragraph_index=600, paragraph_number=601, text_preview=Score = 100 × (1 - weighted_issues / max_possible_
+    Формула не пронумерована
+    actual: Номер не найден  |  expected: Формула должна быть пронумерована
+  [WARNING]  Нумерация формул  @ paragraph_index=602, paragraph_number=603, text_preview=- weighted_issues = Σ (issues[severity] × weight[s
+    Формула не пронумерована
+    actual: Номер не найден  |  expected: Формула должна быть пронумерована
+  [WARNING]  Колонтитулы  @ Document
+    Отсутствуют нижние колонтитулы в документе
+    actual: Колонтитулы отсутствуют  |  expected: Наличие нижних колонтитулов
+  [WARNING]  Колонтитулы  @ Footer
+    Не найдены номера страниц в колонтитулах
+    actual: Номера страниц отсутствуют  |  expected: Номера страниц в колонтитуле
+  [WARNING]  Разрыв перед главой  @ Параграф 45
+    Отсутствует разрыв перед главой ГЛАВА 1. АНАЛИТИЧЕСКАЯ ЧАСТЬ
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 177
+    Отсутствует разрыв перед главой ГЛАВА 2. ПРОЕКТНАЯ ЧАСТЬ
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 684
+    Отсутствует разрыв перед главой ГЛАВА 3. РЕАЛИЗАЦИЯ И ТЕСТИРОВ
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 1592
+    Отсутствует разрыв перед главой СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИК
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [INFO]     Рекомендуемые разделы  @ Документ в целом
+    Рекомендуется добавить раздел: реферат
+    actual: Раздел не найден  |  expected: Наличие раздела 'реферат'
+  [INFO]     Рекомендуемые разделы  @ Документ в целом
+    Рекомендуется добавить раздел: аннотация
+    actual: Раздел не найден  |  expected: Наличие раздела 'аннотация'
+  [INFO]     Рисунки и диаграммы  @ Document
+    При наличии нескольких рисунков рекомендуется 'Список рисунков'
+
+=== [4] DIFF SUMMARY ===
+Fixed:     55 issues
+New bugs:  0 (issues introduced by correction)
+Remaining: 66 issues
+
+NOT FIXED:
+  - Актуальность источника
+  - Библиографическая ссылка
+  - Выравнивание текста
+  - Интервал до параграфа
+  - Интервал после параграфа
+  - Колонтитулы
+  - Нумерация страниц
+  - Нумерация формул
+  - Обязательные разделы
+  - Оглавление/Содержание
+  - Подпись таблицы
+  - Последовательность нумерации
+  - Разрыв перед главой
+  - Рекомендуемые разделы
+  - Рисунки и диаграммы
+  - Ссылки на источники
+  - Формат источника
+
+=== [5] ERRORS FROM LOGS ===
+  [ERROR] Обязательные разделы: Отсутствует обязательный раздел: содержание
+  [ERROR] Обязательные разделы: Отсутствует обязательный раздел: содержание
+
+======================================================================

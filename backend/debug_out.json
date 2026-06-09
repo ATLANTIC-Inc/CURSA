@@ -1,0 +1,2429 @@
+{
+  "status": "failed",
+  "passed": false,
+  "document": {
+    "path": "test_data/showcase_broken_normcontrol_corrected.docx",
+    "filename": "showcase_broken_normcontrol_corrected.docx"
+  },
+  "profile": {
+    "name": "БГПУ (СТО 7.3-2.5.02-2023)",
+    "version": "2023"
+  },
+  "summary": {
+    "total_issues": 79,
+    "critical": 0,
+    "errors": 12,
+    "warnings": 59,
+    "info": 8,
+    "autocorrectable": 66,
+    "completion_percentage": 0
+  },
+  "execution": {
+    "total_time": 0.279,
+    "validators_run": 15,
+    "timestamp": "2026-04-21 00:11:46"
+  },
+  "validators": [
+    {
+      "validator_name": "StructureValidator",
+      "passed": true,
+      "execution_time": 0.03678393363952637,
+      "statistics": {
+        "total_issues": 3,
+        "critical": 0,
+        "errors": 0,
+        "warnings": 1,
+        "info": 2
+      },
+      "issues": [
+        {
+          "rule_id": 28,
+          "rule_name": "Рекомендуемые разделы",
+          "description": "Рекомендуется добавить раздел: реферат",
+          "severity": "info",
+          "location": "Документ в целом",
+          "expected": "Наличие раздела 'реферат'",
+          "actual": "Раздел не найден",
+          "suggestion": "Рекомендуется добавить раздел 'реферат'",
+          "can_autocorrect": false
+        },
+        {
+          "rule_id": 28,
+          "rule_name": "Рекомендуемые разделы",
+          "description": "Рекомендуется добавить раздел: аннотация",
+          "severity": "info",
+          "location": "Документ в целом",
+          "expected": "Наличие раздела 'аннотация'",
+          "actual": "Раздел не найден",
+          "suggestion": "Рекомендуется добавить раздел 'аннотация'",
+          "can_autocorrect": false
+        },
+        {
+          "rule_id": 28,
+          "rule_name": "Объем документа",
+          "description": "Объем документа меньше минимального",
+          "severity": "warning",
+          "location": "Документ в целом",
+          "expected": "Минимум 20 страниц",
+          "actual": "Примерно 0.8 страниц",
+          "suggestion": "Увеличьте объем работы до 20 страниц",
+          "can_autocorrect": false
+        }
+      ]
+    },
+    {
+      "validator_name": "FontValidator",
+      "passed": true,
+      "execution_time": 0.03289318084716797,
+      "statistics": {
+        "total_issues": 0,
+        "critical": 0,
+        "errors": 0,
+        "warnings": 0,
+        "info": 0
+      },
+      "issues": []
+    },
+    {
+      "validator_name": "MarginValidator",
+      "passed": true,
+      "execution_time": 0.00012731552124023438,
+      "statistics": {
+        "total_issues": 0,
+        "critical": 0,
+        "errors": 0,
+        "warnings": 0,
+        "info": 0
+      },
+      "issues": []
+    },
+    {
+      "validator_name": "ParagraphValidator",
+      "passed": false,
+      "execution_time": 0.047095298767089844,
+      "statistics": {
+        "total_issues": 15,
+        "critical": 0,
+        "errors": 10,
+        "warnings": 5,
+        "info": 0
+      },
+      "issues": [
+        {
+          "rule_id": 4,
+          "rule_name": "Абзацный отступ",
+          "description": "Не задан абзацный отступ первой строки",
+          "severity": "error",
+          "location": {
+            "paragraph_index": 0,
+            "paragraph_number": 1,
+            "text_preview": "курсовая работа по дисциплине программирование"
+          },
+          "expected": "1.25 см",
+          "actual": "Не задан",
+          "suggestion": "Установите отступ первой строки 1.25 см",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 5,
+          "rule_name": "Выравнивание текста",
+          "description": "Неправильное выравнивание параграфа",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 0,
+            "paragraph_number": 1,
+            "text_preview": "курсовая работа по дисциплине программирование"
+          },
+          "expected": "По ширине",
+          "actual": "По левому краю",
+          "suggestion": "Установите выравнивание: По ширине",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 9,
+          "rule_name": "Межстрочный интервал",
+          "description": "Не задан межстрочный интервал",
+          "severity": "error",
+          "location": {
+            "paragraph_index": 0,
+            "paragraph_number": 1,
+            "text_preview": "курсовая работа по дисциплине программирование"
+          },
+          "expected": "1.5 строки",
+          "actual": "Не задан",
+          "suggestion": "Установите межстрочный интервал 1.5",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 4,
+          "rule_name": "Абзацный отступ",
+          "description": "Не задан абзацный отступ первой строки",
+          "severity": "error",
+          "location": {
+            "paragraph_index": 1,
+            "paragraph_number": 2,
+            "text_preview": "тема: исследование системы автоматического нормоко"
+          },
+          "expected": "1.25 см",
+          "actual": "Не задан",
+          "suggestion": "Установите отступ первой строки 1.25 см",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 5,
+          "rule_name": "Выравнивание текста",
+          "description": "Неправильное выравнивание параграфа",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 1,
+            "paragraph_number": 2,
+            "text_preview": "тема: исследование системы автоматического нормоко"
+          },
+          "expected": "По ширине",
+          "actual": "По правому краю",
+          "suggestion": "Установите выравнивание: По ширине",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 9,
+          "rule_name": "Межстрочный интервал",
+          "description": "Не задан межстрочный интервал",
+          "severity": "error",
+          "location": {
+            "paragraph_index": 1,
+            "paragraph_number": 2,
+            "text_preview": "тема: исследование системы автоматического нормоко"
+          },
+          "expected": "1.5 строки",
+          "actual": "Не задан",
+          "suggestion": "Установите межстрочный интервал 1.5",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 4,
+          "rule_name": "Абзацный отступ",
+          "description": "Не задан абзацный отступ первой строки",
+          "severity": "error",
+          "location": {
+            "paragraph_index": 2,
+            "paragraph_number": 3,
+            "text_preview": "ФИО: Иванов Иван Иванович"
+          },
+          "expected": "1.25 см",
+          "actual": "Не задан",
+          "suggestion": "Установите отступ первой строки 1.25 см",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 5,
+          "rule_name": "Выравнивание текста",
+          "description": "Неправильное выравнивание параграфа",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 2,
+            "paragraph_number": 3,
+            "text_preview": "ФИО: Иванов Иван Иванович"
+          },
+          "expected": "По ширине",
+          "actual": "По левому краю",
+          "suggestion": "Установите выравнивание: По ширине",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 9,
+          "rule_name": "Межстрочный интервал",
+          "description": "Не задан межстрочный интервал",
+          "severity": "error",
+          "location": {
+            "paragraph_index": 2,
+            "paragraph_number": 3,
+            "text_preview": "ФИО: Иванов Иван Иванович"
+          },
+          "expected": "1.5 строки",
+          "actual": "Не задан",
+          "suggestion": "Установите межстрочный интервал 1.5",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 4,
+          "rule_name": "Абзацный отступ",
+          "description": "Не задан абзацный отступ первой строки",
+          "severity": "error",
+          "location": {
+            "paragraph_index": 3,
+            "paragraph_number": 4,
+            "text_preview": "ГРУППА: Б9121-09.03.04"
+          },
+          "expected": "1.25 см",
+          "actual": "Не задан",
+          "suggestion": "Установите отступ первой строки 1.25 см",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 5,
+          "rule_name": "Выравнивание текста",
+          "description": "Неправильное выравнивание параграфа",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 3,
+            "paragraph_number": 4,
+            "text_preview": "ГРУППА: Б9121-09.03.04"
+          },
+          "expected": "По ширине",
+          "actual": "По левому краю",
+          "suggestion": "Установите выравнивание: По ширине",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 9,
+          "rule_name": "Межстрочный интервал",
+          "description": "Не задан межстрочный интервал",
+          "severity": "error",
+          "location": {
+            "paragraph_index": 3,
+            "paragraph_number": 4,
+            "text_preview": "ГРУППА: Б9121-09.03.04"
+          },
+          "expected": "1.5 строки",
+          "actual": "Не задан",
+          "suggestion": "Установите межстрочный интервал 1.5",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 4,
+          "rule_name": "Абзацный отступ",
+          "description": "Не задан абзацный отступ первой строки",
+          "severity": "error",
+          "location": {
+            "paragraph_index": 4,
+            "paragraph_number": 5,
+            "text_preview": "год: 2026"
+          },
+          "expected": "1.25 см",
+          "actual": "Не задан",
+          "suggestion": "Установите отступ первой строки 1.25 см",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 5,
+          "rule_name": "Выравнивание текста",
+          "description": "Неправильное выравнивание параграфа",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 4,
+            "paragraph_number": 5,
+            "text_preview": "год: 2026"
+          },
+          "expected": "По ширине",
+          "actual": "По левому краю",
+          "suggestion": "Установите выравнивание: По ширине",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 9,
+          "rule_name": "Межстрочный интервал",
+          "description": "Не задан межстрочный интервал",
+          "severity": "error",
+          "location": {
+            "paragraph_index": 4,
+            "paragraph_number": 5,
+            "text_preview": "год: 2026"
+          },
+          "expected": "1.5 строки",
+          "actual": "Не задан",
+          "suggestion": "Установите межстрочный интервал 1.5",
+          "can_autocorrect": true
+        }
+      ]
+    },
+    {
+      "validator_name": "HeadingValidator",
+      "passed": true,
+      "execution_time": 0.05985450744628906,
+      "statistics": {
+        "total_issues": 30,
+        "critical": 0,
+        "errors": 0,
+        "warnings": 30,
+        "info": 0
+      },
+      "issues": [
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы до заголовка",
+          "description": "Неправильный интервал до заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 7,
+            "paragraph_number": 8,
+            "text_preview": "ВВЕДЕНИЕ ....................."
+          },
+          "expected": "0pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы после заголовка",
+          "description": "Неправильный интервал после заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 7,
+            "paragraph_number": 8,
+            "text_preview": "ВВЕДЕНИЕ ....................."
+          },
+          "expected": "28pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы до заголовка",
+          "description": "Неправильный интервал до заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 8,
+            "paragraph_number": 9,
+            "text_preview": "Цель И задачи ................"
+          },
+          "expected": "28pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы после заголовка",
+          "description": "Неправильный интервал после заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 8,
+            "paragraph_number": 9,
+            "text_preview": "Цель И задачи ................"
+          },
+          "expected": "28pt",
+          "actual": "6.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы до заголовка",
+          "description": "Неправильный интервал до заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 9,
+            "paragraph_number": 10,
+            "text_preview": "ОСНОВНАЯ ЧАСТЬ ..............."
+          },
+          "expected": "0pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы после заголовка",
+          "description": "Неправильный интервал после заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 9,
+            "paragraph_number": 10,
+            "text_preview": "ОСНОВНАЯ ЧАСТЬ ..............."
+          },
+          "expected": "28pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы до заголовка",
+          "description": "Неправильный интервал до заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 13,
+            "paragraph_number": 14,
+            "text_preview": "1. ВВЕДЕНИЕ"
+          },
+          "expected": "0pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы после заголовка",
+          "description": "Неправильный интервал после заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 13,
+            "paragraph_number": 14,
+            "text_preview": "1. ВВЕДЕНИЕ"
+          },
+          "expected": "28pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы до заголовка",
+          "description": "Неправильный интервал до заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 16,
+            "paragraph_number": 17,
+            "text_preview": "1.1 Актуальность темы"
+          },
+          "expected": "28pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы после заголовка",
+          "description": "Неправильный интервал после заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 16,
+            "paragraph_number": 17,
+            "text_preview": "1.1 Актуальность темы"
+          },
+          "expected": "28pt",
+          "actual": "6.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы до заголовка",
+          "description": "Неправильный интервал до заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 29,
+            "paragraph_number": 30,
+            "text_preview": "ЗАКЛЮЧЕНИЕ"
+          },
+          "expected": "0pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы после заголовка",
+          "description": "Неправильный интервал после заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 29,
+            "paragraph_number": 30,
+            "text_preview": "ЗАКЛЮЧЕНИЕ"
+          },
+          "expected": "28pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы до заголовка",
+          "description": "Неправильный интервал до заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 31,
+            "paragraph_number": 32,
+            "text_preview": "СПИСОК ЛИТЕРАТУРЫ"
+          },
+          "expected": "0pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы после заголовка",
+          "description": "Неправильный интервал после заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 31,
+            "paragraph_number": 32,
+            "text_preview": "СПИСОК ЛИТЕРАТУРЫ"
+          },
+          "expected": "28pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы до заголовка",
+          "description": "Неправильный интервал до заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 32,
+            "paragraph_number": 33,
+            "text_preview": "ПЕТРОВ П П КНИГА ПРО AI 2024"
+          },
+          "expected": "0pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы после заголовка",
+          "description": "Неправильный интервал после заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 32,
+            "paragraph_number": 33,
+            "text_preview": "ПЕТРОВ П П КНИГА ПРО AI 2024"
+          },
+          "expected": "28pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы до заголовка",
+          "description": "Неправильный интервал до заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 33,
+            "paragraph_number": 34,
+            "text_preview": "WIKIPEDIA URL HTTPS://WIKIPEDI"
+          },
+          "expected": "0pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы после заголовка",
+          "description": "Неправильный интервал после заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 33,
+            "paragraph_number": 34,
+            "text_preview": "WIKIPEDIA URL HTTPS://WIKIPEDI"
+          },
+          "expected": "28pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы до заголовка",
+          "description": "Неправильный интервал до заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 34,
+            "paragraph_number": 35,
+            "text_preview": "ГОСТ КАКОЙ-ТО БЕЗ НОМЕРА"
+          },
+          "expected": "0pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы после заголовка",
+          "description": "Неправильный интервал после заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 34,
+            "paragraph_number": 35,
+            "text_preview": "ГОСТ КАКОЙ-ТО БЕЗ НОМЕРА"
+          },
+          "expected": "28pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы до заголовка",
+          "description": "Неправильный интервал до заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 35,
+            "paragraph_number": 36,
+            "text_preview": "ИВАНОВ, ИССЛЕДОВАНИЕ СИСТЕМ, 2"
+          },
+          "expected": "0pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы после заголовка",
+          "description": "Неправильный интервал после заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 35,
+            "paragraph_number": 36,
+            "text_preview": "ИВАНОВ, ИССЛЕДОВАНИЕ СИСТЕМ, 2"
+          },
+          "expected": "28pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы до заголовка",
+          "description": "Неправильный интервал до заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 36,
+            "paragraph_number": 37,
+            "text_preview": "САЙТ КОМПАНИИ EXAMPLE.COM БЕЗ "
+          },
+          "expected": "0pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы после заголовка",
+          "description": "Неправильный интервал после заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 36,
+            "paragraph_number": 37,
+            "text_preview": "САЙТ КОМПАНИИ EXAMPLE.COM БЕЗ "
+          },
+          "expected": "28pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы до заголовка",
+          "description": "Неправильный интервал до заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 37,
+            "paragraph_number": 38,
+            "text_preview": "ФЕДЕРАЛЬНЫЙ ЗАКОН БЕЗ РЕКВИЗИТ"
+          },
+          "expected": "0pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы после заголовка",
+          "description": "Неправильный интервал после заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 37,
+            "paragraph_number": 38,
+            "text_preview": "ФЕДЕРАЛЬНЫЙ ЗАКОН БЕЗ РЕКВИЗИТ"
+          },
+          "expected": "28pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы до заголовка",
+          "description": "Неправильный интервал до заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 38,
+            "paragraph_number": 39,
+            "text_preview": "ОЧЕНЬ ДЛИННЫЙ ИСТОЧНИК БЕЗ НУЖ"
+          },
+          "expected": "0pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы после заголовка",
+          "description": "Неправильный интервал после заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 38,
+            "paragraph_number": 39,
+            "text_preview": "ОЧЕНЬ ДЛИННЫЙ ИСТОЧНИК БЕЗ НУЖ"
+          },
+          "expected": "28pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы до заголовка",
+          "description": "Неправильный интервал до заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 39,
+            "paragraph_number": 40,
+            "text_preview": "ПРИЛОЖЕНИЯ"
+          },
+          "expected": "0pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 11,
+          "rule_name": "Интервалы после заголовка",
+          "description": "Неправильный интервал после заголовка",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 39,
+            "paragraph_number": 40,
+            "text_preview": "ПРИЛОЖЕНИЯ"
+          },
+          "expected": "28pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        }
+      ]
+    },
+    {
+      "validator_name": "BibliographyValidator",
+      "passed": false,
+      "execution_time": 0.0035080909729003906,
+      "statistics": {
+        "total_issues": 1,
+        "critical": 0,
+        "errors": 1,
+        "warnings": 0,
+        "info": 0
+      },
+      "issues": [
+        {
+          "rule_id": 29,
+          "rule_name": "Количество источников",
+          "description": "Недостаточное количество источников: 0",
+          "severity": "error",
+          "location": null,
+          "expected": "Не менее 15",
+          "actual": "0",
+          "suggestion": "Добавьте минимум 15 источник(ов)",
+          "can_autocorrect": false
+        }
+      ]
+    },
+    {
+      "validator_name": "TableValidator",
+      "passed": true,
+      "execution_time": 0.0026776790618896484,
+      "statistics": {
+        "total_issues": 0,
+        "critical": 0,
+        "errors": 0,
+        "warnings": 0,
+        "info": 0
+      },
+      "issues": []
+    },
+    {
+      "validator_name": "FormulaValidator",
+      "passed": true,
+      "execution_time": 0.0033714771270751953,
+      "statistics": {
+        "total_issues": 11,
+        "critical": 0,
+        "errors": 0,
+        "warnings": 5,
+        "info": 6
+      },
+      "issues": [
+        {
+          "rule_id": 17,
+          "rule_name": "Нумерация формул",
+          "description": "Формула не пронумерована",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 15,
+            "paragraph_number": 16,
+            "text_preview": "В 3 главе было протестировано 5 модулей, при этом "
+          },
+          "expected": "Формула должна быть пронумерована",
+          "actual": "Номер не найден",
+          "suggestion": "Добавьте номер формулы в формате ({number})",
+          "can_autocorrect": false
+        },
+        {
+          "rule_id": 17,
+          "rule_name": "Нумерация формул",
+          "description": "Формула не пронумерована",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 17,
+            "paragraph_number": 18,
+            "text_preview": "def calculate(x,y): return x+y"
+          },
+          "expected": "Формула должна быть пронумерована",
+          "actual": "Номер не найден",
+          "suggestion": "Добавьте номер формулы в формате ({number})",
+          "can_autocorrect": false
+        },
+        {
+          "rule_id": 17,
+          "rule_name": "Нумерация формул",
+          "description": "Формула не пронумерована",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 33,
+            "paragraph_number": 34,
+            "text_preview": "WIKIPEDIA URL HTTPS://WIKIPEDIA.ORG"
+          },
+          "expected": "Формула должна быть пронумерована",
+          "actual": "Номер не найден",
+          "suggestion": "Добавьте номер формулы в формате ({number})",
+          "can_autocorrect": false
+        },
+        {
+          "rule_id": 17,
+          "rule_name": "Нумерация формул",
+          "description": "Формула не пронумерована",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 39,
+            "paragraph_number": 40,
+            "text_preview": "ПРИЛОЖЕНИЯ"
+          },
+          "expected": "Формула должна быть пронумерована",
+          "actual": "Номер не найден",
+          "suggestion": "Добавьте номер формулы в формате ({number})",
+          "can_autocorrect": false
+        },
+        {
+          "rule_id": 17,
+          "rule_name": "Нумерация формул",
+          "description": "Формула не пронумерована",
+          "severity": "warning",
+          "location": {
+            "paragraph_index": 40,
+            "paragraph_number": 41,
+            "text_preview": "Приложение a-фрагмент исходного кода"
+          },
+          "expected": "Формула должна быть пронумерована",
+          "actual": "Номер не найден",
+          "suggestion": "Добавьте номер формулы в формате ({number})",
+          "can_autocorrect": false
+        },
+        {
+          "rule_id": 18,
+          "rule_name": "Выравнивание формулы",
+          "description": "Формула должна быть выравнена по центру",
+          "severity": "info",
+          "location": {
+            "paragraph_index": 15,
+            "paragraph_number": 16,
+            "text_preview": "В 3 главе было протестировано "
+          },
+          "expected": "По центру",
+          "actual": "По ширине",
+          "suggestion": "Выровняйте формулу по центру",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 18,
+          "rule_name": "Выравнивание формулы",
+          "description": "Формула должна быть выравнена по центру",
+          "severity": "info",
+          "location": {
+            "paragraph_index": 17,
+            "paragraph_number": 18,
+            "text_preview": "def calculate(x,y): return x+y"
+          },
+          "expected": "По центру",
+          "actual": "По ширине",
+          "suggestion": "Выровняйте формулу по центру",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 18,
+          "rule_name": "Интервал перед формулой",
+          "description": "Неправильный интервал перед формулой",
+          "severity": "info",
+          "location": {
+            "paragraph_index": 33,
+            "paragraph_number": 34
+          },
+          "expected": "6pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 18,
+          "rule_name": "Интервал перед формулой",
+          "description": "Неправильный интервал перед формулой",
+          "severity": "info",
+          "location": {
+            "paragraph_index": 39,
+            "paragraph_number": 40
+          },
+          "expected": "6pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 18,
+          "rule_name": "Выравнивание формулы",
+          "description": "Формула должна быть выравнена по центру",
+          "severity": "info",
+          "location": {
+            "paragraph_index": 40,
+            "paragraph_number": 41,
+            "text_preview": "Приложение a-фрагмент исходног"
+          },
+          "expected": "По центру",
+          "actual": "По ширине",
+          "suggestion": "Выровняйте формулу по центру",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 18,
+          "rule_name": "Интервал перед формулой",
+          "description": "Неправильный интервал перед формулой",
+          "severity": "info",
+          "location": {
+            "paragraph_index": 40,
+            "paragraph_number": 41
+          },
+          "expected": "6pt",
+          "actual": "12.0pt",
+          "suggestion": null,
+          "can_autocorrect": true
+        }
+      ]
+    },
+    {
+      "validator_name": "ImageValidator",
+      "passed": false,
+      "execution_time": 0.011806488037109375,
+      "statistics": {
+        "total_issues": 1,
+        "critical": 0,
+        "errors": 1,
+        "warnings": 0,
+        "info": 0
+      },
+      "issues": [
+        {
+          "rule_id": 20,
+          "rule_name": "Рисунки и диаграммы",
+          "description": "Ссылка на рисунок 1, но в документе всего 0",
+          "severity": "error",
+          "location": "Document",
+          "expected": null,
+          "actual": null,
+          "suggestion": null,
+          "can_autocorrect": false
+        }
+      ]
+    },
+    {
+      "validator_name": "AppendixValidator",
+      "passed": true,
+      "execution_time": 0.011852025985717773,
+      "statistics": {
+        "total_issues": 0,
+        "critical": 0,
+        "errors": 0,
+        "warnings": 0,
+        "info": 0
+      },
+      "issues": []
+    },
+    {
+      "validator_name": "AdvancedFormatValidator",
+      "passed": false,
+      "execution_time": 0.01804208755493164,
+      "statistics": {
+        "total_issues": 1,
+        "critical": 0,
+        "errors": 0,
+        "warnings": 1,
+        "info": 0
+      },
+      "issues": [
+        {
+          "rule_id": 25,
+          "rule_name": "Оформление источников",
+          "description": "Источник в списке литературы может быть неполным: отсутствует год",
+          "severity": "warning",
+          "location": "Список литературы",
+          "expected": null,
+          "actual": null,
+          "suggestion": null,
+          "can_autocorrect": false
+        }
+      ]
+    },
+    {
+      "validator_name": "CrossReferenceValidator",
+      "passed": true,
+      "execution_time": 0.013003110885620117,
+      "statistics": {
+        "total_issues": 0,
+        "critical": 0,
+        "errors": 0,
+        "warnings": 0,
+        "info": 0
+      },
+      "issues": []
+    },
+    {
+      "validator_name": "HeaderFooterValidator",
+      "passed": false,
+      "execution_time": 0.0008363723754882812,
+      "statistics": {
+        "total_issues": 2,
+        "critical": 0,
+        "errors": 0,
+        "warnings": 2,
+        "info": 0
+      },
+      "issues": [
+        {
+          "rule_id": 29,
+          "rule_name": "Колонтитулы",
+          "description": "Отсутствуют нижние колонтитулы в документе",
+          "severity": "warning",
+          "location": "Document",
+          "expected": "Наличие нижних колонтитулов",
+          "actual": "Колонтитулы отсутствуют",
+          "suggestion": "Добавьте нижний колонтитул со своим содержимым",
+          "can_autocorrect": false
+        },
+        {
+          "rule_id": 29,
+          "rule_name": "Колонтитулы",
+          "description": "Не найдены номера страниц в колонтитулах",
+          "severity": "warning",
+          "location": "Footer",
+          "expected": "Номера страниц в колонтитуле",
+          "actual": "Номера страниц отсутствуют",
+          "suggestion": "Добавьте номера страниц в нижний колонтитул",
+          "can_autocorrect": false
+        }
+      ]
+    },
+    {
+      "validator_name": "FootnoteValidator",
+      "passed": true,
+      "execution_time": 0.0016367435455322266,
+      "statistics": {
+        "total_issues": 0,
+        "critical": 0,
+        "errors": 0,
+        "warnings": 0,
+        "info": 0
+      },
+      "issues": []
+    },
+    {
+      "validator_name": "PageBreakValidator",
+      "passed": false,
+      "execution_time": 0.027719736099243164,
+      "statistics": {
+        "total_issues": 15,
+        "critical": 0,
+        "errors": 0,
+        "warnings": 15,
+        "info": 0
+      },
+      "issues": [
+        {
+          "rule_id": 10,
+          "rule_name": "Разрыв перед главой",
+          "description": "Отсутствует разрыв перед главой ВВЕДЕНИЕ .....................",
+          "severity": "warning",
+          "location": "Параграф 7",
+          "expected": "Разрыв перед главой",
+          "actual": "Разрыв отсутствует",
+          "suggestion": "Добавьте разрыв перед заголовком",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 10,
+          "rule_name": "Разрыв перед главой",
+          "description": "Отсутствует разрыв перед главой Цель И задачи ................",
+          "severity": "warning",
+          "location": "Параграф 8",
+          "expected": "Разрыв перед главой",
+          "actual": "Разрыв отсутствует",
+          "suggestion": "Добавьте разрыв перед заголовком",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 10,
+          "rule_name": "Разрыв перед главой",
+          "description": "Отсутствует разрыв перед главой ОСНОВНАЯ ЧАСТЬ ...............",
+          "severity": "warning",
+          "location": "Параграф 9",
+          "expected": "Разрыв перед главой",
+          "actual": "Разрыв отсутствует",
+          "suggestion": "Добавьте разрыв перед заголовком",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 10,
+          "rule_name": "Разрыв перед главой",
+          "description": "Отсутствует разрыв перед главой 1. ВВЕДЕНИЕ",
+          "severity": "warning",
+          "location": "Параграф 13",
+          "expected": "Разрыв перед главой",
+          "actual": "Разрыв отсутствует",
+          "suggestion": "Добавьте разрыв перед заголовком",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 10,
+          "rule_name": "Разрыв перед главой",
+          "description": "Отсутствует разрыв перед главой 1.1 Актуальность темы",
+          "severity": "warning",
+          "location": "Параграф 16",
+          "expected": "Разрыв перед главой",
+          "actual": "Разрыв отсутствует",
+          "suggestion": "Добавьте разрыв перед заголовком",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 10,
+          "rule_name": "Разрыв перед главой",
+          "description": "Отсутствует разрыв перед главой ЗАКЛЮЧЕНИЕ",
+          "severity": "warning",
+          "location": "Параграф 29",
+          "expected": "Разрыв перед главой",
+          "actual": "Разрыв отсутствует",
+          "suggestion": "Добавьте разрыв перед заголовком",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 10,
+          "rule_name": "Разрыв перед главой",
+          "description": "Отсутствует разрыв перед главой СПИСОК ЛИТЕРАТУРЫ",
+          "severity": "warning",
+          "location": "Параграф 31",
+          "expected": "Разрыв перед главой",
+          "actual": "Разрыв отсутствует",
+          "suggestion": "Добавьте разрыв перед заголовком",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 10,
+          "rule_name": "Разрыв перед главой",
+          "description": "Отсутствует разрыв перед главой ПЕТРОВ П П КНИГА ПРО AI 2024",
+          "severity": "warning",
+          "location": "Параграф 32",
+          "expected": "Разрыв перед главой",
+          "actual": "Разрыв отсутствует",
+          "suggestion": "Добавьте разрыв перед заголовком",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 10,
+          "rule_name": "Разрыв перед главой",
+          "description": "Отсутствует разрыв перед главой WIKIPEDIA URL HTTPS://WIKIPEDI",
+          "severity": "warning",
+          "location": "Параграф 33",
+          "expected": "Разрыв перед главой",
+          "actual": "Разрыв отсутствует",
+          "suggestion": "Добавьте разрыв перед заголовком",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 10,
+          "rule_name": "Разрыв перед главой",
+          "description": "Отсутствует разрыв перед главой ГОСТ КАКОЙ-ТО БЕЗ НОМЕРА",
+          "severity": "warning",
+          "location": "Параграф 34",
+          "expected": "Разрыв перед главой",
+          "actual": "Разрыв отсутствует",
+          "suggestion": "Добавьте разрыв перед заголовком",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 10,
+          "rule_name": "Разрыв перед главой",
+          "description": "Отсутствует разрыв перед главой ИВАНОВ, ИССЛЕДОВАНИЕ СИСТЕМ, 2",
+          "severity": "warning",
+          "location": "Параграф 35",
+          "expected": "Разрыв перед главой",
+          "actual": "Разрыв отсутствует",
+          "suggestion": "Добавьте разрыв перед заголовком",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 10,
+          "rule_name": "Разрыв перед главой",
+          "description": "Отсутствует разрыв перед главой САЙТ КОМПАНИИ EXAMPLE.COM БЕЗ ",
+          "severity": "warning",
+          "location": "Параграф 36",
+          "expected": "Разрыв перед главой",
+          "actual": "Разрыв отсутствует",
+          "suggestion": "Добавьте разрыв перед заголовком",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 10,
+          "rule_name": "Разрыв перед главой",
+          "description": "Отсутствует разрыв перед главой ФЕДЕРАЛЬНЫЙ ЗАКОН БЕЗ РЕКВИЗИТ",
+          "severity": "warning",
+          "location": "Параграф 37",
+          "expected": "Разрыв перед главой",
+          "actual": "Разрыв отсутствует",
+          "suggestion": "Добавьте разрыв перед заголовком",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 10,
+          "rule_name": "Разрыв перед главой",
+          "description": "Отсутствует разрыв перед главой ОЧЕНЬ ДЛИННЫЙ ИСТОЧНИК БЕЗ НУЖ",
+          "severity": "warning",
+          "location": "Параграф 38",
+          "expected": "Разрыв перед главой",
+          "actual": "Разрыв отсутствует",
+          "suggestion": "Добавьте разрыв перед заголовком",
+          "can_autocorrect": true
+        },
+        {
+          "rule_id": 10,
+          "rule_name": "Разрыв перед главой",
+          "description": "Отсутствует разрыв перед главой ПРИЛОЖЕНИЯ",
+          "severity": "warning",
+          "location": "Параграф 39",
+          "expected": "Разрыв перед главой",
+          "actual": "Разрыв отсутствует",
+          "suggestion": "Добавьте разрыв перед заголовком",
+          "can_autocorrect": true
+        }
+      ]
+    }
+  ],
+  "issues_by_severity": {
+    "critical": [],
+    "error": [
+      {
+        "rule_id": 4,
+        "rule_name": "Абзацный отступ",
+        "description": "Не задан абзацный отступ первой строки",
+        "severity": "error",
+        "location": {
+          "paragraph_index": 0,
+          "paragraph_number": 1,
+          "text_preview": "курсовая работа по дисциплине программирование"
+        },
+        "expected": "1.25 см",
+        "actual": "Не задан",
+        "suggestion": "Установите отступ первой строки 1.25 см",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 9,
+        "rule_name": "Межстрочный интервал",
+        "description": "Не задан межстрочный интервал",
+        "severity": "error",
+        "location": {
+          "paragraph_index": 0,
+          "paragraph_number": 1,
+          "text_preview": "курсовая работа по дисциплине программирование"
+        },
+        "expected": "1.5 строки",
+        "actual": "Не задан",
+        "suggestion": "Установите межстрочный интервал 1.5",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 4,
+        "rule_name": "Абзацный отступ",
+        "description": "Не задан абзацный отступ первой строки",
+        "severity": "error",
+        "location": {
+          "paragraph_index": 1,
+          "paragraph_number": 2,
+          "text_preview": "тема: исследование системы автоматического нормоко"
+        },
+        "expected": "1.25 см",
+        "actual": "Не задан",
+        "suggestion": "Установите отступ первой строки 1.25 см",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 9,
+        "rule_name": "Межстрочный интервал",
+        "description": "Не задан межстрочный интервал",
+        "severity": "error",
+        "location": {
+          "paragraph_index": 1,
+          "paragraph_number": 2,
+          "text_preview": "тема: исследование системы автоматического нормоко"
+        },
+        "expected": "1.5 строки",
+        "actual": "Не задан",
+        "suggestion": "Установите межстрочный интервал 1.5",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 4,
+        "rule_name": "Абзацный отступ",
+        "description": "Не задан абзацный отступ первой строки",
+        "severity": "error",
+        "location": {
+          "paragraph_index": 2,
+          "paragraph_number": 3,
+          "text_preview": "ФИО: Иванов Иван Иванович"
+        },
+        "expected": "1.25 см",
+        "actual": "Не задан",
+        "suggestion": "Установите отступ первой строки 1.25 см",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 9,
+        "rule_name": "Межстрочный интервал",
+        "description": "Не задан межстрочный интервал",
+        "severity": "error",
+        "location": {
+          "paragraph_index": 2,
+          "paragraph_number": 3,
+          "text_preview": "ФИО: Иванов Иван Иванович"
+        },
+        "expected": "1.5 строки",
+        "actual": "Не задан",
+        "suggestion": "Установите межстрочный интервал 1.5",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 4,
+        "rule_name": "Абзацный отступ",
+        "description": "Не задан абзацный отступ первой строки",
+        "severity": "error",
+        "location": {
+          "paragraph_index": 3,
+          "paragraph_number": 4,
+          "text_preview": "ГРУППА: Б9121-09.03.04"
+        },
+        "expected": "1.25 см",
+        "actual": "Не задан",
+        "suggestion": "Установите отступ первой строки 1.25 см",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 9,
+        "rule_name": "Межстрочный интервал",
+        "description": "Не задан межстрочный интервал",
+        "severity": "error",
+        "location": {
+          "paragraph_index": 3,
+          "paragraph_number": 4,
+          "text_preview": "ГРУППА: Б9121-09.03.04"
+        },
+        "expected": "1.5 строки",
+        "actual": "Не задан",
+        "suggestion": "Установите межстрочный интервал 1.5",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 4,
+        "rule_name": "Абзацный отступ",
+        "description": "Не задан абзацный отступ первой строки",
+        "severity": "error",
+        "location": {
+          "paragraph_index": 4,
+          "paragraph_number": 5,
+          "text_preview": "год: 2026"
+        },
+        "expected": "1.25 см",
+        "actual": "Не задан",
+        "suggestion": "Установите отступ первой строки 1.25 см",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 9,
+        "rule_name": "Межстрочный интервал",
+        "description": "Не задан межстрочный интервал",
+        "severity": "error",
+        "location": {
+          "paragraph_index": 4,
+          "paragraph_number": 5,
+          "text_preview": "год: 2026"
+        },
+        "expected": "1.5 строки",
+        "actual": "Не задан",
+        "suggestion": "Установите межстрочный интервал 1.5",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 29,
+        "rule_name": "Количество источников",
+        "description": "Недостаточное количество источников: 0",
+        "severity": "error",
+        "location": null,
+        "expected": "Не менее 15",
+        "actual": "0",
+        "suggestion": "Добавьте минимум 15 источник(ов)",
+        "can_autocorrect": false
+      },
+      {
+        "rule_id": 20,
+        "rule_name": "Рисунки и диаграммы",
+        "description": "Ссылка на рисунок 1, но в документе всего 0",
+        "severity": "error",
+        "location": "Document",
+        "expected": null,
+        "actual": null,
+        "suggestion": null,
+        "can_autocorrect": false
+      }
+    ],
+    "warning": [
+      {
+        "rule_id": 28,
+        "rule_name": "Объем документа",
+        "description": "Объем документа меньше минимального",
+        "severity": "warning",
+        "location": "Документ в целом",
+        "expected": "Минимум 20 страниц",
+        "actual": "Примерно 0.8 страниц",
+        "suggestion": "Увеличьте объем работы до 20 страниц",
+        "can_autocorrect": false
+      },
+      {
+        "rule_id": 5,
+        "rule_name": "Выравнивание текста",
+        "description": "Неправильное выравнивание параграфа",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 0,
+          "paragraph_number": 1,
+          "text_preview": "курсовая работа по дисциплине программирование"
+        },
+        "expected": "По ширине",
+        "actual": "По левому краю",
+        "suggestion": "Установите выравнивание: По ширине",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 5,
+        "rule_name": "Выравнивание текста",
+        "description": "Неправильное выравнивание параграфа",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 1,
+          "paragraph_number": 2,
+          "text_preview": "тема: исследование системы автоматического нормоко"
+        },
+        "expected": "По ширине",
+        "actual": "По правому краю",
+        "suggestion": "Установите выравнивание: По ширине",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 5,
+        "rule_name": "Выравнивание текста",
+        "description": "Неправильное выравнивание параграфа",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 2,
+          "paragraph_number": 3,
+          "text_preview": "ФИО: Иванов Иван Иванович"
+        },
+        "expected": "По ширине",
+        "actual": "По левому краю",
+        "suggestion": "Установите выравнивание: По ширине",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 5,
+        "rule_name": "Выравнивание текста",
+        "description": "Неправильное выравнивание параграфа",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 3,
+          "paragraph_number": 4,
+          "text_preview": "ГРУППА: Б9121-09.03.04"
+        },
+        "expected": "По ширине",
+        "actual": "По левому краю",
+        "suggestion": "Установите выравнивание: По ширине",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 5,
+        "rule_name": "Выравнивание текста",
+        "description": "Неправильное выравнивание параграфа",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 4,
+          "paragraph_number": 5,
+          "text_preview": "год: 2026"
+        },
+        "expected": "По ширине",
+        "actual": "По левому краю",
+        "suggestion": "Установите выравнивание: По ширине",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы до заголовка",
+        "description": "Неправильный интервал до заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 7,
+          "paragraph_number": 8,
+          "text_preview": "ВВЕДЕНИЕ ....................."
+        },
+        "expected": "0pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы после заголовка",
+        "description": "Неправильный интервал после заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 7,
+          "paragraph_number": 8,
+          "text_preview": "ВВЕДЕНИЕ ....................."
+        },
+        "expected": "28pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы до заголовка",
+        "description": "Неправильный интервал до заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 8,
+          "paragraph_number": 9,
+          "text_preview": "Цель И задачи ................"
+        },
+        "expected": "28pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы после заголовка",
+        "description": "Неправильный интервал после заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 8,
+          "paragraph_number": 9,
+          "text_preview": "Цель И задачи ................"
+        },
+        "expected": "28pt",
+        "actual": "6.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы до заголовка",
+        "description": "Неправильный интервал до заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 9,
+          "paragraph_number": 10,
+          "text_preview": "ОСНОВНАЯ ЧАСТЬ ..............."
+        },
+        "expected": "0pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы после заголовка",
+        "description": "Неправильный интервал после заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 9,
+          "paragraph_number": 10,
+          "text_preview": "ОСНОВНАЯ ЧАСТЬ ..............."
+        },
+        "expected": "28pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы до заголовка",
+        "description": "Неправильный интервал до заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 13,
+          "paragraph_number": 14,
+          "text_preview": "1. ВВЕДЕНИЕ"
+        },
+        "expected": "0pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы после заголовка",
+        "description": "Неправильный интервал после заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 13,
+          "paragraph_number": 14,
+          "text_preview": "1. ВВЕДЕНИЕ"
+        },
+        "expected": "28pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы до заголовка",
+        "description": "Неправильный интервал до заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 16,
+          "paragraph_number": 17,
+          "text_preview": "1.1 Актуальность темы"
+        },
+        "expected": "28pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы после заголовка",
+        "description": "Неправильный интервал после заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 16,
+          "paragraph_number": 17,
+          "text_preview": "1.1 Актуальность темы"
+        },
+        "expected": "28pt",
+        "actual": "6.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы до заголовка",
+        "description": "Неправильный интервал до заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 29,
+          "paragraph_number": 30,
+          "text_preview": "ЗАКЛЮЧЕНИЕ"
+        },
+        "expected": "0pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы после заголовка",
+        "description": "Неправильный интервал после заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 29,
+          "paragraph_number": 30,
+          "text_preview": "ЗАКЛЮЧЕНИЕ"
+        },
+        "expected": "28pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы до заголовка",
+        "description": "Неправильный интервал до заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 31,
+          "paragraph_number": 32,
+          "text_preview": "СПИСОК ЛИТЕРАТУРЫ"
+        },
+        "expected": "0pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы после заголовка",
+        "description": "Неправильный интервал после заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 31,
+          "paragraph_number": 32,
+          "text_preview": "СПИСОК ЛИТЕРАТУРЫ"
+        },
+        "expected": "28pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы до заголовка",
+        "description": "Неправильный интервал до заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 32,
+          "paragraph_number": 33,
+          "text_preview": "ПЕТРОВ П П КНИГА ПРО AI 2024"
+        },
+        "expected": "0pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы после заголовка",
+        "description": "Неправильный интервал после заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 32,
+          "paragraph_number": 33,
+          "text_preview": "ПЕТРОВ П П КНИГА ПРО AI 2024"
+        },
+        "expected": "28pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы до заголовка",
+        "description": "Неправильный интервал до заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 33,
+          "paragraph_number": 34,
+          "text_preview": "WIKIPEDIA URL HTTPS://WIKIPEDI"
+        },
+        "expected": "0pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы после заголовка",
+        "description": "Неправильный интервал после заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 33,
+          "paragraph_number": 34,
+          "text_preview": "WIKIPEDIA URL HTTPS://WIKIPEDI"
+        },
+        "expected": "28pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы до заголовка",
+        "description": "Неправильный интервал до заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 34,
+          "paragraph_number": 35,
+          "text_preview": "ГОСТ КАКОЙ-ТО БЕЗ НОМЕРА"
+        },
+        "expected": "0pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы после заголовка",
+        "description": "Неправильный интервал после заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 34,
+          "paragraph_number": 35,
+          "text_preview": "ГОСТ КАКОЙ-ТО БЕЗ НОМЕРА"
+        },
+        "expected": "28pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы до заголовка",
+        "description": "Неправильный интервал до заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 35,
+          "paragraph_number": 36,
+          "text_preview": "ИВАНОВ, ИССЛЕДОВАНИЕ СИСТЕМ, 2"
+        },
+        "expected": "0pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы после заголовка",
+        "description": "Неправильный интервал после заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 35,
+          "paragraph_number": 36,
+          "text_preview": "ИВАНОВ, ИССЛЕДОВАНИЕ СИСТЕМ, 2"
+        },
+        "expected": "28pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы до заголовка",
+        "description": "Неправильный интервал до заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 36,
+          "paragraph_number": 37,
+          "text_preview": "САЙТ КОМПАНИИ EXAMPLE.COM БЕЗ "
+        },
+        "expected": "0pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы после заголовка",
+        "description": "Неправильный интервал после заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 36,
+          "paragraph_number": 37,
+          "text_preview": "САЙТ КОМПАНИИ EXAMPLE.COM БЕЗ "
+        },
+        "expected": "28pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы до заголовка",
+        "description": "Неправильный интервал до заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 37,
+          "paragraph_number": 38,
+          "text_preview": "ФЕДЕРАЛЬНЫЙ ЗАКОН БЕЗ РЕКВИЗИТ"
+        },
+        "expected": "0pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы после заголовка",
+        "description": "Неправильный интервал после заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 37,
+          "paragraph_number": 38,
+          "text_preview": "ФЕДЕРАЛЬНЫЙ ЗАКОН БЕЗ РЕКВИЗИТ"
+        },
+        "expected": "28pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы до заголовка",
+        "description": "Неправильный интервал до заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 38,
+          "paragraph_number": 39,
+          "text_preview": "ОЧЕНЬ ДЛИННЫЙ ИСТОЧНИК БЕЗ НУЖ"
+        },
+        "expected": "0pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы после заголовка",
+        "description": "Неправильный интервал после заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 38,
+          "paragraph_number": 39,
+          "text_preview": "ОЧЕНЬ ДЛИННЫЙ ИСТОЧНИК БЕЗ НУЖ"
+        },
+        "expected": "28pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы до заголовка",
+        "description": "Неправильный интервал до заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 39,
+          "paragraph_number": 40,
+          "text_preview": "ПРИЛОЖЕНИЯ"
+        },
+        "expected": "0pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 11,
+        "rule_name": "Интервалы после заголовка",
+        "description": "Неправильный интервал после заголовка",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 39,
+          "paragraph_number": 40,
+          "text_preview": "ПРИЛОЖЕНИЯ"
+        },
+        "expected": "28pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 17,
+        "rule_name": "Нумерация формул",
+        "description": "Формула не пронумерована",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 15,
+          "paragraph_number": 16,
+          "text_preview": "В 3 главе было протестировано 5 модулей, при этом "
+        },
+        "expected": "Формула должна быть пронумерована",
+        "actual": "Номер не найден",
+        "suggestion": "Добавьте номер формулы в формате ({number})",
+        "can_autocorrect": false
+      },
+      {
+        "rule_id": 17,
+        "rule_name": "Нумерация формул",
+        "description": "Формула не пронумерована",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 17,
+          "paragraph_number": 18,
+          "text_preview": "def calculate(x,y): return x+y"
+        },
+        "expected": "Формула должна быть пронумерована",
+        "actual": "Номер не найден",
+        "suggestion": "Добавьте номер формулы в формате ({number})",
+        "can_autocorrect": false
+      },
+      {
+        "rule_id": 17,
+        "rule_name": "Нумерация формул",
+        "description": "Формула не пронумерована",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 33,
+          "paragraph_number": 34,
+          "text_preview": "WIKIPEDIA URL HTTPS://WIKIPEDIA.ORG"
+        },
+        "expected": "Формула должна быть пронумерована",
+        "actual": "Номер не найден",
+        "suggestion": "Добавьте номер формулы в формате ({number})",
+        "can_autocorrect": false
+      },
+      {
+        "rule_id": 17,
+        "rule_name": "Нумерация формул",
+        "description": "Формула не пронумерована",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 39,
+          "paragraph_number": 40,
+          "text_preview": "ПРИЛОЖЕНИЯ"
+        },
+        "expected": "Формула должна быть пронумерована",
+        "actual": "Номер не найден",
+        "suggestion": "Добавьте номер формулы в формате ({number})",
+        "can_autocorrect": false
+      },
+      {
+        "rule_id": 17,
+        "rule_name": "Нумерация формул",
+        "description": "Формула не пронумерована",
+        "severity": "warning",
+        "location": {
+          "paragraph_index": 40,
+          "paragraph_number": 41,
+          "text_preview": "Приложение a-фрагмент исходного кода"
+        },
+        "expected": "Формула должна быть пронумерована",
+        "actual": "Номер не найден",
+        "suggestion": "Добавьте номер формулы в формате ({number})",
+        "can_autocorrect": false
+      },
+      {
+        "rule_id": 25,
+        "rule_name": "Оформление источников",
+        "description": "Источник в списке литературы может быть неполным: отсутствует год",
+        "severity": "warning",
+        "location": "Список литературы",
+        "expected": null,
+        "actual": null,
+        "suggestion": null,
+        "can_autocorrect": false
+      },
+      {
+        "rule_id": 29,
+        "rule_name": "Колонтитулы",
+        "description": "Отсутствуют нижние колонтитулы в документе",
+        "severity": "warning",
+        "location": "Document",
+        "expected": "Наличие нижних колонтитулов",
+        "actual": "Колонтитулы отсутствуют",
+        "suggestion": "Добавьте нижний колонтитул со своим содержимым",
+        "can_autocorrect": false
+      },
+      {
+        "rule_id": 29,
+        "rule_name": "Колонтитулы",
+        "description": "Не найдены номера страниц в колонтитулах",
+        "severity": "warning",
+        "location": "Footer",
+        "expected": "Номера страниц в колонтитуле",
+        "actual": "Номера страниц отсутствуют",
+        "suggestion": "Добавьте номера страниц в нижний колонтитул",
+        "can_autocorrect": false
+      },
+      {
+        "rule_id": 10,
+        "rule_name": "Разрыв перед главой",
+        "description": "Отсутствует разрыв перед главой ВВЕДЕНИЕ .....................",
+        "severity": "warning",
+        "location": "Параграф 7",
+        "expected": "Разрыв перед главой",
+        "actual": "Разрыв отсутствует",
+        "suggestion": "Добавьте разрыв перед заголовком",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 10,
+        "rule_name": "Разрыв перед главой",
+        "description": "Отсутствует разрыв перед главой Цель И задачи ................",
+        "severity": "warning",
+        "location": "Параграф 8",
+        "expected": "Разрыв перед главой",
+        "actual": "Разрыв отсутствует",
+        "suggestion": "Добавьте разрыв перед заголовком",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 10,
+        "rule_name": "Разрыв перед главой",
+        "description": "Отсутствует разрыв перед главой ОСНОВНАЯ ЧАСТЬ ...............",
+        "severity": "warning",
+        "location": "Параграф 9",
+        "expected": "Разрыв перед главой",
+        "actual": "Разрыв отсутствует",
+        "suggestion": "Добавьте разрыв перед заголовком",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 10,
+        "rule_name": "Разрыв перед главой",
+        "description": "Отсутствует разрыв перед главой 1. ВВЕДЕНИЕ",
+        "severity": "warning",
+        "location": "Параграф 13",
+        "expected": "Разрыв перед главой",
+        "actual": "Разрыв отсутствует",
+        "suggestion": "Добавьте разрыв перед заголовком",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 10,
+        "rule_name": "Разрыв перед главой",
+        "description": "Отсутствует разрыв перед главой 1.1 Актуальность темы",
+        "severity": "warning",
+        "location": "Параграф 16",
+        "expected": "Разрыв перед главой",
+        "actual": "Разрыв отсутствует",
+        "suggestion": "Добавьте разрыв перед заголовком",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 10,
+        "rule_name": "Разрыв перед главой",
+        "description": "Отсутствует разрыв перед главой ЗАКЛЮЧЕНИЕ",
+        "severity": "warning",
+        "location": "Параграф 29",
+        "expected": "Разрыв перед главой",
+        "actual": "Разрыв отсутствует",
+        "suggestion": "Добавьте разрыв перед заголовком",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 10,
+        "rule_name": "Разрыв перед главой",
+        "description": "Отсутствует разрыв перед главой СПИСОК ЛИТЕРАТУРЫ",
+        "severity": "warning",
+        "location": "Параграф 31",
+        "expected": "Разрыв перед главой",
+        "actual": "Разрыв отсутствует",
+        "suggestion": "Добавьте разрыв перед заголовком",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 10,
+        "rule_name": "Разрыв перед главой",
+        "description": "Отсутствует разрыв перед главой ПЕТРОВ П П КНИГА ПРО AI 2024",
+        "severity": "warning",
+        "location": "Параграф 32",
+        "expected": "Разрыв перед главой",
+        "actual": "Разрыв отсутствует",
+        "suggestion": "Добавьте разрыв перед заголовком",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 10,
+        "rule_name": "Разрыв перед главой",
+        "description": "Отсутствует разрыв перед главой WIKIPEDIA URL HTTPS://WIKIPEDI",
+        "severity": "warning",
+        "location": "Параграф 33",
+        "expected": "Разрыв перед главой",
+        "actual": "Разрыв отсутствует",
+        "suggestion": "Добавьте разрыв перед заголовком",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 10,
+        "rule_name": "Разрыв перед главой",
+        "description": "Отсутствует разрыв перед главой ГОСТ КАКОЙ-ТО БЕЗ НОМЕРА",
+        "severity": "warning",
+        "location": "Параграф 34",
+        "expected": "Разрыв перед главой",
+        "actual": "Разрыв отсутствует",
+        "suggestion": "Добавьте разрыв перед заголовком",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 10,
+        "rule_name": "Разрыв перед главой",
+        "description": "Отсутствует разрыв перед главой ИВАНОВ, ИССЛЕДОВАНИЕ СИСТЕМ, 2",
+        "severity": "warning",
+        "location": "Параграф 35",
+        "expected": "Разрыв перед главой",
+        "actual": "Разрыв отсутствует",
+        "suggestion": "Добавьте разрыв перед заголовком",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 10,
+        "rule_name": "Разрыв перед главой",
+        "description": "Отсутствует разрыв перед главой САЙТ КОМПАНИИ EXAMPLE.COM БЕЗ ",
+        "severity": "warning",
+        "location": "Параграф 36",
+        "expected": "Разрыв перед главой",
+        "actual": "Разрыв отсутствует",
+        "suggestion": "Добавьте разрыв перед заголовком",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 10,
+        "rule_name": "Разрыв перед главой",
+        "description": "Отсутствует разрыв перед главой ФЕДЕРАЛЬНЫЙ ЗАКОН БЕЗ РЕКВИЗИТ",
+        "severity": "warning",
+        "location": "Параграф 37",
+        "expected": "Разрыв перед главой",
+        "actual": "Разрыв отсутствует",
+        "suggestion": "Добавьте разрыв перед заголовком",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 10,
+        "rule_name": "Разрыв перед главой",
+        "description": "Отсутствует разрыв перед главой ОЧЕНЬ ДЛИННЫЙ ИСТОЧНИК БЕЗ НУЖ",
+        "severity": "warning",
+        "location": "Параграф 38",
+        "expected": "Разрыв перед главой",
+        "actual": "Разрыв отсутствует",
+        "suggestion": "Добавьте разрыв перед заголовком",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 10,
+        "rule_name": "Разрыв перед главой",
+        "description": "Отсутствует разрыв перед главой ПРИЛОЖЕНИЯ",
+        "severity": "warning",
+        "location": "Параграф 39",
+        "expected": "Разрыв перед главой",
+        "actual": "Разрыв отсутствует",
+        "suggestion": "Добавьте разрыв перед заголовком",
+        "can_autocorrect": true
+      }
+    ],
+    "info": [
+      {
+        "rule_id": 28,
+        "rule_name": "Рекомендуемые разделы",
+        "description": "Рекомендуется добавить раздел: реферат",
+        "severity": "info",
+        "location": "Документ в целом",
+        "expected": "Наличие раздела 'реферат'",
+        "actual": "Раздел не найден",
+        "suggestion": "Рекомендуется добавить раздел 'реферат'",
+        "can_autocorrect": false
+      },
+      {
+        "rule_id": 28,
+        "rule_name": "Рекомендуемые разделы",
+        "description": "Рекомендуется добавить раздел: аннотация",
+        "severity": "info",
+        "location": "Документ в целом",
+        "expected": "Наличие раздела 'аннотация'",
+        "actual": "Раздел не найден",
+        "suggestion": "Рекомендуется добавить раздел 'аннотация'",
+        "can_autocorrect": false
+      },
+      {
+        "rule_id": 18,
+        "rule_name": "Выравнивание формулы",
+        "description": "Формула должна быть выравнена по центру",
+        "severity": "info",
+        "location": {
+          "paragraph_index": 15,
+          "paragraph_number": 16,
+          "text_preview": "В 3 главе было протестировано "
+        },
+        "expected": "По центру",
+        "actual": "По ширине",
+        "suggestion": "Выровняйте формулу по центру",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 18,
+        "rule_name": "Выравнивание формулы",
+        "description": "Формула должна быть выравнена по центру",
+        "severity": "info",
+        "location": {
+          "paragraph_index": 17,
+          "paragraph_number": 18,
+          "text_preview": "def calculate(x,y): return x+y"
+        },
+        "expected": "По центру",
+        "actual": "По ширине",
+        "suggestion": "Выровняйте формулу по центру",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 18,
+        "rule_name": "Интервал перед формулой",
+        "description": "Неправильный интервал перед формулой",
+        "severity": "info",
+        "location": {
+          "paragraph_index": 33,
+          "paragraph_number": 34
+        },
+        "expected": "6pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 18,
+        "rule_name": "Интервал перед формулой",
+        "description": "Неправильный интервал перед формулой",
+        "severity": "info",
+        "location": {
+          "paragraph_index": 39,
+          "paragraph_number": 40
+        },
+        "expected": "6pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 18,
+        "rule_name": "Выравнивание формулы",
+        "description": "Формула должна быть выравнена по центру",
+        "severity": "info",
+        "location": {
+          "paragraph_index": 40,
+          "paragraph_number": 41,
+          "text_preview": "Приложение a-фрагмент исходног"
+        },
+        "expected": "По центру",
+        "actual": "По ширине",
+        "suggestion": "Выровняйте формулу по центру",
+        "can_autocorrect": true
+      },
+      {
+        "rule_id": 18,
+        "rule_name": "Интервал перед формулой",
+        "description": "Неправильный интервал перед формулой",
+        "severity": "info",
+        "location": {
+          "paragraph_index": 40,
+          "paragraph_number": 41
+        },
+        "expected": "6pt",
+        "actual": "12.0pt",
+        "suggestion": null,
+        "can_autocorrect": true
+      }
+    ]
+  },
+  "recommendations": [
+    "Интервалы до заголовка: найдено 30 проблем(а). ",
+    "Разрыв перед главой: найдено 15 проблем(а). Добавьте разрыв перед заголовком",
+    "Выравнивание формулы: найдено 6 проблем(а). Выровняйте формулу по центру",
+    "Абзацный отступ: найдено 5 проблем(а). Установите отступ первой строки 1.25 см",
+    "Выравнивание текста: найдено 5 проблем(а). Установите выравнивание: По ширине",
+    "Доступна автокоррекция для 66 проблем. Используйте функцию автоматического исправления."
+  ]
+}

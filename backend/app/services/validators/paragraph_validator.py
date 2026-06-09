@@ -4,9 +4,29 @@
 
 from typing import Dict, Any, List
 import time
+import re as _re
 from docx.enum.text import WD_PARAGRAPH_ALIGNMENT, WD_LINE_SPACING
 from docx.shared import Pt, Cm
 from . import BaseValidator, ValidationResult, ValidationIssue, Severity
+
+# Ключевые слова/паттерны программного кода в начале строки
+_CODE_KEYWORDS_RE = _re.compile(
+    r'^\s*(?:'
+    r'assert\b|def\s|class\s|import\s|from\s+\w|return\b|raise\b|'
+    r'yield\b|with\s|lambda\b|pass\b|break\b|continue\b|'
+    r'elif\b|except\b|finally\b|'
+    r'self\.|cls\.|print\(|len\(|isinstance\(|type\(|hasattr\(|getattr\(|'
+    r'\w+\s*=\s*\w+\.\w+\(|'
+    r'function\s|var\s|let\s|const\s|void\s|'
+    r'public\s|private\s|static\s|new\s+\w+\(|'
+    r'//|#\s|\*/|/\*'
+    r')',
+    _re.IGNORECASE,
+
+)
+
+# Многоуровневая точечная нотация (obj.attr.attr) — характерна только для кода
+_MULTI_DOT_RE = _re.compile(r'\b\w+\.\w+\.\w+')
 
 
 class ParagraphValidator(BaseValidator):
@@ -125,6 +145,17 @@ class ParagraphValidator(BaseValidator):
         for run in paragraph.runs:
             if run.font.name and run.font.name.lower() in self._MONOSPACE_FONTS:
                 return True
+        # Эвристика по тексту: ключевые слова языков программирования
+        text = paragraph.text
+        if _CODE_KEYWORDS_RE.match(text):
+            return True
+        # Многоуровневая точечная нотация (run.font.size, obj.attr.method) —
+        # встречается в коде, но не в математических формулах
+        if _MULTI_DOT_RE.search(text):
+            return True
+        # Вызов метода через точку (service.method( )
+        if _re.search(r'\b\w+\.\w+\(', text):
+            return True
         return False
 
     def _is_special_paragraph(self, paragraph: Any, text: str) -> bool:
@@ -152,15 +183,41 @@ class ParagraphValidator(BaseValidator):
         text_lower = text.lower()
         special_keywords = [
             'введение', 'заключение', 'содержание', 'оглавление',
-            'список литературы', 'библиография', 'приложение',
-            'реферат', 'аннотация'
+            'список литературы', 'список использованных источников',
+            'библиография', 'приложение', 'реферат', 'аннотация'
         ]
 
-        if text_lower in special_keywords or text_lower == text.upper() and len(text) < 50:
+        if text_lower in special_keywords:
             return True
 
-        # Если начинается с номера раздела
+        # Параграф в верхнем регистре (≤ 80 символов) — заголовок главы/раздела
+        # Исправлен баг: было `text_lower == text.upper()` (всегда False для кирилл.)
+        if text == text.upper() and len(text) <= 80:
+            return True
+
+        # Строки титульного листа («Тема: …», «Студент …», «Руководитель …»)
+        title_page_prefixes = ('тема:', 'студент', 'руководитель', 'рецензент',
+                               'консультант', 'нормоконтролёр', 'нормоконтролер',
+                               'направление', 'специальность', 'кафедра', 'факультет',
+                               'институт', 'университет', 'академия')
+        if text_lower.startswith(title_page_prefixes):
+            return True
+
+        # Пропускаем подписи к рисункам и заголовки таблиц (отступ 0 — норма)
+        if text_lower.startswith(('рисунок', 'рис.', 'таблица', 'table ', 'fig.', 'figure ')):
+            return True
+
+        # Заголовки приложений ("Приложение А", "Приложение А – Название...")
+        if text_lower.startswith('приложение'):
+            return True
+
+        # Если начинается с номера раздела (с точкой): "1.1 Название", "1.2.3 Название"
         if text and text[0].isdigit() and '.' in text[:10]:
+            return True
+
+        # Нумерованный заголовок без точки в начале: "1 АНАЛИТИЧЕСКАЯ ЧАСТЬ", "2 РАЗРАБОТКА"
+        # Паттерн: цифра + пробел(ы) + заглавная буква — типичный заголовок главы
+        if _re.match(r'^\d+\s+[А-ЯЁA-Z]', text):
             return True
 
         return False
@@ -191,21 +248,8 @@ class ParagraphValidator(BaseValidator):
         first_line_indent = paragraph.paragraph_format.first_line_indent
 
         if first_line_indent is None:
-            # Отступ не задан
-            issues.append(self._create_issue(
-                rule_id=4,
-                rule_name="Абзацный отступ",
-                description="Не задан абзацный отступ первой строки",
-                severity=Severity.ERROR,
-                location=self._format_location(
-                    paragraph_index=idx,
-                    text_preview=text[:50]
-                ),
-                expected=f"{expected_indent_cm} см",
-                actual="Не задан",
-                suggestion=f"Установите отступ первой строки {expected_indent_cm} см",
-                can_autocorrect=True
-            ))
+            # None = унаследовано из стиля (нормально) — не флагируем
+            pass
         else:
             # Конвертируем в сантиметры
             actual_indent_cm = first_line_indent.cm
@@ -251,16 +295,16 @@ class ParagraphValidator(BaseValidator):
 
         actual_alignment = paragraph.alignment
 
-        # None обычно означает "по умолчанию" (по левому краю или из стиля)
+        # None = унаследовано из стиля (нормально) — не флагируем
         if actual_alignment is None:
-            actual_alignment = WD_PARAGRAPH_ALIGNMENT.LEFT
+            return issues
 
         if actual_alignment != expected_alignment:
             issues.append(self._create_issue(
                 rule_id=5,
                 rule_name="Выравнивание текста",
                 description="Неправильное выравнивание параграфа",
-                severity=Severity.WARNING,
+                severity=Severity.INFO,
                 location=self._format_location(
                     paragraph_index=idx,
                     text_preview=text[:50]
@@ -300,20 +344,8 @@ class ParagraphValidator(BaseValidator):
         line_spacing = paragraph.paragraph_format.line_spacing
 
         if line_spacing is None:
-            issues.append(self._create_issue(
-                rule_id=9,
-                rule_name="Межстрочный интервал",
-                description="Не задан межстрочный интервал",
-                severity=Severity.ERROR,
-                location=self._format_location(
-                    paragraph_index=idx,
-                    text_preview=text[:50]
-                ),
-                expected=f"{expected_spacing} строки",
-                actual="Не задан",
-                suggestion=f"Установите межстрочный интервал {expected_spacing}",
-                can_autocorrect=True
-            ))
+            # None = унаследовано из стиля (нормально) — не флагируем
+            pass
         else:
             # Проверяем тип интервала
             if line_spacing_rule == WD_LINE_SPACING.MULTIPLE:
@@ -382,7 +414,9 @@ class ParagraphValidator(BaseValidator):
         space_before = paragraph.paragraph_format.space_before
         space_after = paragraph.paragraph_format.space_after
 
-        # Проверка интервала до
+        # Проверка интервала до.
+        # INFO, а не WARNING: лишние интервалы часто унаследованы из стиля заголовка
+        # и не видны в теле документа — слишком много ложных срабатываний при WARNING.
         if space_before:
             actual_before = space_before.pt
             if abs(actual_before - expected_before) > tolerance:
@@ -390,7 +424,7 @@ class ParagraphValidator(BaseValidator):
                     rule_id=11,
                     rule_name="Интервал до параграфа",
                     description="Неправильный интервал до параграфа",
-                    severity=Severity.WARNING,
+                    severity=Severity.INFO,
                     location=self._format_location(
                         paragraph_index=idx,
                         text_preview=text[:30]
@@ -412,7 +446,7 @@ class ParagraphValidator(BaseValidator):
                 can_autocorrect=True
             ))
 
-        # Проверка интервала после
+        # Проверка интервала после — аналогично INFO
         if space_after:
             actual_after = space_after.pt
             if abs(actual_after - expected_after) > tolerance:
@@ -420,7 +454,7 @@ class ParagraphValidator(BaseValidator):
                     rule_id=11,
                     rule_name="Интервал после параграфа",
                     description="Неправильный интервал после параграфа",
-                    severity=Severity.WARNING,
+                    severity=Severity.INFO,
                     location=self._format_location(
                         paragraph_index=idx,
                         text_preview=text[:30]
@@ -479,7 +513,13 @@ class ParagraphValidator(BaseValidator):
             ))
 
         # Проверяем избыточные пробелы (более 2 подряд)
-        if '   ' in text:  # 3+ пробела
+        # Формулы используют пробелы для выравнивания — пропускаем
+        # ASCII-арт (блочные символы U+2500-U+257F, диаграммы) — тоже пропускаем
+        import re as _re
+        _BOX_DRAWING_RE = _re.compile(r'[─-╿]')
+        if ('   ' in text
+                and not _re.search(r'\(\d+(?:\.\d+)?\)\s*$', text)
+                and not _BOX_DRAWING_RE.search(text)):  # 3+ пробела
             issues.append(self._create_issue(
                 rule_id=5,
                 rule_name="Множественные пробелы",

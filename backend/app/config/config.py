@@ -22,14 +22,6 @@ class Config:
         SENDGRID_API_KEY = os.environ.get('SENDGRID_API_KEY', '')
         SENDGRID_FROM_EMAIL = os.environ.get('SENDGRID_FROM_EMAIL', 'noreply@cursa.app')
 
-        # OAuth2 Configuration
-        GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', '')
-        GOOGLE_CLIENT_SECRET = os.environ.get('GOOGLE_CLIENT_SECRET', '')
-        GITHUB_CLIENT_ID = os.environ.get('GITHUB_CLIENT_ID', '')
-        GITHUB_CLIENT_SECRET = os.environ.get('GITHUB_CLIENT_SECRET', '')
-        YANDEX_CLIENT_ID = os.environ.get('YANDEX_CLIENT_ID', '')
-        YANDEX_CLIENT_SECRET = os.environ.get('YANDEX_CLIENT_SECRET', '')
-
         # Security Configuration
         CORS_ORIGINS = [
             'http://localhost:3000',

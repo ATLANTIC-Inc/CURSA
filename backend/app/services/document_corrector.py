@@ -519,6 +519,11 @@ class DocumentCorrector:
         self._log_action(phase, "headings", 0, "section_headings", None, None,
                         "Исправлены заголовки разделов")
 
+        # Вставляем разрывы страниц перед главами
+        added = self._correct_page_breaks(document)
+        self._log_action(phase, "headings", 0, "page_breaks", None, added,
+                        f"Добавлен разрыв страницы перед главами: {added} шт.")
+
     def _execute_formatting_pass(self, document):
         """Проход 2: Детальное форматирование"""
         phase = CorrectionPhase.FORMATTING
@@ -1175,14 +1180,17 @@ class DocumentCorrector:
                         continue
 
                     # Определяем, является ли параграф заголовком
+                    # Поддерживаем английские ("Heading 1") и русские ("Заголовок 1") имена стилей
                     style_name = self._get_paragraph_style_name(paragraph)
-                    is_heading = style_name.startswith('Heading')
+                    _sn_lower = style_name.lower()
+                    is_heading = _sn_lower.startswith('heading') or _sn_lower.startswith('заголовок')
                     heading_level = None
 
                     if is_heading:
                         try:
-                            heading_level = int(style_name.replace('Heading ', ''))
-                        except ValueError:
+                            _lm = re.search(r'\d+', style_name)
+                            heading_level = int(_lm.group()) if _lm else None
+                        except (ValueError, AttributeError):
                             heading_level = None
 
                     # Применяем соответствующий стиль шрифта
@@ -1304,7 +1312,8 @@ class DocumentCorrector:
                         pf.line_spacing = target_spacing
 
                     # Для обычного текста сбрасываем интервалы до/после; для заголовков их задают стили
-                    if not self._get_paragraph_style_name(paragraph).startswith('Heading'):
+                    _sn_lower = self._get_paragraph_style_name(paragraph).lower()
+                    if not (_sn_lower.startswith('heading') or _sn_lower.startswith('заголовок')):
                         if pf.space_before != Pt(0):
                             pf.space_before = Pt(0)
                         if pf.space_after != Pt(0):
@@ -1380,6 +1389,74 @@ class DocumentCorrector:
         except Exception as e:
             print(f"ОШИБКА при обработке отступов в таблицах: {str(e)}")
 
+    # -----------------------------------------------------------------------
+    # Разрывы страниц перед главами
+    # -----------------------------------------------------------------------
+
+    _STRUCTURAL_SECTIONS = frozenset([
+        'введение', 'заключение', 'содержание', 'оглавление',
+        'список литературы', 'список использованных источников',
+        'библиография', 'приложение', 'приложения', 'реферат', 'аннотация',
+    ])
+
+    def _is_chapter_heading(self, paragraph) -> bool:
+        """Возвращает True если параграф является заголовком главы/раздела."""
+        text = paragraph.text.strip()
+        if not text or len(text) > 150:
+            return False
+
+        style_name = (paragraph.style.name if paragraph.style else '') or ''
+        style_lower = style_name.lower()
+
+        # Явный стиль заголовка (Heading 1 / Заголовок 1)
+        if 'heading 1' in style_lower or 'заголовок 1' in style_lower:
+            return True
+
+        # Ключевые слова глав
+        if re.match(r'^(ГЛАВА|CHAPTER|РАЗДЕЛ|SECTION)\s+\d+', text, re.IGNORECASE):
+            return True
+
+        # Структурные разделы точным совпадением (введение, заключение и т.д.)
+        if text.lower().rstrip('.') in self._STRUCTURAL_SECTIONS:
+            return True
+
+        return False
+
+    def _correct_page_breaks(self, document) -> int:
+        """
+        Устанавливает page_break_before=True для заголовков глав,
+        у которых разрыв ещё не задан.
+
+        Первый найденный заголовок пропускается (перед первой главой разрыв не нужен).
+
+        Returns:
+            Количество добавленных разрывов.
+        """
+        added = 0
+        first_heading_seen = False
+
+        try:
+            for paragraph in document.paragraphs:
+                if not self._is_chapter_heading(paragraph):
+                    continue
+
+                if not first_heading_seen:
+                    first_heading_seen = True
+                    continue  # первую главу пропускаем
+
+                # Проверяем: разрыв уже есть?
+                fmt = paragraph.paragraph_format
+                if fmt.page_break_before:
+                    continue  # уже установлен
+
+                fmt.page_break_before = True
+                added += 1
+
+        except Exception as e:
+            print(f"Предупреждение: ошибка при установке разрывов страниц: {e}")
+
+        return added
+
     def _correct_section_headings(self, document):
         """
         Улучшенная функция для форматирования заголовков разделов
@@ -1394,12 +1471,14 @@ class DocumentCorrector:
                         for para in cell.paragraphs:
                             table_paragraphs.add(id(para))
 
-            # Паттерны для идентификации заголовков разделов
+            # Паттерны для идентификации заголовков разделов.
+            # ВАЖНО: намеренно не включаем r'^\d+\.\s+[А-Я]' и r'^\d+\.\d+\.\s+[А-Я]' —
+            # эти паттерны слишком широкие и ложно повышают нумерованные элементы списков
+            # («1. Требования к системе», «3. Разработка алгоритма») до статуса глав.
+            # Нумерованные абзацы с Heading-стилем обрабатываются отдельной веткой ниже.
             chapter_patterns = [
                 r'^глава\s+\d+\.?\s+',
                 r'^раздел\s+\d+\.?\s+',
-                r'^\d+\.\s+[А-Я]',
-                r'^\d+\.\d+\.\s+[А-Я]'
             ]
 
             # Словарь для хранения информации об уровнях заголовков
@@ -1475,12 +1554,16 @@ class DocumentCorrector:
                             break
 
                     # Также проверяем, является ли параграф уже заголовком по стилю
+                    # Поддерживаем как английские ("Heading 1"), так и русские ("Заголовок 1") имена
                     style_name = self._get_paragraph_style_name(paragraph)
-                    if style_name.startswith('Heading'):
+                    _style_lower = style_name.lower()
+                    if _style_lower.startswith('heading') or _style_lower.startswith('заголовок'):
                         is_heading = True
                         try:
-                            current_level = int(style_name.replace('Heading ', ''))
-                            heading_level = current_level if heading_level is None else heading_level
+                            _level_m = re.search(r'\d+', style_name)
+                            current_level = int(_level_m.group()) if _level_m else None
+                            if current_level:
+                                heading_level = current_level if heading_level is None else heading_level
                         except (ValueError, AttributeError):
                             pass
 
@@ -1546,6 +1629,13 @@ class DocumentCorrector:
                             paragraph.paragraph_format.first_line_indent = Cm(1.25)
                         paragraph.paragraph_format.left_indent = Cm(0)
                         paragraph.paragraph_format.right_indent = Cm(0)
+
+                        # Убираем мягкие переносы строк (Shift+Enter) из заголовков
+                        _w_ns = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
+                        for _br in paragraph._element.findall(f'.//{{{_w_ns}}}br'):
+                            _br_type = _br.get(f'{{{_w_ns}}}type', 'textWrapping')
+                            if _br_type in ('textWrapping', ''):
+                                _br.getparent().remove(_br)
 
                         # КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: убираем точку через runs
                         if paragraph.text.strip().endswith('.'):

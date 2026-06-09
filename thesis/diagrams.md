@@ -16,7 +16,7 @@ graph TB
 
     subgraph Server["Сервер"]
         Flask[Flask API<br/>Python]
-        Auth[JWT Auth<br/>OAuth2]
+        Auth[JWT Auth]
         Validators[Validation Engine<br/>10 Validators]
         Corrector[Correction Service<br/>Autocorrect]
         Storage[(Storage<br/>SQLite/PostgreSQL)]
@@ -171,27 +171,27 @@ flowchart TD
     Input --> LoadDoc[Загрузить документ<br/>python-docx]
     LoadDoc --> LoadProfile[Загрузить профиль<br/>требований]
     LoadProfile --> Init[Инициализация<br/>10 валидаторов]
-    
+
     Init --> Loop{Все валидаторы<br/>обработаны?}
-    
+
     Loop -->|Нет| Run[Запуск валидатора]
     Run --> Check[Проверка<br/>параграфов и runs]
     Check --> IssuesFound{Найдены<br/>проблемы?}
-    
+
     IssuesFound -->|Да| AddIssue[Добавить в список<br/>проблем]
     AddIssue --> Loop
-    
+
     IssuesFound -->|Нет| Loop
-    
+
     Loop -->|Да| CalcScore[Расчёт оценки<br/>документа]
     CalcScore --> Status{Оценка >= 70?}
-    
+
     Status -->|Да| Pass[passed = True]
     Status -->|Нет| Fail[passed = False]
-    
+
     Pass --> Generate[Генерация<br/>отчёта]
     Fail --> Generate
-    
+
     Generate --> Output[/Вывод: Отчёт<br/>о проверке/]
     Output --> End([Конец])
 ```
@@ -274,7 +274,7 @@ sequenceDiagram
 ```mermaid
 graph TD
     App[App.tsx<br/>Root Component] --> Routes
-    
+
     subgraph Routes["Маршруты"]
         Upload[UploadPage<br/>Загрузка]
         Report[ReportPage<br/>Отчёт]

@@ -104,12 +104,12 @@ REM We're already in the project root at this point
 
 REM Start Backend (launch from backend directory)
 cd /d "%~dp0backend"
-start "CURSA Backend" cmd /k "title CURSA Backend && set PYTHONIOENCODING=utf-8 && python run.py"
+start "CURSA Backend" cmd /k "title CURSA Backend && chcp 65001>nul && set PYTHONIOENCODING=utf-8 && set PYTHONUTF8= && python -X utf8 run.py"
 cd /d "%~dp0"
 
 REM Start Frontend (launch from frontend directory)
 cd /d "%~dp0frontend"
-start "CURSA Frontend" cmd /k "title CURSA Frontend && set BROWSER=none && npm start"
+start "CURSA Frontend" cmd /k "title CURSA Frontend && chcp 65001>nul && set BROWSER=none && npm start"
 cd /d "%~dp0"
 
 REM Wait for services to spin up
@@ -117,7 +117,7 @@ echo [WAIT] Waiting for services to initialize...
 timeout /t 5 /nobreak >nul
 
 REM Open Browser
-start http://localhost:3000
+start "" http://localhost:3000
 
 echo.
 echo [SUCCESS] Application is running!

@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Предзащита ВКР — Нормоконтроль БГПУ</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+:root{--bg:#fff;--text:#111;--muted:#555;--light:#999;--line:#222;--box-bg:#f5f5f5;--box-border:#ccc;--fh:Georgia,"Times New Roman",serif;--fb:Arial,Helvetica,sans-serif;}
+.reveal-viewport{background:var(--bg);}
+.reveal{font-family:var(--fb);color:var(--text);}
+.reveal h1,.reveal h2,.reveal h3{font-family:var(--fh);color:var(--text);text-transform:none;font-weight:bold;line-height:1.2;}
+.reveal h1{font-size:40pt;}.reveal h2{font-size:26pt;margin-bottom:0;padding-bottom:10px;border-bottom:2px solid var(--line);}
+.reveal p,.reveal li,.reveal td,.reveal th{font-size:15pt;color:var(--text);line-height:1.5;}
+.reveal strong{font-weight:bold;}.reveal code{font-size:0.88em;background:var(--box-bg);padding:1px 4px;border-radius:3px;}
+.reveal .slides section{height:100%;display:flex!important;flex-direction:column!important;padding:36px 62px 28px 62px!important;box-sizing:border-box;text-align:left;}
+.reveal .slides section>.content{flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding-top:18px;}
+.title-slide{justify-content:center!important;align-items:flex-start!important;padding-left:76px!important;padding-right:76px!important;border-left:8px solid var(--text);}
+.title-slide h1{font-size:26pt;line-height:1.35;max-width:880px;margin-bottom:24px;}
+.title-slide .meta{font-family:var(--fb);font-size:13pt;color:var(--muted);line-height:2;}
+.reveal ul{list-style:none;padding-left:0;margin:8px 0;}
+.reveal ul li{position:relative;padding-left:20px;margin-bottom:7px;}
+.reveal ul li::before{content:'';position:absolute;left:0;top:0.6em;width:7px;height:7px;background:var(--text);border-radius:50%;}
+.reveal ol{padding-left:22px;margin:8px 0;}.reveal ol li{margin-bottom:7px;}
+.box{background:var(--box-bg);border:1px solid var(--box-border);border-radius:3px;padding:14px 16px;}
+.box-title{font-family:var(--fh);font-size:12pt;font-weight:bold;color:var(--text);margin-bottom:7px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--box-border);padding-bottom:4px;}
+.arch-chain{display:flex;align-items:center;gap:0;margin:16px 0 12px;flex-wrap:nowrap;}
+.arch-node{background:var(--text);color:var(--bg);font-family:var(--fb);font-size:12pt;font-weight:bold;padding:11px 16px;text-align:center;white-space:nowrap;line-height:1.3;}
+.arch-arrow{font-size:18pt;color:var(--muted);padding:0 5px;}
+.step{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px;}
+.step-num{font-family:var(--fh);font-size:24pt;font-weight:bold;color:var(--light);line-height:1;flex-shrink:0;width:36px;}
+.step-text{flex:1;}.step-text p{margin:0 0 3px;}
+.reveal table{border-collapse:collapse;width:100%;margin:0;}
+.reveal table th{background:var(--text);color:var(--bg);font-family:var(--fb);font-size:13pt;padding:8px 11px;text-align:left;font-weight:bold;}
+.reveal table td{font-size:13pt;padding:7px 11px;border-bottom:1px solid var(--box-border);}
+.reveal table tr:nth-child(even) td{background:var(--box-bg);}
+.num-big{font-size:17pt;font-weight:bold;font-family:var(--fh);}
+.footnote{font-size:11pt;color:var(--light);margin-top:auto;padding-top:7px;border-top:1px solid var(--box-border);}
+.reveal .slide-number{font-family:var(--fb);font-size:11pt;color:var(--light);background:transparent;}
+.reveal .progress{color:var(--text);height:3px;}
+.reveal .controls{color:var(--text);}
+  </style>
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+<!-- СЛАЙД 1: ТИТУЛ -->
+<section id="title" class="title-slide">
+  <h1>Разработка программного комплекса для автоматизации проверки и оформления работ в соответствии с требованиями нормоконтроля</h1>
+  <div class="meta">
+    <p>Выпускная квалификационная бакалаврская работа<br>
+    Направление 02.03.03 — Математическое обеспечение и администрирование ИС<br>
+    ФГБОУ ВО «БГПУ» &nbsp;·&nbsp; Благовещенск, 2026</p>
+  </div>
+  <aside class="notes">Уважаемые члены комиссии, разрешите представить выпускную квалификационную работу по теме «Разработка программного комплекса для автоматизации проверки и оформления работ в соответствии с требованиями нормоконтроля».</aside>
+</section>
+
+<!-- СЛАЙД 2: АКТУАЛЬНОСТЬ -->
+<section id="relevance">
+  <h2>Актуальность</h2>
+  <div class="content">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px;">
+      <div class="box">
+        <div class="box-title">Проблема</div>
+        <p>Нормоконтроль ВКР — обязательный этап перед защитой. Нормоконтролёр проверяет шрифт, поля, заголовки, библиографию <strong>вручную</strong>. В пик защит — десятки работ одновременно.</p>
+      </div>
+      <div class="box">
+        <div class="box-title">Возможность</div>
+        <p>Большинство ошибок — формальные и однотипные: шрифт не тот, интервал не тот, заголовок без нужного отступа. Такие ошибки <strong>можно проверять автоматически</strong>.</p>
+      </div>
+    </div>
+    <div class="box" style="border-left:4px solid #000;">
+      <p><strong>Решение:</strong> веб-сервис, который принимает файл Word и проверяет его по правилам стандарта БГПУ — СТО&nbsp;7.3-2.5.02-2023, а поддающиеся нарушения исправляет автоматически.</p>
+    </div>
+  </div>
+  <aside class="notes">Каждый студент перед защитой проходит нормоконтроль. Большинство ошибок — формальные и однотипные. Такие ошибки в принципе можно проверять автоматически.</aside>
+</section>
+
+<!-- СЛАЙД 3: ЦЕЛЬ И ЗАДАЧИ -->
+<section id="goal">
+  <h2>Цель и задачи</h2>
+  <div class="content">
+    <div class="box" style="border-left:4px solid #000;margin-bottom:16px;">
+      <p><strong>Цель:</strong> реализовать веб-сервис автоматической проверки документов DOCX на соответствие требованиям нормоконтроля и, где возможно, автоматической коррекции нарушений.</p>
+    </div>
+    <p style="font-size:12pt;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;">Пять задач:</p>
+    <ol>
+      <li>Проанализировать нормативную базу — выделить формализуемые требования</li>
+      <li>Сформулировать функциональные и нефункциональные требования к системе</li>
+      <li>Спроектировать архитектуру веб-сервиса и модель хранения данных</li>
+      <li>Реализовать модуль проверки, каталог из 30 правил и модуль автоматической коррекции</li>
+      <li>Проверить систему на реальных документах, оценить границы применимости</li>
+    </ol>
+  </div>
+  <aside class="notes">Цель работы — реализовать веб-сервис, который автоматически проверяет документ формата DOCX на соответствие требованиям нормоконтроля и там, где возможно, сам вносит исправления. Для этого я решал пять задач.</aside>
+</section>
+
+<!-- СЛАЙД 4: СУЩЕСТВУЮЩИЕ РЕШЕНИЯ -->
+<section id="existing">
+  <h2>Существующие подходы — почему не подошли</h2>
+  <div class="content">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px;">
+      <div class="box">
+        <div class="box-title">Средства Word</div>
+        <p>Стили, шаблоны, автооглавление</p>
+        <p style="font-size:12pt;color:var(--muted);margin-top:8px;">✗ Помогают <em>писать</em>, но не <em>проверяют</em> готовый текст. Отчёта о нарушениях нет.</p>
+      </div>
+      <div class="box">
+        <div class="box-title">Макросы VBA</div>
+        <p>Проверяют ограниченный набор параметров</p>
+        <p style="font-size:12pt;color:var(--muted);margin-top:8px;">✗ Привязаны к одному ПК. Нет веб-доступа, нет истории, нет централизованного обновления.</p>
+      </div>
+      <div class="box">
+        <div class="box-title">Онлайн-сервисы</div>
+        <p>Существуют, но под чужие стандарты</p>
+        <p style="font-size:12pt;color:var(--muted);margin-top:8px;">✗ Настроить под СТО БГПУ нельзя. Профиль правил фиксирован.</p>
+      </div>
+    </div>
+    <div class="box" style="border-left:4px solid #000;">
+      <p><strong>Выбранный подход:</strong> специализированный веб-сервис с конфигурируемым профилем правил. Другой профиль — другой вуз — без переписывания кода.</p>
+    </div>
+  </div>
+  <aside class="notes">Существующие подходы я разделил на три группы. Встроенные средства Word помогают писать документ правильно с нуля, но не проверяют уже готовый текст. Макросы VBA привязаны к конкретному ПК. Онлайн-сервисы заточены под другие стандарты.</aside>
+</section>
+
+<!-- СЛАЙД 5: АРХИТЕКТУРА -->
+<section id="architecture">
+  <h2>Архитектура системы</h2>
+  <div class="content">
+    <div class="arch-chain">
+      <div class="arch-node">React<br><span style="font-size:9pt;font-weight:normal;color:#ccc;">TypeScript</span></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node">Flask<br><span style="font-size:9pt;font-weight:normal;color:#ccc;">REST + WS</span></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node">Redis<br><span style="font-size:9pt;font-weight:normal;color:#ccc;">очередь</span></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node">Celery<br><span style="font-size:9pt;font-weight:normal;color:#ccc;">воркер</span></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node">PostgreSQL<br><span style="font-size:9pt;font-weight:normal;color:#ccc;">БД</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px;">
+      <div class="box">
+        <div class="box-title">Проверка — NormControlChecker</div>
+        <p><strong>30 правил</strong>: шрифт, поля, интервалы, заголовки, нумерация страниц и объектов, таблицы, библиография.</p>
+        <p style="font-size:12pt;color:var(--muted);margin-top:6px;">Профиль <code>bgpu_2023.json</code> — числовые параметры СТО&nbsp;7.3-2.5.02-2023.</p>
+      </div>
+      <div class="box">
+        <div class="box-title">Коррекция — DocumentCorrector</div>
+        <p><strong>Многопроходная схема:</strong><br>структура → форматирование → верификация (до 3 итераций) → XML-правка</p>
+        <p style="font-size:12pt;color:var(--muted);margin-top:6px;">Исходный файл не изменяется — коррекция всегда в копию.</p>
+      </div>
+    </div>
+    <p class="footnote">Все компоненты контейнеризованы в Docker. Прогресс обработки — через WebSocket в реальном времени.</p>
+  </div>
+  <aside class="notes">Клиентская часть — React с TypeScript. Серверная — Flask. Тяжёлая работа выполняется в фоновых процессах через Celery и Redis. Данные хранятся в PostgreSQL. Вся система упакована в Docker-контейнеры и запускается одной командой.</aside>
+</section>
+
+<!-- СЛАЙД 6: СЦЕНАРИЙ -->
+<section id="scenario">
+  <h2>Как это работает: сценарий пользователя</h2>
+  <div class="content">
+    <p style="font-size:12pt;color:var(--muted);margin-bottom:14px;">На примере рукописи дипломной работы — <code>VKR_NIKITA_CURSA_2026.docx</code></p>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-text">
+        <p><strong>Загрузка и проверка.</strong> Открываю сервис в браузере, загружаю файл. В реальном времени вижу прогресс: «Разбор» → «Проверка» → «Готово».</p>
+        <p style="font-size:12pt;color:var(--muted);">Результат: <strong>301 замечание</strong> по 16 правилам из 30. Из них <strong>196</strong> автоматически исправляемых.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-text">
+        <p><strong>Топ нарушений.</strong> Правило 11 — интервалы: <strong>119 замечаний</strong> (пост-интервал 6 пт вместо 24 пт). Правило 2 — несогласованный шрифт: <strong>59 замечаний</strong>.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-text">
+        <p><strong>Автоматическая коррекция.</strong> Нажимаю «Исправить». Фаза multipass. Результат: <strong>301 → 239 замечаний (−62)</strong>. Скачиваю исправленный файл.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Я открываю сервис в браузере, загружаю файл. Результат: система нашла 301 замечание. Из них 196 помечены как автоматически исправляемые. После одной итерации multipass: 301 → 239 замечаний. Скачиваю исправленный файл.</aside>
+</section>
+
+<!-- СЛАЙД 7: РЕЗУЛЬТАТЫ -->
+<section id="results">
+  <h2>Результаты: прогон на рукописи ВКР</h2>
+  <div class="content" style="flex-direction:row;gap:20px;align-items:flex-start;padding-top:14px;">
+    <div style="flex:0 0 310px;display:flex;flex-direction:column;gap:12px;">
+      <table>
+        <thead><tr><th>Показатель</th><th>До</th><th>После</th></tr></thead>
+        <tbody>
+          <tr><td>Всего замечаний</td><td><span class="num-big">301</span></td><td><span class="num-big">239</span></td></tr>
+          <tr><td>Авто-исправляемых</td><td>196</td><td>121</td></tr>
+          <tr><td>Severity high</td><td>21</td><td>21</td></tr>
+          <tr><td>Закрыто авто</td><td colspan="2" style="font-weight:bold;">−62</td></tr>
+          <tr><td>Регрессий (high)</td><td colspan="2" style="font-weight:bold;">0</td></tr>
+        </tbody>
+      </table>
+      <div class="box" style="padding:10px 13px;">
+        <p style="font-size:12pt;">Правило 22 (титульный): <strong>1 → 1</strong>. В ранних версиях деградировало до&nbsp;55.</p>
+      </div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;min-height:0;">
+      <p style="font-size:12pt;color:var(--muted);margin-bottom:5px;">Замечания по ключевым правилам: до / после multipass</p>
+      <div style="position:relative;flex:1;min-height:210px;max-height:280px;">
+        <canvas id="resultsChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">До коррекции: 301 замечание, из них 196 автоматически исправляемых. После одной итерации multipass: 239 замечаний, минус 62. Замечания высокой серьёзности — без изменений: было 21, осталось 21. Регрессий нет.</aside>
+</section>
+
+<!-- СЛАЙД 8: ОГРАНИЧЕНИЯ -->
+<section id="limits">
+  <h2>Ограничения и направления развития</h2>
+  <div class="content">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div class="box">
+        <div class="box-title">Известные проблемы</div>
+        <ul>
+          <li><code>document_processor.py</code>: два метода не защищены от <code>None</code> при обращении к стилю. Фикс — ≈10 мин.</li>
+          <li>Правило 18 (числительные) — ложные срабатывания на якорях Markdown. Фиксируется в валидаторе.</li>
+          <li>Правило 14 (выводы): после multipass 3 → 16 — побочный эффект переразметки. Однострочный фикс.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <div class="box-title">Направления развития</div>
+        <ul>
+          <li>Замена хрупких эвристик обученным классификатором структуры документа</li>
+          <li>Апробация с внешними студентами и кафедральным нормоконтролёром</li>
+          <li>Замер времени на задачу и оценка удобства по шкале SUS</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">В коде есть задокументированный баг: в модуле document_processor.py два метода могут упасть с ошибкой при обращении к стилю абзаца, если стиль не задан. Из направлений развития: замена эвристик обученным классификатором, апробация с внешними студентами, замер SUS.</aside>
+</section>
+
+<!-- СЛАЙД 9: ЗАКЛЮЧЕНИЕ -->
+<section id="conclusion">
+  <h2>Заключение</h2>
+  <div class="content" style="justify-content:center;">
+    <div style="max-width:800px;">
+      <div class="step" style="margin-bottom:20px;">
+        <div class="step-num">1</div>
+        <div class="step-text">
+          <p>Разработан и опробован <strong>веб-сервис автоматизированной проверки и коррекции</strong> документов DOCX по требованиям СТО&nbsp;7.3-2.5.02-2023.</p>
+        </div>
+      </div>
+      <div class="step" style="margin-bottom:20px;">
+        <div class="step-num">2</div>
+        <div class="step-text">
+          <p>На реальной рукописи ВКР система автоматически закрыла <strong>62 из 301 замечания</strong>. Регрессий по критическим правилам — нет.</p>
+        </div>
+      </div>
+      <div class="step" style="margin-bottom:26px;">
+        <div class="step-num">3</div>
+        <div class="step-text">
+          <p>Система исправляет то, что умеет, и <strong>не ухудшает</strong> то, что не умеет. Направления развития определены и реалистичны.</p>
+        </div>
+      </div>
+      <div style="text-align:center;border-top:2px solid var(--line);padding-top:20px;">
+        <p style="font-family:var(--fh);font-size:20pt;margin-bottom:5px;">Спасибо за внимание.</p>
+        <p style="font-size:13pt;color:var(--muted);">Готов ответить на вопросы.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Таким образом, разработан и опробован веб-сервис автоматизированной проверки и коррекции документов DOCX по требованиям СТО 7.3-2.5.02-2023. Система автоматически закрывает значительную долю формальных замечаний и не ухудшает то, что не умеет исправлять. Спасибо за внимание. Готов ответить на вопросы.</aside>
+</section>
+
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script>
+Reveal.initialize({width:1280,height:720,margin:0,controls:true,progress:true,slideNumber:'c/t',hash:true,transition:'fade',transitionSpeed:'default',center:false,plugins:[]});
+let chartBuilt=false;
+function buildChart(){
+  if(chartBuilt)return;
+  const c=document.getElementById('resultsChart');
+  if(!c)return;
+  chartBuilt=true;
+  new Chart(c,{type:'bar',data:{labels:['Пр. 11\n(Интервалы)','Пр. 2\n(Шрифт)','Пр. 13\n(Заголовки)'],datasets:[{label:'До коррекции',data:[119,59,9],backgroundColor:'#111',borderWidth:0,barPercentage:.5},{label:'После multipass',data:[77,36,0],backgroundColor:'#999',borderWidth:0,barPercentage:.5}]},options:{indexAxis:'y',maintainAspectRatio:false,responsive:true,animation:{duration:400},plugins:{legend:{position:'bottom',labels:{font:{family:'Arial,Helvetica,sans-serif',size:13},color:'#111',boxWidth:14,padding:16}},tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+c.parsed.x+' замечаний'}}},scales:{x:{grid:{color:'#e0e0e0'},ticks:{font:{size:12},color:'#555'},title:{display:true,text:'количество замечаний',font:{size:12},color:'#999'}},y:{grid:{display:false},ticks:{font:{size:13},color:'#111'}}}}});
+}
+Reveal.on('ready',buildChart);
+Reveal.on('slidechanged',e=>{if(e.currentSlide&&e.currentSlide.id==='results')buildChart();});
+</script>
+</body>
+</html>

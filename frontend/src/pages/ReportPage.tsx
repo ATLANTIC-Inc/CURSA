@@ -198,6 +198,27 @@ type ReportPayload = Partial<ValidationReport> & {
  graduation_readiness?: GraduationReadiness;
  analysis_time_ms?: number;
  errors?: Array<Partial<ValidationIssue> & { message?: string }>;
+ /** New ValidationEngine format — severity-keyed flat lists */
+ issues_by_severity?: {
+  critical?: BackendIssueLike[];
+  error?: BackendIssueLike[];
+  warning?: BackendIssueLike[];
+  info?: BackendIssueLike[];
+ };
+ /** New ValidationEngine format — per-validator result list */
+ validators?: Array<{
+  validator_name: string;
+  passed: boolean;
+  issues?: BackendIssueLike[];
+  execution_time?: number;
+ }>;
+ summary?: {
+  total_issues?: number;
+  critical?: number;
+  errors?: number;
+  warnings?: number;
+  info?: number;
+ };
 };
 
 interface LocationState {
@@ -303,6 +324,22 @@ const ISSUE_TYPE_LABELS: Record<string, string> = {
  formula_missing_number: "Формула без номера",
  formula_wrong_number_format: "Неверный формат номера формулы",
  table_numbering_sequence: "Нарушена последовательность нумерации таблиц",
+};
+
+const VALIDATOR_LABELS: Record<string, string> = {
+ StructureValidator: "Структура документа",
+ FontValidator: "Шрифты",
+ ParagraphValidator: "Абзацы",
+ HeadingValidator: "Заголовки",
+ TableValidator: "Таблицы",
+ ImageValidator: "Рисунки и иллюстрации",
+ BibliographyValidator: "Список литературы",
+ PageBreakValidator: "Разрывы страниц",
+ HeaderFooterValidator: "Колонтитулы",
+ AdvancedFormatValidator: "Форматирование текста",
+ AppendixValidator: "Приложения",
+ SpellingValidator: "Орфография",
+ MarginValidator: "Поля страницы",
 };
 
 const severityToneClasses: Record<IssueSeverity, string> = {
@@ -478,6 +515,60 @@ const buildCorrectedFileName = (fileName: string): string => {
 const extractIssues = (report?: ReportPayload | null): ValidationIssue[] => {
  if (!report) {
   return [];
+ }
+
+ // ── Priority 1: validators list (ValidationEngine format) ──
+ // Each issue is attributed to a specific validator; use translated validator name as rule_name
+ // so that the CategoryBreakdown sidebar groups by validator.
+ if (Array.isArray(report.validators) && report.validators.length > 0) {
+  const collected: ValidationIssue[] = [];
+  report.validators.forEach((validator) => {
+   const vLabel =
+    VALIDATOR_LABELS[validator.validator_name] || validator.validator_name || "Прочее";
+   const issues = Array.isArray(validator.issues) ? validator.issues : [];
+   issues.forEach((issue, idx) => {
+    collected.push({
+     id: issue.id || `val-${validator.validator_name}-${idx}`,
+     rule_id: typeof issue.rule_id === "number" ? issue.rule_id : idx,
+     rule_name: vLabel,
+     category: normalizeIssueCategory(issue.category || categoryFromBackendType(issue.type)),
+     severity: normalizeIssueSeverity(issue.severity),
+     description: issue.description || issue.message || "Проблема форматирования",
+     location: issue.location || "Документ",
+     can_autocorrect: Boolean(issue.can_autocorrect || issue.auto_fixable),
+     autocorrect_status: undefined,
+     suggestion: issue.suggestion,
+     expected: issue.expected,
+     actual: issue.actual,
+    });
+   });
+  });
+  if (collected.length > 0) return collected;
+ }
+
+ // ── Priority 2: issues_by_severity (ValidationEngine flat format) ──
+ if (report.issues_by_severity) {
+  const collected: ValidationIssue[] = [];
+  const bySev = report.issues_by_severity;
+  (["critical", "error", "warning", "info"] as const).forEach((sev) => {
+   (bySev[sev] ?? []).forEach((issue, idx) => {
+    collected.push({
+     id: issue.id || `bysev-${sev}-${idx}`,
+     rule_id: typeof issue.rule_id === "number" ? issue.rule_id : idx,
+     rule_name: issue.rule_name || "Прочее",
+     category: normalizeIssueCategory(issue.category || categoryFromBackendType(issue.type)),
+     severity: normalizeIssueSeverity(sev),
+     description: issue.description || issue.message || "Проблема форматирования",
+     location: issue.location || "Документ",
+     can_autocorrect: Boolean(issue.can_autocorrect || issue.auto_fixable),
+     autocorrect_status: undefined,
+     suggestion: issue.suggestion,
+     expected: issue.expected,
+     actual: issue.actual,
+    });
+   });
+  });
+  if (collected.length > 0) return collected;
  }
 
  // Prefer rules_results — it provides real rule_name attribution
@@ -1118,6 +1209,63 @@ const CategoryBreakdown: FC<{
  );
 };
 
+/** Shows per-validator pass/fail status from the `validators` list returned by the backend. */
+const ValidatorSummary: FC<{
+ validators: ReportPayload["validators"];
+}> = ({ validators }) => {
+ if (!Array.isArray(validators) || validators.length === 0) return null;
+
+ return (
+  <Card className="rounded-2xl border-border bg-card shadow-none">
+   <CardHeader className="p-6 pb-4 md:p-8 md:pb-5">
+    <CardTitle className="text-2xl tracking-[-0.04em]">Валидаторы</CardTitle>
+   </CardHeader>
+   <CardContent className="space-y-2 p-6 pt-0 md:p-8 md:pt-0">
+    {validators.map((v) => {
+     const label = VALIDATOR_LABELS[v.validator_name] || v.validator_name;
+     const issueCount = Array.isArray(v.issues) ? v.issues.length : 0;
+     return (
+      <div
+       key={v.validator_name}
+       className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-[rgba(28,28,28,0.03)] px-4 py-2.5"
+      >
+       <div className="flex min-w-0 items-center gap-2.5">
+        <span
+         className={cn(
+          "size-2 shrink-0 rounded-full",
+          v.passed ? "bg-emerald-400" : "bg-red-400",
+         )}
+        />
+        <span className="truncate text-sm text-foreground">{label}</span>
+       </div>
+       {issueCount > 0 ? (
+        <Badge
+         variant="outline"
+         className={cn(
+          "shrink-0 rounded-full text-[10px]",
+          v.passed
+           ? "border-sky-500/25 bg-sky-500/10 text-sky-600 dark:text-sky-300"
+           : "border-red-500/25 bg-red-500/10 text-red-600 dark:text-red-300",
+         )}
+        >
+         {issueCount}
+        </Badge>
+       ) : (
+        <Badge
+         variant="outline"
+         className="shrink-0 rounded-full border-emerald-500/25 bg-emerald-500/10 text-[10px] text-emerald-600 dark:text-emerald-300"
+        >
+         OK
+        </Badge>
+       )}
+      </div>
+     );
+    })}
+   </CardContent>
+  </Card>
+ );
+};
+
 const ReportPage: FC<ReportPageProps> = ({ className = "" }) => {
  const location = useLocation() as { state?: LocationState };
  const navigate = useNavigate();
@@ -1329,7 +1477,8 @@ const ReportPage: FC<ReportPageProps> = ({ className = "" }) => {
   readinessBadgeClassByStatus[readinessStatus] || readinessBadgeClassByStatus.unknown;
  const completionPercentage =
   qualityMetrics?.completion_percentage ??
-  currentReport?.check_results?.completion_percentage;
+  currentReport?.check_results?.completion_percentage ??
+  currentReport?.validation_result?.completion_percentage;
  const fallbackApplied = Boolean(qualityMetrics?.fallback_applied);
  const autofixableBefore = initialAutocorrectableTypesCount;
  const autofixableAfter = remainingAutocorrectableTypesCount;
@@ -1599,6 +1748,48 @@ const ReportPage: FC<ReportPageProps> = ({ className = "" }) => {
      />
     </div>
 
+    {typeof completionPercentage === "number" ? (
+     <motion.div initial="hidden" animate="show" variants={fadeUp}>
+      <Card className="rounded-2xl border-border bg-card shadow-none">
+       <CardContent className="p-6 md:p-8">
+        <div className="mb-3 flex items-center justify-between gap-3">
+         <div>
+          <p className="text-sm font-semibold text-foreground">Соответствие требованиям</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+           По требованиям ГОСТ 7.32-2017
+          </p>
+         </div>
+         <span className={cn(
+          "text-3xl font-semibold tracking-tight",
+          completionPercentage >= 80
+           ? "text-emerald-600 dark:text-emerald-400"
+           : completionPercentage >= 60
+            ? "text-amber-600 dark:text-amber-400"
+            : "text-red-600 dark:text-red-400",
+         )}>
+          {Math.round(completionPercentage)}%
+         </span>
+        </div>
+        <div className="h-2.5 overflow-hidden rounded-full bg-muted">
+         <motion.div
+          initial={{ width: 0 }}
+          animate={{ width: completionPercentage + "%" }}
+          transition={{ duration: 0.9, ease: "easeOut" }}
+          className={cn(
+           "h-full rounded-full",
+           completionPercentage >= 80
+            ? "bg-emerald-400"
+            : completionPercentage >= 60
+             ? "bg-amber-400"
+             : "bg-red-400",
+          )}
+         />
+        </div>
+       </CardContent>
+      </Card>
+     </motion.div>
+    ) : null}
+
     <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
      <motion.div initial="hidden" animate="show" variants={fadeUp}>
       <Card className="rounded-2xl border-border bg-card shadow-none">
@@ -1713,11 +1904,14 @@ const ReportPage: FC<ReportPageProps> = ({ className = "" }) => {
      </motion.div>
 
      <motion.div initial="hidden" animate="show" variants={fadeUp}>
-      <CategoryBreakdown
-       categoriesMap={categoriesMap}
-       activeCategory={activeCategory}
-       onToggle={setActiveCategory}
-      />
+      <div className="space-y-4">
+       <CategoryBreakdown
+        categoriesMap={categoriesMap}
+        activeCategory={activeCategory}
+        onToggle={setActiveCategory}
+       />
+       <ValidatorSummary validators={currentReport?.validators} />
+      </div>
      </motion.div>
     </div>
 

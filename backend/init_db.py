@@ -12,19 +12,19 @@ import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from app import create_app
-from app.extensions import db  
-from app.models import User, Subscription, Document, Payment, APIKey
+from app.extensions import db
+from app.models import User, Document
 
 
 def init_db():
     """Инициализация базы данных"""
     app = create_app()
-    
+
     with app.app_context():
         # Создаем все таблицы
         db.create_all()
         print("✅ Таблицы базы данных созданы успешно!")
-        
+
         # Проверяем созданные таблицы
         inspector = db.inspect(db.engine)
         tables = inspector.get_table_names()

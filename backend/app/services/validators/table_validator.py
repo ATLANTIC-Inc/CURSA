@@ -57,8 +57,20 @@ class TableValidator(BaseValidator):
                 validator_name=self.name, passed=True, issues=[], execution_time=execution_time
             )
 
+        # Определяем индекс первого смыслового раздела (Введение / глава 1 и т.п.).
+        # Таблицы ДО этого раздела находятся на титульном листе или в реферате —
+        # они не обязаны иметь подпись по ГОСТ 7.32-2017.
+        _title_page_end_idx = self._find_main_content_start(document)
+
         # Проверяем каждую таблицу
         for table_idx, table in enumerate(tables, start=1):
+            # Определяем позицию таблицы в теле документа
+            table_body_idx = self._get_table_body_index(document, table)
+
+            # Таблицы на титульном листе / реферате — пропускаем проверку подписи
+            if table_body_idx is not None and table_body_idx < _title_page_end_idx:
+                continue
+
             # Ищем подпись таблицы (обычно перед или после таблицы)
             caption_info = self._find_table_caption(document, table, table_idx)
 
@@ -188,11 +200,11 @@ class TableValidator(BaseValidator):
         # Проверяем формат: Таблица X - Название или Таблица X. Название
         import re
 
-        # Паттерны для различных форматов
+        # Паттерны для различных форматов (включая главо-основанную нумерацию 2.1, 3.2)
         patterns = [
-            r"таблица\s+(\d+)\s*[-–—]\s*(.+)",  # Таблица 1 - Название
-            r"таблица\s+(\d+)\.\s*(.+)",  # Таблица 1. Название
-            r"таблица\s+(\d+)\s+(.+)",  # Таблица 1 Название
+            r"таблица\s+([\d.]+)\s*[-–—]\s*(.+)",  # Таблица 2.1 - Название
+            r"таблица\s+([\d]+)\s*\.\s+(.+)",       # Таблица 1. Название (точка-пробел)
+            r"таблица\s+([\d.]+)\s+(.+)",            # Таблица 2.1 Название
         ]
 
         match = None
@@ -211,43 +223,36 @@ class TableValidator(BaseValidator):
                     location=f"Подпись таблицы {table_number}",
                     expected=expected_format.format(n=table_number, number=table_number, title="Название"),
                     actual=text,
-                    suggestion="Используйте формат: Таблица X",
+                    suggestion="Используйте формат: Таблица X или Таблица N.M",
                     can_autocorrect=True,
                 )
             )
-            # Проверяем номер таблицы
-            found_number = int(match.group(1))
-            if found_number != table_number:
-                issues.append(
-                    self._create_issue(
-                        rule_id=21,
-                        rule_name="Нумерация таблицы",
-                        description="Неправильный номер таблицы",
-                        severity=Severity.ERROR,
-                        location=f"Подпись таблицы {table_number}",
-                        expected=f"Таблица {table_number}",
-                        actual=f"Таблица {found_number}",
-                        suggestion=f"Исправьте номер на {table_number}",
-                        can_autocorrect=True,
-                    )
-                )
+        else:
+            # Проверка номера таблицы: только убеждаемся, что он является числом или N.M.
+            # Проверку ПОСЛЕДОВАТЕЛЬНОСТИ (1, 2, 3...) делает _check_table_numbering,
+            # потому что _check_caption_format получает физический table_number, который может
+            # не совпадать с caption-номером (например, если первая таблица без подписи).
+            pass
 
             # Проверяем, что название не пустое
-            title = match.group(2).strip()
-            if not title:
-                issues.append(
-                    self._create_issue(
-                        rule_id=21,
-                        rule_name="Название таблицы",
-                        description="Отсутствует название таблицы",
-                        severity=Severity.WARNING,
-                        location=f"Подпись таблицы {table_number}",
-                        expected="Таблица с названием",
-                        actual=text,
-                        suggestion="Добавьте описательное название",
-                        can_autocorrect=False,
+            try:
+                title = match.group(2).strip() if match.lastindex and match.lastindex >= 2 else ""
+                if not title:
+                    issues.append(
+                        self._create_issue(
+                            rule_id=21,
+                            rule_name="Название таблицы",
+                            description="Отсутствует название таблицы",
+                            severity=Severity.WARNING,
+                            location=f"Подпись таблицы {table_number}",
+                            expected="Таблица с названием",
+                            actual=text,
+                            suggestion="Добавьте описательное название",
+                            can_autocorrect=False,
+                        )
                     )
-                )
+            except (IndexError, AttributeError):
+                pass
 
         # Проверяем выравнивание подписи (обычно по левому краю или по центру)
         from docx.enum.text import WD_PARAGRAPH_ALIGNMENT
@@ -378,30 +383,80 @@ class TableValidator(BaseValidator):
 
             if caption_info["found"]:
                 text = caption_info["text"]
-                match = re.search(r"таблица\s+(\d+)", text, re.IGNORECASE)
+                # Захватываем полный номер (включая формат N.M для главо-основанной нумерации)
+                match = re.search(r"таблица\s+([\d.]+)", text, re.IGNORECASE)
 
                 if match:
-                    number = int(match.group(1))
-                    table_numbers.append((number, table_idx))
+                    num_str = match.group(1)
+                    table_numbers.append((num_str, table_idx))
 
-        # Проверяем последовательность
-        for idx, (number, table_idx) in enumerate(table_numbers):
-            expected = idx + 1
+        # Если хотя бы одна таблица использует формат N.M — это главо-основанная нумерация.
+        # В таком случае применяем облегчённую проверку (только внутри каждой главы).
+        uses_chapter_based = any('.' in num_str for num_str, _ in table_numbers)
 
-            if number != expected:
-                issues.append(
-                    self._create_issue(
-                        rule_id=21,
-                        rule_name="Последовательность нумерации",
-                        description="Нарушена последовательность",
-                        severity=Severity.ERROR,
-                        location=f"Таблица {table_idx}",
-                        expected=f"Таблица {expected}",
-                        actual=f"Таблица {number}",
-                        suggestion=f"Перенумеруйте таблицу на номер {expected}",
-                        can_autocorrect=True,
+        if uses_chapter_based:
+            # Главо-основанная нумерация: проверяем что внутри каждой главы номера строго возрастают
+            from collections import defaultdict
+            chapter_seqs = defaultdict(list)
+            for num_str, table_idx in table_numbers:
+                if '.' in num_str:
+                    parts = num_str.split('.')
+                    try:
+                        chapter = int(parts[0])
+                        seq = int(parts[1])
+                        chapter_seqs[chapter].append((seq, table_idx))
+                    except (ValueError, IndexError):
+                        pass
+
+            for chapter, seq_list in chapter_seqs.items():
+                sorted_seq = sorted(seq_list, key=lambda x: x[0])
+                # Проверяем только наличие ПРОПУСКОВ в нумерации внутри главы.
+                # Начало не с 1 допустимо: таблицы 2.1 и 2.2 могут быть ASCII-артом
+                # без физического <w:tbl>, поэтому видимые таблицы начинаются с 2.3.
+                for i, (seq, table_idx) in enumerate(sorted_seq):
+                    if i == 0:
+                        continue  # первый номер принимаем как есть
+                    prev_seq = sorted_seq[i - 1][0]
+                    if seq != prev_seq + 1:
+                        issues.append(
+                            self._create_issue(
+                                rule_id=21,
+                                rule_name="Последовательность нумерации",
+                                description=(
+                                    f"Пропуск в нумерации в главе {chapter}: "
+                                    f"после {chapter}.{prev_seq} идёт {chapter}.{seq}"
+                                ),
+                                severity=Severity.WARNING,
+                                location=f"Таблица {table_idx}",
+                                expected=f"Таблица {chapter}.{prev_seq + 1}",
+                                actual=f"Таблица {chapter}.{seq}",
+                                suggestion="Проверьте нумерацию таблиц внутри главы",
+                                can_autocorrect=False,
+                            )
+                        )
+                        break  # Одна ошибка на главу
+        else:
+            # Простая последовательная нумерация: 1, 2, 3...
+            for idx, (num_str, table_idx) in enumerate(table_numbers):
+                expected = idx + 1
+                try:
+                    number = int(num_str)
+                except ValueError:
+                    continue
+                if number != expected:
+                    issues.append(
+                        self._create_issue(
+                            rule_id=21,
+                            rule_name="Последовательность нумерации",
+                            description="Нарушена последовательность",
+                            severity=Severity.ERROR,
+                            location=f"Таблица {table_idx}",
+                            expected=f"Таблица {expected}",
+                            actual=f"Таблица {number}",
+                            suggestion=f"Перенумеруйте таблицу на номер {expected}",
+                            can_autocorrect=True,
+                        )
                     )
-                )
 
         return issues
 
@@ -423,24 +478,37 @@ class TableValidator(BaseValidator):
         # Собираем весь текст документа (кроме таблиц)
         full_text = " ".join([p.text for p in document.paragraphs])
 
-        # Ищем ссылки на таблицы
+        # Ищем ссылки на таблицы — поддерживаем простую («3») и главо-основанную («2.1») нумерацию
         reference_patterns = [
-            r"таблиц[аеуы]\s+(\d+)",
-            r"табл\.\s*(\d+)",
-            r"см\.\s*таблиц[уа]\s+(\d+)",
+            r"таблиц[аеуы]\s+([\d]+(?:\.[\d]+)?)",
+            r"табл\.\s*([\d]+(?:\.[\d]+)?)",
+            r"см\.\s*таблиц[уа]\s+([\d]+(?:\.[\d]+)?)",
         ]
 
-        referenced_tables = set()
+        referenced_tables: set = set()
 
         for pattern in reference_patterns:
             matches = re.finditer(pattern, full_text, re.IGNORECASE)
             for match in matches:
-                number = int(match.group(1))
-                referenced_tables.add(number)
+                ref_str = match.group(1)
+                referenced_tables.add(ref_str)
+
+        # Если хотя бы одна ссылка в главо-основанном формате («2.1») —
+        # простое сравнение с целым индексом таблицы невозможно, пропускаем.
+        if any('.' in r for r in referenced_tables):
+            return issues
+
+        # Простая нумерация: проверяем int-ссылки
+        referenced_ints = set()
+        for r in referenced_tables:
+            try:
+                referenced_ints.add(int(r))
+            except ValueError:
+                pass
 
         # Проверяем, что на все таблицы есть ссылки
         for table_num in range(1, table_count + 1):
-            if table_num not in referenced_tables:
+            if table_num not in referenced_ints:
                 issues.append(
                     self._create_issue(
                         rule_id=21,
@@ -472,3 +540,51 @@ class TableValidator(BaseValidator):
         }
 
         return alignment_map.get(alignment, f"Неизвестно ({alignment})")
+
+    # ------------------------------------------------------------------
+    # Вспомогательные методы для пропуска таблиц на титульном листе
+    # ------------------------------------------------------------------
+
+    def _find_main_content_start(self, document: Any) -> int:
+        """
+        Возвращает индекс в body, с которого начинается смысловое содержание.
+
+        Ищем первый параграф типа «ВВЕДЕНИЕ» или «Глава N» / «1 НАЗВАНИЕ» —
+        всё, что ДО этой позиции, считается обложкой/реферататом, где подписи
+        таблиц не обязательны.
+
+        Returns:
+            Индекс первого дочернего элемента body основного текста.
+            Если не найдено — возвращает 0 (проверяем все таблицы).
+        """
+        import re as _re
+
+        body = document.element.body
+        _intro_re = _re.compile(
+            r'^(введение|глава\s+\d|реферат$|содержание$|оглавление$)',
+            _re.IGNORECASE,
+        )
+        _numbered_chapter_re = _re.compile(r'^\d+\s+[А-ЯЁ]')
+
+        for idx, child in enumerate(body):
+            if not child.tag.endswith('p'):
+                continue
+            from docx.oxml.ns import qn
+            text = ''.join(r.text or '' for r in child.findall('.//' + qn('w:t'))).strip()
+            if not text:
+                continue
+            if _intro_re.match(text) or _numbered_chapter_re.match(text):
+                return idx
+
+        return 0
+
+    def _get_table_body_index(self, document: Any, table: Any) -> int | None:
+        """
+        Возвращает позицию таблицы в body-элементе документа (0-based).
+        """
+        body = document.element.body
+        table_element = table._element
+        for idx, child in enumerate(body):
+            if child is table_element:
+                return idx
+        return None

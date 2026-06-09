@@ -1,6 +1,6 @@
 """
-Расширенные интеграционные тесты для API endpoints.
-Цель: проверить end-to-end workflows и API контрактов.
+Р Р°СЃС€РёСЂРµРЅРЅС‹Рµ РёРЅС‚РµРіСЂР°С†РёРѕРЅРЅС‹Рµ С‚РµСЃС‚С‹ РґР»СЏ API endpoints.
+Р¦РµР»СЊ: РїСЂРѕРІРµСЂРёС‚СЊ end-to-end workflows Рё API РєРѕРЅС‚СЂР°РєС‚РѕРІ.
 """
 
 import pytest
@@ -12,32 +12,32 @@ from pathlib import Path
 from docx import Document
 from docx.shared import Pt, Cm
 
-# Флаг для функциональных тестов (полную интеграцию с Flask)
+# Р¤Р»Р°Рі РґР»СЏ С„СѓРЅРєС†РёРѕРЅР°Р»СЊРЅС‹С… С‚РµСЃС‚РѕРІ (РїРѕР»РЅСѓСЋ РёРЅС‚РµРіСЂР°С†РёСЋ СЃ Flask)
 pytestmark = pytest.mark.integration
 
 
 @pytest.fixture
 def api_client(client):
-    """API client fixture для тестирования endpoints"""
+    """API client fixture РґР»СЏ С‚РµСЃС‚РёСЂРѕРІР°РЅРёСЏ endpoints"""
     return client
 
 
 @pytest.fixture
 def test_docx_file(tmp_path):
-    """Создать тестовый DOCX файл"""
+    """РЎРѕР·РґР°С‚СЊ С‚РµСЃС‚РѕРІС‹Р№ DOCX С„Р°Р№Р»"""
     doc = Document()
 
-    # Настройка полей
+    # РќР°СЃС‚СЂРѕР№РєР° РїРѕР»РµР№
     for section in doc.sections:
         section.left_margin = Cm(3.0)
         section.right_margin = Cm(1.5)
         section.top_margin = Cm(2.0)
         section.bottom_margin = Cm(2.0)
 
-    # Добавить содержимое
-    doc.add_paragraph("ВВЕДЕНИЕ")
+    # Р”РѕР±Р°РІРёС‚СЊ СЃРѕРґРµСЂР¶РёРјРѕРµ
+    doc.add_paragraph("Р’Р’Р•Р”Р•РќРР•")
     doc.add_paragraph("Test content paragraph")
-    doc.add_paragraph("ОСНОВНАЯ ЧАСТЬ")
+    doc.add_paragraph("РћРЎРќРћР’РќРђРЇ Р§РђРЎРўР¬")
     doc.add_paragraph("More content")
 
     filepath = tmp_path / "test_document.docx"
@@ -47,8 +47,8 @@ def test_docx_file(tmp_path):
 
 @pytest.fixture
 def auth_token(api_client):
-    """Получить auth token для тестов"""
-    # Регистрация пользователя
+    """РџРѕР»СѓС‡РёС‚СЊ auth token РґР»СЏ С‚РµСЃС‚РѕРІ"""
+    # Р РµРіРёСЃС‚СЂР°С†РёСЏ РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ
     response = api_client.post(
         "/api/auth/register",
         json={
@@ -59,7 +59,7 @@ def auth_token(api_client):
     )
 
     if response.status_code != 201:
-        # Пользователь может уже существовать, попробуем логин
+        # РџРѕР»СЊР·РѕРІР°С‚РµР»СЊ РјРѕР¶РµС‚ СѓР¶Рµ СЃСѓС‰РµСЃС‚РІРѕРІР°С‚СЊ, РїРѕРїСЂРѕР±СѓРµРј Р»РѕРіРёРЅ
         response = api_client.post(
             "/api/auth/login",
             json={
@@ -78,10 +78,10 @@ def auth_token(api_client):
 
 
 class TestDocumentUploadAPI:
-    """Интеграционные тесты для загрузки документов"""
+    """РРЅС‚РµРіСЂР°С†РёРѕРЅРЅС‹Рµ С‚РµСЃС‚С‹ РґР»СЏ Р·Р°РіСЂСѓР·РєРё РґРѕРєСѓРјРµРЅС‚РѕРІ"""
 
     def test_upload_valid_docx_file(self, api_client, test_docx_file, auth_token):
-        """✓ Загрузка валидного DOCX файла"""
+        """вњ“ Р—Р°РіСЂСѓР·РєР° РІР°Р»РёРґРЅРѕРіРѕ DOCX С„Р°Р№Р»Р°"""
         headers = {"Authorization": f"Bearer {auth_token}"} if auth_token else {}
 
         with open(test_docx_file, "rb") as f:
@@ -94,7 +94,7 @@ class TestDocumentUploadAPI:
             }
             response = api_client.post(
                 "/api/document/upload",
-                data={"profile_id": "default_gost"},
+                data={"profile_id": "bgpu_2023"},
                 files=files,
                 headers=headers,
             )
@@ -146,7 +146,7 @@ class TestDocumentUploadAPI:
             }
             response = api_client.post(
                 "/api/document/upload",
-                data={"profile_id": "default_gost"},
+                data={"profile_id": "bgpu_2023"},
                 files=files,
                 headers=headers,
             )
@@ -154,7 +154,7 @@ class TestDocumentUploadAPI:
         assert response.status_code in [200, 201, 413]  # 413 = Payload Too Large
 
     def test_upload_invalid_file_type(self, api_client, tmp_path, auth_token):
-        """✗ Загрузка файла неправильного формата"""
+        """вњ— Р—Р°РіСЂСѓР·РєР° С„Р°Р№Р»Р° РЅРµРїСЂР°РІРёР»СЊРЅРѕРіРѕ С„РѕСЂРјР°С‚Р°"""
         # Create text file
         text_file = tmp_path / "test.txt"
         text_file.write_text("This is not a DOCX file")
@@ -173,7 +173,7 @@ class TestDocumentUploadAPI:
         assert response.status_code in [400, 415, 422]
 
     def test_upload_empty_file(self, api_client, tmp_path, auth_token):
-        """✗ Загрузка пустого файла"""
+        """вњ— Р—Р°РіСЂСѓР·РєР° РїСѓСЃС‚РѕРіРѕ С„Р°Р№Р»Р°"""
         # Create empty DOCX
         empty_file = tmp_path / "empty.docx"
         doc = Document()
@@ -205,13 +205,13 @@ class TestDocumentUploadAPI:
 
 
 class TestDocumentValidationAPI:
-    """Интеграционные тесты для валидации документов"""
+    """РРЅС‚РµРіСЂР°С†РёРѕРЅРЅС‹Рµ С‚РµСЃС‚С‹ РґР»СЏ РІР°Р»РёРґР°С†РёРё РґРѕРєСѓРјРµРЅС‚РѕРІ"""
 
     def test_validate_document_returns_issues(self, api_client, test_docx_file, auth_token):
-        """✓ Валидация документа возвращает список проблем"""
+        """вњ“ Р’Р°Р»РёРґР°С†РёСЏ РґРѕРєСѓРјРµРЅС‚Р° РІРѕР·РІСЂР°С‰Р°РµС‚ СЃРїРёСЃРѕРє РїСЂРѕР±Р»РµРј"""
         headers = {"Authorization": f"Bearer {auth_token}"} if auth_token else {}
 
-        # 1. Загрузить документ
+        # 1. Р—Р°РіСЂСѓР·РёС‚СЊ РґРѕРєСѓРјРµРЅС‚
         with open(test_docx_file, "rb") as f:
             files = {
                 "file": (
@@ -222,7 +222,7 @@ class TestDocumentValidationAPI:
             }
             upload_response = api_client.post(
                 "/api/document/upload",
-                data={"profile_id": "default_gost"},
+                data={"profile_id": "bgpu_2023"},
                 files=files,
                 headers=headers,
             )
@@ -233,7 +233,7 @@ class TestDocumentValidationAPI:
         upload_data = upload_response.get_json()
         doc_id = upload_data.get("document_id") or upload_data.get("id")
 
-        # 2. Запросить валидацию
+        # 2. Р—Р°РїСЂРѕСЃРёС‚СЊ РІР°Р»РёРґР°С†РёСЋ
         validation_response = api_client.post(
             f"/api/document/{doc_id}/validate",
             headers=headers,
@@ -257,7 +257,7 @@ class TestDocumentValidationAPI:
             }
             upload_response = api_client.post(
                 "/api/document/upload",
-                data={"profile_id": "mgu_requirements"},  # МГУ profile
+                data={"profile_id": "bgpu_2023"},  # РњР“РЈ profile
                 files=files,
                 headers=headers,
             )
@@ -270,14 +270,14 @@ class TestDocumentValidationAPI:
 
         validation_response = api_client.post(
             f"/api/document/{doc_id}/validate",
-            json={"profile_id": "mgu_requirements"},
+            json={"profile_id": "bgpu_2023"},
             headers=headers,
         )
 
         assert validation_response.status_code in [200, 400, 404]
 
     def test_validation_result_structure(self, api_client, test_docx_file, auth_token):
-        """✓ Структура результата валидации"""
+        """вњ“ РЎС‚СЂСѓРєС‚СѓСЂР° СЂРµР·СѓР»СЊС‚Р°С‚Р° РІР°Р»РёРґР°С†РёРё"""
         headers = {"Authorization": f"Bearer {auth_token}"} if auth_token else {}
 
         with open(test_docx_file, "rb") as f:
@@ -290,7 +290,7 @@ class TestDocumentValidationAPI:
             }
             upload_response = api_client.post(
                 "/api/document/upload",
-                data={"profile_id": "default_gost"},
+                data={"profile_id": "bgpu_2023"},
                 files=files,
                 headers=headers,
             )
@@ -318,13 +318,13 @@ class TestDocumentValidationAPI:
 
 
 class TestAutoCorrectAPI:
-    """Интеграционные тесты для автоисправления"""
+    """РРЅС‚РµРіСЂР°С†РёРѕРЅРЅС‹Рµ С‚РµСЃС‚С‹ РґР»СЏ Р°РІС‚РѕРёСЃРїСЂР°РІР»РµРЅРёСЏ"""
 
     def test_autocorrect_returns_fixed_document(self, api_client, test_docx_file, auth_token):
-        """✓ Автоисправление возвращает исправленный документ"""
+        """вњ“ РђРІС‚РѕРёСЃРїСЂР°РІР»РµРЅРёРµ РІРѕР·РІСЂР°С‰Р°РµС‚ РёСЃРїСЂР°РІР»РµРЅРЅС‹Р№ РґРѕРєСѓРјРµРЅС‚"""
         headers = {"Authorization": f"Bearer {auth_token}"} if auth_token else {}
 
-        # 1. Загрузить документ
+        # 1. Р—Р°РіСЂСѓР·РёС‚СЊ РґРѕРєСѓРјРµРЅС‚
         with open(test_docx_file, "rb") as f:
             files = {
                 "file": (
@@ -335,7 +335,7 @@ class TestAutoCorrectAPI:
             }
             upload_response = api_client.post(
                 "/api/document/upload",
-                data={"profile_id": "default_gost"},
+                data={"profile_id": "bgpu_2023"},
                 files=files,
                 headers=headers,
             )
@@ -346,7 +346,7 @@ class TestAutoCorrectAPI:
         upload_data = upload_response.get_json()
         doc_id = upload_data.get("document_id") or upload_data.get("id")
 
-        # 2. Запросить автоисправление
+        # 2. Р—Р°РїСЂРѕСЃРёС‚СЊ Р°РІС‚РѕРёСЃРїСЂР°РІР»РµРЅРёРµ
         correction_response = api_client.post(
             f"/api/document/{doc_id}/autocorrect",
             headers=headers,
@@ -368,7 +368,7 @@ class TestAutoCorrectAPI:
             }
             upload_response = api_client.post(
                 "/api/document/upload",
-                data={"profile_id": "default_gost"},
+                data={"profile_id": "bgpu_2023"},
                 files=files,
                 headers=headers,
             )
@@ -395,13 +395,13 @@ class TestAutoCorrectAPI:
 
 
 class TestReportGenerationAPI:
-    """Интеграционные тесты для генерации отчётов"""
+    """РРЅС‚РµРіСЂР°С†РёРѕРЅРЅС‹Рµ С‚РµСЃС‚С‹ РґР»СЏ РіРµРЅРµСЂР°С†РёРё РѕС‚С‡С‘С‚РѕРІ"""
 
     def test_generate_report_pdf(self, api_client, test_docx_file, auth_token):
-        """✓ Генерация PDF отчёта"""
+        """вњ“ Р“РµРЅРµСЂР°С†РёСЏ PDF РѕС‚С‡С‘С‚Р°"""
         headers = {"Authorization": f"Bearer {auth_token}"} if auth_token else {}
 
-        # 1. Загрузить и валидировать
+        # 1. Р—Р°РіСЂСѓР·РёС‚СЊ Рё РІР°Р»РёРґРёСЂРѕРІР°С‚СЊ
         with open(test_docx_file, "rb") as f:
             files = {
                 "file": (
@@ -412,7 +412,7 @@ class TestReportGenerationAPI:
             }
             upload_response = api_client.post(
                 "/api/document/upload",
-                data={"profile_id": "default_gost"},
+                data={"profile_id": "bgpu_2023"},
                 files=files,
                 headers=headers,
             )
@@ -423,7 +423,7 @@ class TestReportGenerationAPI:
         upload_data = upload_response.get_json()
         doc_id = upload_data.get("document_id") or upload_data.get("id")
 
-        # 2. Генерировать отчёт PDF
+        # 2. Р“РµРЅРµСЂРёСЂРѕРІР°С‚СЊ РѕС‚С‡С‘С‚ PDF
         report_response = api_client.get(
             f"/api/document/{doc_id}/report/pdf",
             headers=headers,
@@ -434,7 +434,7 @@ class TestReportGenerationAPI:
             assert report_response.content_type in ["application/pdf", "application/octet-stream"]
 
     def test_generate_report_html(self, api_client, test_docx_file, auth_token):
-        """✓ Генерация HTML отчёта"""
+        """вњ“ Р“РµРЅРµСЂР°С†РёСЏ HTML РѕС‚С‡С‘С‚Р°"""
         headers = {"Authorization": f"Bearer {auth_token}"} if auth_token else {}
 
         with open(test_docx_file, "rb") as f:
@@ -447,7 +447,7 @@ class TestReportGenerationAPI:
             }
             upload_response = api_client.post(
                 "/api/document/upload",
-                data={"profile_id": "default_gost"},
+                data={"profile_id": "bgpu_2023"},
                 files=files,
                 headers=headers,
             )
@@ -458,7 +458,7 @@ class TestReportGenerationAPI:
         upload_data = upload_response.get_json()
         doc_id = upload_data.get("document_id") or upload_data.get("id")
 
-        # Генерировать HTML отчёт
+        # Р“РµРЅРµСЂРёСЂРѕРІР°С‚СЊ HTML РѕС‚С‡С‘С‚
         report_response = api_client.get(
             f"/api/document/{doc_id}/report/html",
             headers=headers,
@@ -469,7 +469,7 @@ class TestReportGenerationAPI:
             assert report_response.content_type in ["text/html", "text/plain"]
 
     def test_report_contains_summary(self, api_client, test_docx_file, auth_token):
-        """✓ Отчёт содержит резюме проверки"""
+        """вњ“ РћС‚С‡С‘С‚ СЃРѕРґРµСЂР¶РёС‚ СЂРµР·СЋРјРµ РїСЂРѕРІРµСЂРєРё"""
         headers = {"Authorization": f"Bearer {auth_token}"} if auth_token else {}
 
         with open(test_docx_file, "rb") as f:
@@ -482,7 +482,7 @@ class TestReportGenerationAPI:
             }
             upload_response = api_client.post(
                 "/api/document/upload",
-                data={"profile_id": "default_gost"},
+                data={"profile_id": "bgpu_2023"},
                 files=files,
                 headers=headers,
             )
@@ -510,10 +510,10 @@ class TestReportGenerationAPI:
 
 
 class TestProfileManagementAPI:
-    """Интеграционные тесты для управления профилями"""
+    """РРЅС‚РµРіСЂР°С†РёРѕРЅРЅС‹Рµ С‚РµСЃС‚С‹ РґР»СЏ СѓРїСЂР°РІР»РµРЅРёСЏ РїСЂРѕС„РёР»СЏРјРё"""
 
     def test_list_available_profiles(self, api_client):
-        """✓ Получить список доступных профилей"""
+        """вњ“ РџРѕР»СѓС‡РёС‚СЊ СЃРїРёСЃРѕРє РґРѕСЃС‚СѓРїРЅС‹С… РїСЂРѕС„РёР»РµР№"""
         response = api_client.get("/api/profiles")
 
         assert response.status_code == 200
@@ -522,8 +522,8 @@ class TestProfileManagementAPI:
         assert len(data) > 0
 
     def test_get_specific_profile(self, api_client):
-        """✓ Получить конкретный профиль"""
-        response = api_client.get("/api/profiles/default_gost")
+        """вњ“ РџРѕР»СѓС‡РёС‚СЊ РєРѕРЅРєСЂРµС‚РЅС‹Р№ РїСЂРѕС„РёР»СЊ"""
+        response = api_client.get("/api/profiles/bgpu_2023")
 
         assert response.status_code in [200, 404]
         if response.status_code == 200:
@@ -531,7 +531,7 @@ class TestProfileManagementAPI:
             assert "name" in data or "rules" in data
 
     def test_create_custom_profile(self, api_client, auth_token):
-        """✓ Создать пользовательский профиль"""
+        """вњ“ РЎРѕР·РґР°С‚СЊ РїРѕР»СЊР·РѕРІР°С‚РµР»СЊСЃРєРёР№ РїСЂРѕС„РёР»СЊ"""
         headers = {"Authorization": f"Bearer {auth_token}"} if auth_token else {}
 
         profile_data = {
@@ -561,7 +561,7 @@ class TestProfileManagementAPI:
         }
 
         response = api_client.put(
-            "/api/profiles/default_gost",
+            "/api/profiles/bgpu_2023",
             json=update_data,
             headers=headers,
         )
@@ -575,10 +575,10 @@ class TestProfileManagementAPI:
 
 
 class TestAuthenticationAPI:
-    """Интеграционные тесты для аутентификации"""
+    """РРЅС‚РµРіСЂР°С†РёРѕРЅРЅС‹Рµ С‚РµСЃС‚С‹ РґР»СЏ Р°СѓС‚РµРЅС‚РёС„РёРєР°С†РёРё"""
 
     def test_user_registration(self, api_client):
-        """✓ Регистрация нового пользователя"""
+        """вњ“ Р РµРіРёСЃС‚СЂР°С†РёСЏ РЅРѕРІРѕРіРѕ РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ"""
         response = api_client.post(
             "/api/auth/register",
             json={
@@ -591,8 +591,8 @@ class TestAuthenticationAPI:
         assert response.status_code in [201, 200, 400]
 
     def test_user_login(self, api_client):
-        """✓ Вход пользователя"""
-        # Сначала регистрируемся
+        """вњ“ Р’С…РѕРґ РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ"""
+        # РЎРЅР°С‡Р°Р»Р° СЂРµРіРёСЃС‚СЂРёСЂСѓРµРјСЃСЏ
         email = f"login_test_{datetime.now().timestamp()}@example.com"
         api_client.post(
             "/api/auth/register",
@@ -603,7 +603,7 @@ class TestAuthenticationAPI:
             },
         )
 
-        # Логинимся
+        # Р›РѕРіРёРЅРёРјСЃСЏ
         response = api_client.post(
             "/api/auth/login",
             json={
@@ -618,7 +618,7 @@ class TestAuthenticationAPI:
             assert "access_token" in data or "token" in data
 
     def test_invalid_login_credentials(self, api_client):
-        """✗ Вход с неправильными учётными данными"""
+        """вњ— Р’С…РѕРґ СЃ РЅРµРїСЂР°РІРёР»СЊРЅС‹РјРё СѓС‡С‘С‚РЅС‹РјРё РґР°РЅРЅС‹РјРё"""
         response = api_client.post(
             "/api/auth/login",
             json={
@@ -630,7 +630,7 @@ class TestAuthenticationAPI:
         assert response.status_code in [400, 401, 404]
 
     def test_get_current_user(self, api_client, auth_token):
-        """✓ Получить текущего пользователя"""
+        """вњ“ РџРѕР»СѓС‡РёС‚СЊ С‚РµРєСѓС‰РµРіРѕ РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ"""
         headers = {"Authorization": f"Bearer {auth_token}"} if auth_token else {}
 
         response = api_client.get(
@@ -647,10 +647,10 @@ class TestAuthenticationAPI:
 
 
 class TestAPIErrorHandling:
-    """Интеграционные тесты для обработки ошибок"""
+    """РРЅС‚РµРіСЂР°С†РёРѕРЅРЅС‹Рµ С‚РµСЃС‚С‹ РґР»СЏ РѕР±СЂР°Р±РѕС‚РєРё РѕС€РёР±РѕРє"""
 
     def test_nonexistent_document(self, api_client, auth_token):
-        """✗ Запрос несуществующего документа"""
+        """вњ— Р—Р°РїСЂРѕСЃ РЅРµСЃСѓС‰РµСЃС‚РІСѓСЋС‰РµРіРѕ РґРѕРєСѓРјРµРЅС‚Р°"""
         headers = {"Authorization": f"Bearer {auth_token}"} if auth_token else {}
 
         response = api_client.get(
@@ -661,7 +661,7 @@ class TestAPIErrorHandling:
         assert response.status_code in [404, 400, 401]
 
     def test_invalid_profile_id(self, api_client, test_docx_file):
-        """✗ Загрузка с неправильным ID профиля"""
+        """вњ— Р—Р°РіСЂСѓР·РєР° СЃ РЅРµРїСЂР°РІРёР»СЊРЅС‹Рј ID РїСЂРѕС„РёР»СЏ"""
         with open(test_docx_file, "rb") as f:
             files = {
                 "file": (
@@ -679,7 +679,7 @@ class TestAPIErrorHandling:
         assert response.status_code in [400, 404, 422]
 
     def test_missing_required_fields(self, api_client):
-        """✗ Запрос без обязательных полей"""
+        """вњ— Р—Р°РїСЂРѕСЃ Р±РµР· РѕР±СЏР·Р°С‚РµР»СЊРЅС‹С… РїРѕР»РµР№"""
         response = api_client.post(
             "/api/document/upload",
             data={},  # Missing file
@@ -694,12 +694,12 @@ class TestAPIErrorHandling:
 
 
 class TestRateLimitingAPI:
-    """Интеграционные тесты для ограничения частоты запросов"""
+    """РРЅС‚РµРіСЂР°С†РёРѕРЅРЅС‹Рµ С‚РµСЃС‚С‹ РґР»СЏ РѕРіСЂР°РЅРёС‡РµРЅРёСЏ С‡Р°СЃС‚РѕС‚С‹ Р·Р°РїСЂРѕСЃРѕРІ"""
 
     def test_rate_limit_on_login(self, api_client):
         """Testing rate limiting on login endpoint"""
         responses = []
-        for i in range(15):  # Попробуем много раз
+        for i in range(15):  # РџРѕРїСЂРѕР±СѓРµРј РјРЅРѕРіРѕ СЂР°Р·
             response = api_client.post(
                 "/api/auth/login",
                 json={
@@ -709,7 +709,7 @@ class TestRateLimitingAPI:
             )
             responses.append(response.status_code)
 
-        # Должна быть 429 (Too Many Requests) после нескольких попыток
+        # Р”РѕР»Р¶РЅР° Р±С‹С‚СЊ 429 (Too Many Requests) РїРѕСЃР»Рµ РЅРµСЃРєРѕР»СЊРєРёС… РїРѕРїС‹С‚РѕРє
         assert 429 in responses or all(code in [400, 401] for code in responses)
 
 
@@ -719,13 +719,13 @@ class TestRateLimitingAPI:
 
 
 class TestBatchOperationsAPI:
-    """Интеграционные тесты для групповых операций"""
+    """РРЅС‚РµРіСЂР°С†РёРѕРЅРЅС‹Рµ С‚РµСЃС‚С‹ РґР»СЏ РіСЂСѓРїРїРѕРІС‹С… РѕРїРµСЂР°С†РёР№"""
 
     def test_batch_upload(self, api_client, test_docx_file, auth_token):
-        """✓ Пакетная загрузка документов"""
+        """вњ“ РџР°РєРµС‚РЅР°СЏ Р·Р°РіСЂСѓР·РєР° РґРѕРєСѓРјРµРЅС‚РѕРІ"""
         headers = {"Authorization": f"Bearer {auth_token}"} if auth_token else {}
 
-        # Создать несколько копий файла
+        # РЎРѕР·РґР°С‚СЊ РЅРµСЃРєРѕР»СЊРєРѕ РєРѕРїРёР№ С„Р°Р№Р»Р°
         files_list = []
         for i in range(3):
             with open(test_docx_file, "rb") as f:
@@ -743,7 +743,7 @@ class TestBatchOperationsAPI:
 
         response = api_client.post(
             "/api/document/upload-batch",
-            data={"profile_id": "default_gost"},
+            data={"profile_id": "bgpu_2023"},
             files=files_list,
             headers=headers,
         )
@@ -753,3 +753,4 @@ class TestBatchOperationsAPI:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v", "--tb=short"])
+

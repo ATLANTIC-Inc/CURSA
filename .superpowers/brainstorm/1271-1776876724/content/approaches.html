@@ -1,0 +1,42 @@
+<h2>Что показать после нажатия «Исправить»?</h2>
+<p class="subtitle">Три подхода — выбери что ближе к тому, что хочешь</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Минимум — только итог</h3>
+      <p>Одна строка: «Исправлено 12 из 20 нарушений. Скачайте файл.» Никаких чисел до/после, никаких типов. Пользователь просто получает файл.</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Хорошо</h4><ul><li>Максимально просто</li><li>Нет лишнего шума</li></ul></div>
+        <div class="cons"><h4>Плохо</h4><ul><li>Непонятно сколько осталось исправлять вручную</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Сводка — до / после</h3>
+      <p>Компактный блок: «Было 20 → Стало 8» + кнопка скачать. Детали по типам нарушений скрыты по умолчанию, можно раскрыть.</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Хорошо</h4><ul><li>Сразу ясен результат</li><li>Детали доступны, но не мешают</li></ul></div>
+        <div class="cons"><h4>Плохо</h4><ul><li>Чуть больше пространства</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Прогрессивное — сводка + детали</h3>
+      <p>Сначала статус + числа. Потом — раскрываемый блок «Подробности» с тем, что именно исправлено. Как сейчас, но без свалки всего сразу.</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Хорошо</h4><ul><li>Полная информация для тех, кто хочет</li><li>Не давит на тех, кто не хочет</li></ul></div>
+        <div class="cons"><h4>Плохо</h4><ul><li>Надо правильно расставить приоритеты уровней</li></ul></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="subtitle" style="margin-top:1.5rem">Моя рекомендация: <strong>B</strong> — сводка с опциональными деталями. Даёт ответ на главный вопрос («сколько осталось?») без лишнего шума.</p>

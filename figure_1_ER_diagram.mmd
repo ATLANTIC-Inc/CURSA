@@ -1,0 +1,72 @@
+erDiagram
+    USER ||--o{ DOCUMENT : "загружает"
+    USER {
+        int user_id PK
+        string login
+        string password_hash
+        string role
+        datetime created_at
+    }
+
+    DOCUMENT ||--o{ CHECK_SESSION : "проходит"
+    DOCUMENT {
+        int document_id PK
+        int user_id FK
+        string title
+        string file_path
+        string format
+        int page_count
+        datetime uploaded_at
+        string status
+    }
+
+    CHECK_SESSION ||--o{ VIOLATION : "выявляет"
+    CHECK_SESSION ||--|| REPORT : "формирует"
+    CHECK_SESSION {
+        int session_id PK
+        int document_id FK
+        datetime started_at
+        datetime finished_at
+        string status
+        int violations_total
+        int violations_fixed
+    }
+
+    RULE ||--o{ VIOLATION : "нарушается"
+    RULE {
+        int rule_id PK
+        string gost_reference
+        string category
+        string description
+        string severity
+        boolean auto_fixable
+    }
+
+    VIOLATION ||--o| CORRECTION : "устраняется"
+    VIOLATION {
+        int violation_id PK
+        int session_id FK
+        int rule_id FK
+        int page_number
+        string location
+        string fragment
+        string description
+    }
+
+    CORRECTION {
+        int correction_id PK
+        int violation_id FK
+        string correction_type
+        string old_value
+        string new_value
+        boolean applied
+        datetime applied_at
+    }
+
+    REPORT {
+        int report_id PK
+        int session_id FK
+        string report_format
+        string file_path
+        datetime generated_at
+    }

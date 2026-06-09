@@ -118,11 +118,8 @@ def test_regenerate_backup_codes_2fa_disabled(client, auth_headers):
     assert "error" in data
 
 
-def test_oauth_providers_list(client):
-    """Test getting available OAuth providers"""
+def test_oauth_providers_endpoint_removed(client):
+    """OAuth providers endpoint was removed and must return 404."""
     response = client.get("/api/auth/oauth/providers")
 
-    assert response.status_code == 200
-    data = json.loads(response.data)
-    assert "providers" in data
-    assert isinstance(data["providers"], list)
+    assert response.status_code == 404

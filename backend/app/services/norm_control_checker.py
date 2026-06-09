@@ -7,6 +7,8 @@ from docx.enum.text import WD_PARAGRAPH_ALIGNMENT
 from collections import defaultdict
 from pathlib import Path
 
+from app.services.document_corrector import DocumentCorrector
+
 # Type aliases для улучшения читаемости
 DocumentData = Dict[str, Any]
 IssueDict = Dict[str, Any]
@@ -15,6 +17,7 @@ CheckResult = Dict[str, Any]
 
 # Директория с профилями
 PROFILES_DIR = Path(__file__).parent.parent.parent / 'profiles'
+DEFAULT_PROFILE_ID = 'bgpu_2023'
 
 # === NORM_RULES: 30 нормоконтрольных правил ===
 NORM_RULES = [
@@ -63,27 +66,29 @@ class NormControlChecker:
         {'type': 'supervisor', 'keywords': ['руководитель'], 'case': 'title', 'min_lines_after': 4},
         {'type': 'city_year', 'keywords': ['город', 'благовещенск'], 'case': 'title', 'min_lines_after': 0},
     ]
-    
+
     def __init__(self, profile_id=None, profile_data=None):
         """
         Инициализация проверяющего с возможностью указания профиля
-        
+
         Args:
             profile_id: ID профиля для загрузки из файла
             profile_data: Данные профиля напрямую (имеет приоритет над profile_id)
         """
         # Загружаем базовые стандартные правила
         self.standard_rules = self._get_default_rules()
-        
+
         # Применяем профиль, если указан
         self.profile = None
-        self.profile_name = "Базовый ГОСТ"
-        
+        self.profile_name = "БГПУ (СТО 7.3-2.5.02-2023)"
+
         if profile_data:
             self._apply_profile(profile_data)
         elif profile_id:
             self._load_and_apply_profile(profile_id)
-        
+        else:
+            self._load_and_apply_profile(DEFAULT_PROFILE_ID)
+
         # Улучшенные паттерны для проверки литературы
         self.bibliography_patterns = {
             'one_author': r'^[А-Я][а-я]+,\s[А-Я]\.\s?[А-Я]\.\s.*\s[–—-]\s.*,\s\d{4}\.\s[–—-]\s\d+\sс\.?$',
@@ -94,7 +99,7 @@ class NormControlChecker:
             'law': r'^.*(закон|постановление|указ|кодекс).*от\s\d{2}\.\d{2}\.\d{4}.*№.*$',
             'gost': r'^ГОСТ\s.*[–—-]\s\d{4}.*$'
         }
-        
+
         # Типовые сообщения об ошибках
         self.bibliography_error_messages = {
             'one_author': "Неправильное оформление источника с одним автором. Должно быть: 'Фамилия, И.О. Название – Город, Год. – Количество страниц с.'",
@@ -105,7 +110,7 @@ class NormControlChecker:
             'law': "Неправильное оформление законодательного акта. Должно содержать тип документа, дату и номер.",
             'gost': "Неправильное оформление ГОСТа. Должно быть: 'ГОСТ Номер–Год...'."
         }
-    
+
     def _get_default_rules(self):
         """Возвращает базовые правила ГОСТ по умолчанию"""
         return {
@@ -135,9 +140,9 @@ class NormControlChecker:
                 }
             },
             'required_sections': [
-                'введение', 
-                'заключение', 
-                'список литературы', 
+                'введение',
+                'заключение',
+                'список литературы',
                 'содержание',
                 'цель',
                 'задачи'
@@ -147,16 +152,16 @@ class NormControlChecker:
                 'max_age_years': 5
             }
         }
-    
+
     def _load_and_apply_profile(self, profile_id):
         """Загружает профиль из файла и применяет его"""
         try:
             profile_path = PROFILES_DIR / f"{profile_id}.json"
-            
+
             if not profile_path.exists():
-                # Пробуем default_gost как fallback
-                profile_path = PROFILES_DIR / "default_gost.json"
-            
+                # Пробуем bgpu_2023 как fallback
+                profile_path = PROFILES_DIR / f"{DEFAULT_PROFILE_ID}.json"
+
             if profile_path.exists():
                 with open(profile_path, 'r', encoding='utf-8') as f:
                     profile_data = json.load(f)
@@ -164,17 +169,17 @@ class NormControlChecker:
         except Exception as e:
             # Если не удалось загрузить, используем базовые правила
             logger.error(f"Ошибка загрузки профиля {profile_id}: {e}")
-    
+
     def _apply_profile(self, profile_data):
         """Применяет правила из профиля к standard_rules"""
         if not profile_data:
             return
-            
+
         self.profile = profile_data
         self.profile_name = profile_data.get('name', 'Пользовательский профиль')
-        
+
         rules = profile_data.get('rules', {})
-        
+
         # Применяем правила шрифта
         if 'font' in rules:
             font_rules = rules['font']
@@ -182,29 +187,29 @@ class NormControlChecker:
                 self.standard_rules['font']['name'] = font_rules['name']
             if 'size' in font_rules:
                 self.standard_rules['font']['size'] = float(font_rules['size'])
-        
+
         # Применяем правила полей
         if 'margins' in rules:
             margins = rules['margins']
             for side in ['left', 'right', 'top', 'bottom']:
                 if side in margins:
                     self.standard_rules['margins'][side] = float(margins[side])
-        
+
         # Применяем межстрочный интервал
         if 'line_spacing' in rules:
             self.standard_rules['line_spacing'] = float(rules['line_spacing'])
-        
+
         # Применяем отступ первой строки
         if 'first_line_indent' in rules:
             self.standard_rules['first_line_indent'] = Cm(float(rules['first_line_indent']))
-        
+
         # Применяем правила заголовков
         if 'headings' in rules:
             for level in ['h1', 'h2', 'h3']:
                 if level in rules['headings']:
                     if level not in self.standard_rules['headings']:
                         self.standard_rules['headings'][level] = {}
-                    
+
                     h_rules = rules['headings'][level]
                     if 'font_size' in h_rules:
                         self.standard_rules['headings'][level]['font_size'] = float(h_rules['font_size'])
@@ -220,11 +225,11 @@ class NormControlChecker:
                         self.standard_rules['headings'][level]['alignment'] = align_map.get(
                             h_rules['alignment'], WD_PARAGRAPH_ALIGNMENT.LEFT
                         )
-        
+
         # Применяем обязательные разделы
         if 'required_sections' in rules:
             self.standard_rules['required_sections'] = rules['required_sections']
-        
+
         # Применяем правила библиографии
         if 'bibliography' in rules:
             if 'bibliography' not in self.standard_rules:
@@ -234,7 +239,7 @@ class NormControlChecker:
                 self.standard_rules['bibliography']['min_sources'] = int(bib['min_sources'])
             if 'max_age_years' in bib:
                 self.standard_rules['bibliography']['max_age_years'] = int(bib['max_age_years'])
-    
+
     def get_profile_info(self) -> Dict[str, Any]:
         """Возвращает информацию о текущем профиле"""
         return {
@@ -243,43 +248,93 @@ class NormControlChecker:
             'category': self.profile.get('category') if self.profile else 'gost',
             'rules': self.standard_rules
         }
-    
+
+    def _normalize_autofixable_flags(self, issues: List[IssueDict]) -> None:
+        """Отключает auto_fixable для типов, которые корректор не умеет обрабатывать."""
+        for issue in issues:
+            if not isinstance(issue, dict):
+                continue
+
+            if not (issue.get('auto_fixable') or issue.get('can_autocorrect')):
+                continue
+
+            issue_type = issue.get('type')
+            if DocumentCorrector.is_issue_type_autocorrect_supported(issue_type):
+                continue
+
+            issue['auto_fixable'] = False
+            issue['can_autocorrect'] = False
+            issue['autocorrect_unsupported'] = True
+
     def check_document(self, document_data: DocumentData) -> CheckResult:
         """
         Проверяет документ на соответствие требованиям нормоконтроля
-        
+
         Args:
             document_data: Структурированные данные документа
-            
+
         Returns:
             dict: Результаты проверки с выявленными несоответствиями
         """
         results: List[RuleResult] = []
+        checker_cache: Dict[str, Dict[str, Any]] = {}
+        not_implemented_rules: List[Dict[str, Any]] = []
+        deduplicated_rules_count = 0
+
         for rule in NORM_RULES:
-            check_func = getattr(self, rule["checker"], None)
-            if check_func is not None:
-                result = check_func(document_data)
+            checker_name = rule["checker"]
+            check_func = getattr(self, checker_name, None)
+
+            issues: List[IssueDict] = []
+            deduplicated_to_rule_id: Optional[int] = None
+
+            if check_func is None:
+                not_implemented_rules.append({
+                    'rule_id': rule["id"],
+                    'rule_name': rule["name"],
+                    'checker': checker_name,
+                })
+            elif checker_name in checker_cache:
+                # Если несколько правил используют один и тот же checker,
+                # учитываем его результат только один раз в общей статистике.
+                deduplicated_to_rule_id = checker_cache[checker_name]["rule_id"]
+                deduplicated_rules_count += 1
             else:
-                result = [{
-                    'type': 'not_implemented',
-                    'severity': 'info',
-                    'location': 'Документ',
-                    'description': f'Проверка для нормы "{rule["name"]}" ещё не реализована.',
-                    'auto_fixable': False
-                }]
-            results.append({
+                raw_issues = check_func(document_data)
+                issues = raw_issues if isinstance(raw_issues, list) else []
+                self._normalize_autofixable_flags(issues)
+                checker_cache[checker_name] = {
+                    "rule_id": rule["id"],
+                    "issues": issues,
+                }
+
+            rule_result: RuleResult = {
                 "rule_id": rule["id"],
                 "rule_name": rule["name"],
                 "description": rule["description"],
-                "issues": result
-            })
-        
-        # Считаем общее количество проблем
-        all_issues = []
+                "issues": issues,
+            }
+            if deduplicated_to_rule_id is not None:
+                rule_result["deduplicated_to_rule_id"] = deduplicated_to_rule_id
+
+            results.append(rule_result)
+
+        # Считаем общее количество проблем и убираем дубли по содержимому issue
+        all_issues: List[IssueDict] = []
+        seen_issue_keys = set()
         for rule_result in results:
-            if 'issues' in rule_result and rule_result['issues']:
-                all_issues.extend(rule_result['issues'])
-        
+            for issue in rule_result.get('issues', []):
+                issue_key = (
+                    issue.get('type'),
+                    issue.get('severity'),
+                    issue.get('location'),
+                    issue.get('description'),
+                )
+                if issue_key in seen_issue_keys:
+                    continue
+                seen_issue_keys.add(issue_key)
+                all_issues.append(issue)
+
         # Преобразуем список результатов в словарь для ответа
         response = {
             'rules_results': results,
@@ -287,17 +342,22 @@ class NormControlChecker:
             'issues': all_issues,
             'profile': self.get_profile_info()
         }
-          # Подготовим статистику по категориям и серьезности проблем
+        # Подготовим статистику по категориям и серьезности проблем
         response['statistics'] = self._calculate_statistics(results)
-        
+        response['meta'] = {
+            'not_implemented_rules_count': len(not_implemented_rules),
+            'not_implemented_rules': not_implemented_rules,
+            'deduplicated_rules_count': deduplicated_rules_count,
+        }
+
         return response
-    
+
     def _check_font(self, document_data):
         """
         Проверяет соответствие шрифта требованиям
         """
         issues = []
-        
+
         # Проверяем наличие ключа 'paragraphs' в document_data
         if not document_data or 'paragraphs' not in document_data:
             issues.append({
@@ -314,35 +374,35 @@ class NormControlChecker:
             # Пропускаем заголовки и параграфы без текста
             if not para or 'style' not in para or para.get('style', '').startswith('Heading'):
                 continue
-                
+
             font = para.get('font', {})
             if not font:
                 continue
 
             # Проверяем, является ли это листингом кода
             is_code_listing = self._is_code_listing(para)
-            
+
             # Проверяем название шрифта
             font_name = font.get('name')
             if font_name and font_name != self.standard_rules['font']['name']:
                 # Если это листинг кода и используется Courier New, это допустимо
                 if is_code_listing and font_name in ['Courier New', 'Consolas', 'Monaco', 'Menlo']:
                     continue  # Пропускаем - это допустимо для кода
-                
+
                 issues.append({
                     'type': 'font_name',
                     'severity': 'high',
                     'location': f"Параграф {para['index'] + 1}",
                     'description': f"Неверный шрифт: {font_name}. Должен быть {self.standard_rules['font']['name']} (для листингов кода допустимы моноширинные шрифты).",
                     'auto_fixable': True
-                })                
+                })
             # Проверяем размер шрифта
             font_size = font.get('size')
             if font_size and font_size != self.standard_rules['font']['size']:
                 # Для листингов кода допустим размер 12pt
                 if is_code_listing and font_size == 12.0:
                     continue  # Пропускаем - это допустимо для кода
-                
+
                 issues.append({
                     'type': 'font_size',
                     'severity': 'high',
@@ -350,7 +410,7 @@ class NormControlChecker:
                     'description': f"Неверный размер шрифта: {font_size}. Должен быть {self.standard_rules['font']['size']} (для листингов кода допустим 12pt).",
                     'auto_fixable': True
                 })
-                
+
             # Проверяем согласованность форматирования
             if font.get('consistent_formatting') is False:
                 issues.append({
@@ -359,9 +419,9 @@ class NormControlChecker:
                     'location': f"Параграф {para['index'] + 1}",
                     'description': "Непоследовательное форматирование текста внутри параграфа. Текст должен иметь единое форматирование.",
                     'auto_fixable': True
-                })                
+                })
         return issues
-    
+
     def _is_code_listing(self, para):
         """
         Определяет, является ли параграф листингом программного кода
@@ -370,7 +430,7 @@ class NormControlChecker:
         text = para.get('text', '').strip()
         if not text:
             return False
-        
+
         # Признаки программного кода
         code_indicators = [
             # Ключевые слова программирования
@@ -388,128 +448,214 @@ class NormControlChecker:
             # Отступы как в коде (4+ пробелов в начале)
             r'^\s{4,}'
         ]
-        
+
         # Также проверяем стиль параграфа
         style = para.get('style', '').lower()
         if 'code' in style or 'listing' in style or 'программ' in style:
             return True
-            
+
         # Проверяем шрифт - моноширинные шрифты часто используются для кода
         font_name = para.get('font', {}).get('name', '')
         monospace_fonts = ['Courier New', 'Consolas', 'Monaco', 'Menlo', 'Source Code Pro', 'Fira Code']
         if font_name in monospace_fonts:
             return True
-        
+
         # Проверяем текст на наличие признаков кода
         for pattern in code_indicators:
             if re.search(pattern, text, re.IGNORECASE):
                 return True
-                
+
         return False
-    
+
     def _check_margins(self, document_data):
         """
         Проверяет соответствие полей страницы требованиям
         """
         issues = []
         page_setup = document_data.get('page_setup', {})
-        
+
         # Берем поля из первого раздела, если он есть
         section_data = None
         for key in page_setup:
             if key.startswith('section_'):
                 section_data = page_setup[key]
                 break
-                
+
         if not section_data:
             return issues
-            
-        # Проверяем левое поле
+
+        # Допуск 0.2 см компенсирует погрешности конвертации EMU → см
+        MARGIN_TOLERANCE = 0.2
+
+        # Проверяем левое поле (должно быть ровно 3.0 см = 30 мм)
         left_margin = section_data.get('left_margin')
-        if left_margin and abs(left_margin - self.standard_rules['margins']['left']) > 0.1:
+        if left_margin and abs(left_margin - self.standard_rules['margins']['left']) > MARGIN_TOLERANCE:
             issues.append({
                 'type': 'left_margin',
                 'severity': 'medium',
                 'location': "Настройки страницы",
-                'description': f"Неверное левое поле: {left_margin} см. Должно быть {self.standard_rules['margins']['left']} см.",
+                'description': f"Неверное левое поле: {left_margin:.2f} см. Должно быть {self.standard_rules['margins']['left']} см (30 мм).",
                 'auto_fixable': True
             })
-            
-        # Проверяем правое поле
+
+        # Правое поле по СТО — 10–15 мм (1.0–1.5 см), принимаем весь диапазон
         right_margin = section_data.get('right_margin')
-        if right_margin and abs(right_margin - self.standard_rules['margins']['right']) > 0.1:
+        if right_margin and not (1.0 - MARGIN_TOLERANCE <= right_margin <= 1.5 + MARGIN_TOLERANCE):
             issues.append({
                 'type': 'right_margin',
                 'severity': 'medium',
                 'location': "Настройки страницы",
-                'description': f"Неверное правое поле: {right_margin} см. Должно быть {self.standard_rules['margins']['right']} см.",
+                'description': f"Неверное правое поле: {right_margin:.2f} см. Должно быть 1.0–1.5 см (10–15 мм).",
                 'auto_fixable': True
             })
-            
-        # Проверяем верхнее поле
+
+        # Верхнее поле (должно быть 2.0 см = 20 мм)
         top_margin = section_data.get('top_margin')
-        if top_margin and abs(top_margin - self.standard_rules['margins']['top']) > 0.1:
+        if top_margin and abs(top_margin - self.standard_rules['margins']['top']) > MARGIN_TOLERANCE:
             issues.append({
                 'type': 'top_margin',
                 'severity': 'medium',
                 'location': "Настройки страницы",
-                'description': f"Неверное верхнее поле: {top_margin} см. Должно быть {self.standard_rules['margins']['top']} см.",
+                'description': f"Неверное верхнее поле: {top_margin:.2f} см. Должно быть {self.standard_rules['margins']['top']} см (20 мм).",
                 'auto_fixable': True
             })
-            
-        # Проверяем нижнее поле
+
+        # Нижнее поле (должно быть 2.0 см = 20 мм)
         bottom_margin = section_data.get('bottom_margin')
-        if bottom_margin and abs(bottom_margin - self.standard_rules['margins']['bottom']) > 0.1:
+        if bottom_margin and abs(bottom_margin - self.standard_rules['margins']['bottom']) > MARGIN_TOLERANCE:
             issues.append({
                 'type': 'bottom_margin',
                 'severity': 'medium',
                 'location': "Настройки страницы",
-                'description': f"Неверное нижнее поле: {bottom_margin} см. Должно быть {self.standard_rules['margins']['bottom']} см.",
+                'description': f"Неверное нижнее поле: {bottom_margin:.2f} см. Должно быть {self.standard_rules['margins']['bottom']} см (20 мм).",
                 'auto_fixable': True
             })
-            
+
         return issues
-    
+
     def _check_line_spacing(self, document_data):
         """
         Проверяет соответствие межстрочного интервала требованиям
         """
         issues = []
-        
+        title_page_indexes = {
+            item.get('index')
+            for item in document_data.get('title_page', [])
+            if isinstance(item, dict) and item.get('index') is not None
+        }
+
+        expected_spacing = self.standard_rules['line_spacing']
+        violation_locations = []
+        violation_values = []
+
+        def _normalize_spacing(value):
+            if value is None:
+                return None
+            try:
+                numeric = float(value)
+            except (TypeError, ValueError):
+                return None
+
+            # Защита от редких случаев, когда интервал приходит как большое внутреннее число.
+            if numeric > 20:
+                if 140000 <= numeric <= 170000:
+                    return 1.0
+                if 210000 <= numeric <= 240000:
+                    return 1.5
+                if 280000 <= numeric <= 320000:
+                    return 2.0
+            return round(numeric, 2)
+
         for para in document_data['paragraphs']:
             # Пропускаем заголовки
             if para.get('style', '').startswith('Heading'):
                 continue
-                
+
+            para_index = para.get('index')
+            if para_index in title_page_indexes:
+                continue
+
+            text = (para.get('text') or '').strip()
+            text_lower = text.lower()
+
+            # Служебные подписи и нумерационные строки не считаем основным текстом.
+            if text_lower.startswith(('рисунок', 'рис.', 'таблица', 'формула')):
+                continue
+
+            # Элементы списков валидируются отдельным правилом _check_lists.
+            list_info = para.get('list_info') or {}
+            if list_info.get('is_list_item'):
+                continue
+            if re.match(r'^\s*[•\-–—]\s', text) or re.match(r'^\s*\d+[.)]\s', text):
+                continue
+
+            # Короткие строки в верхнем регистре чаще являются структурными заголовками,
+            # даже если стиль документа не выставлен как Heading.
+            alpha_chars = [ch for ch in text if ch.isalpha()]
+            if alpha_chars and len(text) <= 90 and all(ch.isupper() for ch in alpha_chars):
+                continue
+
             line_spacing = para.get('line_spacing')
-            
+            normalized_spacing = _normalize_spacing(line_spacing)
+
             # Если информация о межстрочном интервале доступна
-            if line_spacing and line_spacing != self.standard_rules['line_spacing']:
-                issues.append({
-                    'type': 'line_spacing',
-                    'severity': 'medium',
-                    'location': f"Параграф {para['index'] + 1}",
-                    'description': f"Неверный межстрочный интервал: {line_spacing}. Должен быть {self.standard_rules['line_spacing']}.",
-                    'auto_fixable': True
-                })
-                
+            if normalized_spacing is not None and abs(normalized_spacing - expected_spacing) > 0.05:
+                violation_locations.append(f"Параграф {para['index'] + 1}")
+                violation_values.append(normalized_spacing)
+
+        if violation_locations:
+            unique_locations = sorted(set(violation_locations), key=lambda value: int(re.search(r'\d+', value).group(0)))
+            unique_values = sorted(set(violation_values))
+            value_label = ', '.join(str(v) for v in unique_values[:4])
+            if len(unique_values) > 4:
+                value_label += ', ...'
+
+            # Показываем первые 5 нарушений в основном location для наглядности
+            location_preview = ', '.join(unique_locations[:5])
+            if len(unique_locations) > 5:
+                location_preview += f' и ещё {len(unique_locations) - 5}'
+
+            issues.append({
+                'type': 'line_spacing',
+                'severity': 'medium',
+                'location': location_preview,
+                'locations': unique_locations,
+                'occurrences_count': len(unique_locations),
+                'description': (
+                    f"Неверный межстрочный интервал ({value_label}). "
+                    f"Должен быть {expected_spacing}. "
+                    f"Нарушений: {len(unique_locations)}."
+                ),
+                'auto_fixable': True
+            })
+
         return issues
-    
+
     def _check_paragraphs(self, document_data):
         """
         Проверяет форматирование параграфов (отступы первой строки и т.д.)
         """
         issues = []
-        
+
         for para in document_data['paragraphs']:
             # Пропускаем заголовки и параграфы, для которых нет данных о стилях
             if para.get('style', '').startswith('Heading') or not para.get('paragraph_format'):
                 continue
-                
+
+            # Пропускаем подписи к рисункам и заголовки таблиц — у них иное законное выравнивание/отступ
+            text_lower = (para.get('text') or '').strip().lower()
+            if text_lower.startswith(('рисунок', 'рис.', 'таблица', 'формула')):
+                continue
+
+            # Пропускаем элементы списков — они валидируются отдельно
+            list_info = para.get('list_info') or {}
+            if list_info.get('is_list_item'):
+                continue
+
             # Проверяем отступ первой строки
             paragraph_format = para.get('paragraph_format', {})
             first_line_indent = paragraph_format.get('first_line_indent')
-            
+
             # Если отступ первой строки отличается от стандартного
             expected_indent = self.standard_rules['first_line_indent'].cm
             if first_line_indent is not None and abs(first_line_indent - expected_indent) > 0.05:
@@ -520,7 +666,7 @@ class NormControlChecker:
                     'description': f"Неверный отступ первой строки: {first_line_indent} см. Должен быть {expected_indent} см.",
                     'auto_fixable': True
                 })
-                
+
             # Проверяем выравнивание текста (должно быть по ширине)
             alignment = paragraph_format.get('alignment')
             if alignment and alignment != WD_PARAGRAPH_ALIGNMENT.JUSTIFY:
@@ -531,16 +677,16 @@ class NormControlChecker:
                     'description': "Неверное выравнивание текста. Основной текст должен быть выровнен по ширине.",
                     'auto_fixable': True
                 })
-                
+
         return issues
-    
+
     def _check_headings(self, document_data):
         """
         Проверяет соответствие заголовков требованиям
         """
         issues = []
         headings = document_data.get('headings', [])
-        
+
         for heading in headings:
             # Проверяем точку в конце заголовка
             if heading.get('has_ending_dot'):
@@ -551,19 +697,36 @@ class NormControlChecker:
                     'description': "Заголовок не должен заканчиваться точкой.",
                     'auto_fixable': True
                 })
-            
+
             # Проверяем заголовок первого уровня
             if heading.get('level') == 1:
-                # Проверка выравнивания заголовка первого уровня
-                if heading.get('alignment') != WD_PARAGRAPH_ALIGNMENT.CENTER:
-                    issues.append({
-                        'type': 'heading_alignment',
-                        'severity': 'medium',
-                        'location': f"Заголовок {heading['index'] + 1}",
-                        'description': "Заголовок первого уровня должен быть выровнен по центру.",
-                        'auto_fixable': True
-                    })
-                
+                heading_text = (heading.get('text') or '').strip()
+                # СТО БГПУ: нумерованные главы (начинаются с цифры) — по ширине с отступом;
+                # структурные элементы (ВВЕДЕНИЕ, ЗАКЛЮЧЕНИЕ, ...) — по центру.
+                is_numbered_chapter = bool(re.match(r'^\d', heading_text))
+
+                alignment = heading.get('alignment')
+                if is_numbered_chapter:
+                    # Нумерованная глава должна быть по ширине (JUSTIFY или None=наследует)
+                    if alignment == WD_PARAGRAPH_ALIGNMENT.CENTER:
+                        issues.append({
+                            'type': 'heading_alignment',
+                            'severity': 'medium',
+                            'location': f"Заголовок {heading['index'] + 1}",
+                            'description': "Заголовок главы (раздела) должен быть выровнен по ширине с абзацным отступом, не по центру.",
+                            'auto_fixable': True
+                        })
+                else:
+                    # Структурный элемент должен быть по центру
+                    if alignment not in (WD_PARAGRAPH_ALIGNMENT.CENTER, None):
+                        issues.append({
+                            'type': 'heading_alignment',
+                            'severity': 'medium',
+                            'location': f"Заголовок {heading['index'] + 1}",
+                            'description': "Структурный элемент (ВВЕДЕНИЕ, ЗАКЛЮЧЕНИЕ и др.) должен быть выровнен по центру.",
+                            'auto_fixable': True
+                        })
+
                 # Проверка размера шрифта для заголовка первого уровня
                 font_size = heading.get('font', {}).get('size')
                 expected_size = self.standard_rules['headings']['h1']['font_size']
@@ -575,52 +738,52 @@ class NormControlChecker:
                         'description': f"Размер шрифта заголовка первого уровня должен быть {expected_size} пт.",
                         'auto_fixable': True
                     })
-                
-                # Проверка жирности для заголовка первого уровня
+
+                # СТО БГПУ: главы и структурные элементы НЕ выделяются жирным (только ALL CAPS)
                 bold = heading.get('font', {}).get('bold')
-                if bold is False:  # Только если явно не жирный
+                if bold is True:
                     issues.append({
                         'type': 'heading_bold',
                         'severity': 'low',
                         'location': f"Заголовок {heading['index'] + 1}",
-                        'description': "Заголовок первого уровня должен быть выделен полужирным шрифтом.",
+                        'description': "Заголовок первого уровня не должен быть жирным — используются только прописные буквы.",
                         'auto_fixable': True
                     })
-                
+
             # Проверяем заголовки второго уровня
             elif heading.get('level') == 2:
-                # Проверка выравнивания заголовка второго уровня
+                # Подраздел — по ширине, не по центру
                 if heading.get('alignment') == WD_PARAGRAPH_ALIGNMENT.CENTER:
                     issues.append({
                         'type': 'heading_alignment',
                         'severity': 'low',
                         'location': f"Заголовок {heading['index'] + 1}",
-                        'description': "Заголовок второго уровня не должен быть выровнен по центру.",
+                        'description': "Заголовок подраздела не должен быть выровнен по центру — используйте выравнивание по ширине.",
                         'auto_fixable': True
                     })
-                    
-                # Проверка жирности для заголовка второго уровня
+
+                # Подраздел должен быть жирным
                 bold = heading.get('font', {}).get('bold')
-                if bold is False:  # Только если явно не жирный
+                if bold is False:
                     issues.append({
                         'type': 'heading_bold',
                         'severity': 'low',
                         'location': f"Заголовок {heading['index'] + 1}",
-                        'description': "Заголовок второго уровня должен быть выделен полужирным шрифтом.",
+                        'description': "Заголовок подраздела должен быть выделен полужирным шрифтом.",
                         'auto_fixable': True
                     })
-                    
+
         return issues
-    
+
     def _check_bibliography(self, document_data):
         """
         Проверяет соответствие оформления списка литературы требованиям ГОСТ
         """
         issues = []
-        
+
         # Извлекаем библиографию, если она есть
         bibliography = document_data.get('bibliography', [])
-        
+
         if not bibliography:
             issues.append({
                 'type': 'bibliography_missing',
@@ -630,16 +793,16 @@ class NormControlChecker:
                 'auto_fixable': False
             })
             return issues
-            
+
         # Проверка каждой записи в списке литературы
         for i, item in enumerate(bibliography):
             item_text = item.get('text', '')
             if not item_text.strip():
                 continue
-                
+
             # Определяем тип библиографической записи
             record_type = self._determine_bibliography_record_type(item_text)
-            
+
             if record_type == 'unknown':
                 issues.append({
                     'type': 'bibliography_unknown_format',
@@ -650,7 +813,7 @@ class NormControlChecker:
                     'raw_text': item_text
                 })
                 continue
-                
+
             # Проверяем соответствие библиографической записи шаблону
             pattern = self.bibliography_patterns.get(record_type)
             if pattern and not re.match(pattern, item_text.strip()):
@@ -662,7 +825,7 @@ class NormControlChecker:
                     'auto_fixable': False,
                     'raw_text': item_text
                 })
-                
+
             # Проверяем наличие обязательных элементов для электронных ресурсов
             if 'электронный ресурс' in item_text.lower() or 'url:' in item_text.lower():
                 if 'дата обращения' not in item_text.lower():
@@ -674,7 +837,7 @@ class NormControlChecker:
                         'auto_fixable': False,
                         'raw_text': item_text
                     })
-                    
+
                 if 'url:' not in item_text.lower():
                     issues.append({
                         'type': 'bibliography_missing_url',
@@ -684,7 +847,7 @@ class NormControlChecker:
                         'auto_fixable': False,
                         'raw_text': item_text
                     })
-                
+
             # Проверка наличия года издания для всех типов источников
             if not re.search(r'\d{4}', item_text):
                 issues.append({
@@ -695,7 +858,7 @@ class NormControlChecker:
                     'auto_fixable': False,
                     'raw_text': item_text
                 })
-                
+
             # Проверка корректности нумерации
             if 'index' in item and item['index'] > 0:
                 expected_number = item['index']
@@ -708,17 +871,17 @@ class NormControlChecker:
                             'severity': 'low',
                             'location': f"Список литературы, запись {i + 1}",
                             'description': f"Неправильный номер записи. Фактический: {actual_number}, ожидаемый: {expected_number}.",
-                            'auto_fixable': True,
+                            'auto_fixable': False,
                             'raw_text': item_text,
                             'correction': item_text.replace(f"{actual_number}.", f"{expected_number}.")
                         })
-        
+
         # Проверка общего форматирования списка литературы
         bibliography_title_found = False
         for para in document_data.get('paragraphs', []):
             text = para.get('text', '').lower()
             if any(title in text for title in [
-                'список литературы', 'список использованных источников', 
+                'список литературы', 'список использованных источников',
                 'список использованной литературы', 'литература', 'библиография'
             ]):
                 bibliography_title_found = True
@@ -741,50 +904,50 @@ class NormControlChecker:
                 'description': "Заголовок списка литературы не найден. Должен быть заголовок 'Список литературы', 'Библиография' или аналогичный.",
                 'auto_fixable': True
             })
-            
+
         return issues
 
     def _check_bibliography_references(self, document_data):
         """
         Проверяет корректность оформления библиографических ссылок в тексте
-        
+
         Требования:
         - Ссылки должны быть в квадратных скобках: [1], [2, с. 15]
         - Номера источников должны соответствовать списку литературы
         """
         issues = []
-        
+
         # Получаем список литературы для проверки номеров
         bibliography = document_data.get('bibliography', [])
         if not bibliography:
             # Если списка литературы нет, мы не можем проверить корректность ссылок
             # (отсутствие списка литературы проверяется в _check_bibliography)
             return issues
-            
+
         # Определяем количество источников
         max_source_number = len(bibliography)
-        
+
         # Регулярное выражение для поиска ссылок в квадратных скобках
         # Ищем скобки, начинающиеся с цифры (возможно после пробела)
         ref_pattern = r'\[\s*\d+(?:[^\]]*)\]'
-        
+
         for para in document_data['paragraphs']:
             # Пропускаем сам список литературы
             if 'bibliography' in document_data and para.get('index') in [p.get('index') for p in bibliography]:
                 continue
-                
+
             text = para.get('text', '')
             if not text:
                 continue
-                
+
             # Ищем все ссылки в параграфе
             matches = re.finditer(ref_pattern, text)
-            
+
             for match in matches:
                 full_match = match.group(0)
                 # Убираем скобки для анализа содержимого
                 ref_content = full_match[1:-1]
-                
+
                 # Проверяем формат содержимого ссылки
                 # Разрешенные символы: цифры, пробелы, запятые, тире, 'с', 'С', '.', 'p', 'P'
                 if re.search(r'[^\d\s,\-–—сС\.pP]', ref_content):
@@ -797,21 +960,21 @@ class NormControlChecker:
                         'context': full_match
                     })
                     continue
-                
+
                 # Извлекаем номера источников
                 # Заменяем тире на дефисы для упрощения
                 normalized_content = re.sub(r'[–—]', '-', ref_content)
-                
+
                 # Удаляем указания страниц (с. 25, p. 25)
                 sources_part = re.sub(r'[сСpP]\.?\s*\d+', '', normalized_content)
-                
+
                 # Разбиваем по запятым
                 parts = [p.strip() for p in sources_part.split(',')]
-                
+
                 for part in parts:
                     if not part:
                         continue
-                        
+
                     # Обработка диапазонов (1-3)
                     if '-' in part:
                         try:
@@ -824,7 +987,7 @@ class NormControlChecker:
                             nums = [int(part)]
                         except ValueError:
                             continue
-                            
+
                     # Проверяем каждый номер
                     for num in nums:
                         if num < 1 or num > max_source_number:
@@ -844,31 +1007,31 @@ class NormControlChecker:
         Определяет тип библиографической записи
         """
         text = text.strip()
-        
+
         # Удаляем нумерацию в начале строки, если она есть
         text = re.sub(r'^\d+\.?\s*', '', text)
-        
+
         # Проверяем на электронный ресурс
-        if ('[электронный ресурс]' in text.lower() or 'url:' in text.lower() or 
+        if ('[электронный ресурс]' in text.lower() or 'url:' in text.lower() or
             'электронный адрес' in text.lower() or 'режим доступа' in text.lower()):
             return 'web_resource'
-            
+
         # Проверяем на ГОСТ
         if text.lower().startswith('гост'):
             return 'gost'
-            
+
         # Проверяем на законодательные материалы
         law_keywords = ['федеральный закон', 'постановление', 'указ', 'кодекс']
         if any(keyword in text.lower() for keyword in law_keywords):
             return 'law'
-            
+
         # Проверяем на 5+ авторов
         if '[и др.]' in text or '[et al.]' in text:
             return '5_plus_authors'
-            
+
         # Подсчитываем количество авторов по количеству инициалов И.О.
         initials_count = len(re.findall(r'[А-Я]\.\s?[А-Я]\.', text))
-        
+
         if initials_count == 1:
             # Проверяем паттерн для одного автора
             if re.match(r'^[А-Я][а-я]+,\s[А-Я]\.\s?[А-Я]\.', text):
@@ -879,16 +1042,16 @@ class NormControlChecker:
         elif initials_count == 4:
             # Проверяем паттерн для 4 авторов
             return '4_authors'
-            
+
         # Если не удалось определить тип
         return 'unknown'
-    
+
     def _check_images_and_tables(self, document_data):
         """
         Проверяет оформление изображений и таблиц
         """
         issues = []
-        
+
         # Проверяем наличие ключей в document_data
         if not document_data:
             issues.append({
@@ -899,17 +1062,17 @@ class NormControlChecker:
                 'auto_fixable': False
             })
             return issues
-            
+
         images = document_data.get('images', [])
         tables = document_data.get('tables', [])
-        
+
         # Проверяем оформление рисунков
         for i, image in enumerate(images):
             if not image:
                 continue
-                
+
             caption = image.get('caption', '')
-            
+
             # Проверяем наличие номера у рисунка
             if not image.get('has_number'):
                 issues.append({
@@ -919,7 +1082,7 @@ class NormControlChecker:
                     'description': "У рисунка отсутствует номер. Подпись должна содержать слово 'Рисунок' и номер.",
                     'auto_fixable': False
                 })
-                
+
             # Проверяем формат подписи (Рисунок X - Название)
             if caption and not re.match(r'^Рисунок\s+\d+\s*[–—-]\s*.+$', caption, re.IGNORECASE):
                 issues.append({
@@ -929,7 +1092,7 @@ class NormControlChecker:
                     'description': "Неверный формат подписи к рисунку. Должно быть: 'Рисунок X - Название'.",
                     'auto_fixable': False
                 })
-                
+
             # Проверяем точку в конце подписи
             if caption and not image.get('ends_with_dot'):
                 issues.append({
@@ -939,7 +1102,7 @@ class NormControlChecker:
                     'description': "Подпись к рисунку должна заканчиваться точкой.",
                     'auto_fixable': True
                 })
-                
+
             # Проверяем выравнивание подписи (должно быть по центру)
             if image.get('alignment') is not None and image.get('alignment') != WD_PARAGRAPH_ALIGNMENT.CENTER:
                 issues.append({
@@ -949,12 +1112,12 @@ class NormControlChecker:
                     'description': "Подпись к рисунку должна быть выровнена по центру.",
                     'auto_fixable': True
                 })
-                
+
         # Проверяем оформление таблиц
         for i, table in enumerate(tables):
             if not table:
                 continue
-                
+
             # Проверяем наличие заголовка у таблицы
             if not table.get('title'):
                 issues.append({
@@ -965,9 +1128,9 @@ class NormControlChecker:
                     'auto_fixable': False
                 })
                 continue
-                
+
             title = table.get('title', '')
-            
+
             # Проверяем формат заголовка (Таблица X - Название)
             if title and not re.match(r'^Таблица\s+\d+\s*[–—-]\s*.+$', title, re.IGNORECASE):
                 issues.append({
@@ -977,7 +1140,7 @@ class NormControlChecker:
                     'description': "Неверный формат заголовка таблицы. Должно быть: 'Таблица X - Название'.",
                     'auto_fixable': False
                 })
-                
+
         return issues
 
     def _check_page_numbers(self, document_data):
@@ -986,7 +1149,7 @@ class NormControlChecker:
         """
         issues = []
         page_numbers = document_data.get('page_numbers', {})
-        
+
         # Проверяем наличие нумерации страниц
         if not page_numbers.get('has_page_numbers'):
             issues.append({
@@ -997,7 +1160,7 @@ class NormControlChecker:
                 'auto_fixable': True
             })
             return issues
-            
+
         # Проверяем позицию нумерации (должна быть вверху)
         if page_numbers.get('position') != 'header':
             issues.append({
@@ -1007,7 +1170,7 @@ class NormControlChecker:
                 'description': "Номера страниц должны располагаться в верхней части листа.",
                 'auto_fixable': True
             })
-            
+
         # Проверяем выравнивание нумерации (должно быть справа)
         if page_numbers.get('alignment') != 'right':
             issues.append({
@@ -1055,7 +1218,7 @@ class NormControlChecker:
                     'description': "Размер шрифта номеров страниц должен быть 12 пт.",
                     'auto_fixable': True
                 })
-            
+
         return issues
 
     def _check_lists(self, document_data):
@@ -1064,15 +1227,15 @@ class NormControlChecker:
         """
         issues = []
         paragraphs = document_data.get('paragraphs', [])
-        
+
         for i, para in enumerate(paragraphs):
             list_info = para.get('list_info', {})
-            
+
             if list_info.get('is_list_item'):
                 # Проверка на отступ слева для элементов списка
                 paragraph_format = para.get('paragraph_format', {})
                 left_indent = paragraph_format.get('left_indent')
-                
+
                 if left_indent is not None and left_indent < 0.5:
                     issues.append({
                         'type': 'list_indent',
@@ -1081,7 +1244,7 @@ class NormControlChecker:
                         'description': "Недостаточный отступ для элемента списка. Элементы списка должны иметь левый отступ.",
                         'auto_fixable': True
                     })
-                
+
                 # Проверка на соответствие форматирования для списков
                 line_spacing = para.get('line_spacing')
                 if line_spacing and line_spacing != self.standard_rules['line_spacing']:
@@ -1092,7 +1255,7 @@ class NormControlChecker:
                         'description': f"Неверный межстрочный интервал в элементе списка. Должен быть {self.standard_rules['line_spacing']}.",
                         'auto_fixable': True
                     })
-            
+
         return issues
 
     def _check_references(self, document_data):
@@ -1100,7 +1263,7 @@ class NormControlChecker:
         Проверяет наличие и корректность ссылок на рисунки и таблицы
         """
         issues = []
-        
+
         # Проверка наличия необходимых данных
         if not document_data:
             issues.append({
@@ -1111,67 +1274,67 @@ class NormControlChecker:
                 'auto_fixable': False
             })
             return issues
-            
+
         paragraphs = document_data.get('paragraphs', [])
         images = document_data.get('images', [])
         tables = document_data.get('tables', [])
-        
+
         # Если нет рисунков или таблиц, проверка не нужна
         if not images and not tables:
             return issues
-        
+
         # Получаем все номера рисунков
         image_numbers = []
         for image in images:
             if not image or 'caption' not in image:
                 continue
-                
+
             caption = image.get('caption', '')
             if not caption:
                 continue
-                
+
             match = re.search(r'Рисунок\s+(\d+)', caption, re.IGNORECASE)
             if match:
                 image_numbers.append(match.group(1))
-                
+
         # Получаем все номера таблиц
         table_numbers = []
         for table in tables:
             if not table or 'title' not in table:
                 continue
-                
+
             title = table.get('title', '')
             if not title:
                 continue
-                
+
             match = re.search(r'Таблица\s+(\d+)', title, re.IGNORECASE)
             if match:
                 table_numbers.append(match.group(1))
-                
+
         # Если нет номеров рисунков или таблиц, проверка не нужна
         if not image_numbers and not table_numbers:
             return issues
-                
+
         # Ищем ссылки на рисунки и таблицы в тексте
         images_referenced = set()
         tables_referenced = set()
-        
+
         for i, para in enumerate(paragraphs):
             if not para or 'text' not in para:
                 continue
-                
+
             text = para.get('text', '')
             if not text:
                 continue
-            
+
             # Ищем ссылки на рисунки
             for match in re.finditer(r'(?:рис\.|рисунок|рисунку)\s+(\d+)', text, re.IGNORECASE):
                 images_referenced.add(match.group(1))
-                
+
             # Ищем ссылки на таблицы
             for match in re.finditer(r'(?:табл\.|таблица|таблицу|таблице)\s+(\d+)', text, re.IGNORECASE):
                 tables_referenced.add(match.group(1))
-                
+
         # Проверяем, есть ли ссылки на все рисунки
         for num in image_numbers:
             if num not in images_referenced:
@@ -1182,7 +1345,7 @@ class NormControlChecker:
                     'description': f"Отсутствует ссылка на рисунок {num} в тексте документа.",
                     'auto_fixable': False
                 })
-                
+
         # Проверяем, есть ли ссылки на все таблицы
         for num in table_numbers:
             if num not in tables_referenced:
@@ -1193,7 +1356,7 @@ class NormControlChecker:
                     'description': f"Отсутствует ссылка на таблицу {num} в тексте документа.",
                     'auto_fixable': False
                 })
-                
+
         return issues
 
     def _check_document_structure(self, document_data):
@@ -1201,10 +1364,10 @@ class NormControlChecker:
         Проверяет структуру документа на наличие обязательных разделов
         """
         issues = []
-        
+
         # Получаем список заголовков документа
         headings_text = []
-        
+
         # Проверяем наличие ключа 'paragraphs' в данных документа
         if not document_data or 'paragraphs' not in document_data or not document_data['paragraphs']:
             issues.append({
@@ -1215,10 +1378,10 @@ class NormControlChecker:
                 'auto_fixable': False
             })
             return issues
-        
+
         # Собираем текст всех параграфов документа
         all_text = " ".join([p.get('text', '').lower() for p in document_data['paragraphs']])
-        
+
         # Проверяем наличие обязательных разделов
         for section in self.standard_rules['required_sections']:
             # Проверяем, содержится ли раздел в тексте
@@ -1230,18 +1393,18 @@ class NormControlChecker:
                     'description': f"В работе отсутствует обязательный раздел '{section.capitalize()}'",
                     'auto_fixable': False
                 })
-        
+
         # Проверка последовательности разделов
         # Собираем список заголовков
         headings = document_data.get('headings', [])
         if headings:
             headings_text = [h.get('text', '').lower() for h in headings]
-            
+
             # Проверяем, что введение идет в начале работы (после содержания)
             if 'введение' in headings_text:
                 intro_index = headings_text.index('введение')
                 sections_before_intro = [h for i, h in enumerate(headings_text) if i < intro_index and h != 'содержание']
-                
+
                 if sections_before_intro:
                     issues.append({
                         'type': 'structure_wrong_order',
@@ -1250,12 +1413,12 @@ class NormControlChecker:
                         'description': "Раздел 'Введение' должен идти в начале работы после содержания",
                         'auto_fixable': False
                     })
-                    
+
             # Проверяем, что заключение идет в конце работы (перед списком литературы)
             if 'заключение' in headings_text and any(lit in headings_text for lit in ['список литературы', 'библиография', 'список использованных источников']):
                 conclusion_index = headings_text.index('заключение')
                 lit_index = next((i for i, h in enumerate(headings_text) if h in ['список литературы', 'библиография', 'список использованных источников']), -1)
-                
+
                 if conclusion_index > lit_index:
                     issues.append({
                         'type': 'structure_wrong_order',
@@ -1264,16 +1427,16 @@ class NormControlChecker:
                         'description': "Раздел 'Заключение' должен идти перед списком литературы",
                         'auto_fixable': False
                     })
-        
+
         return issues
 
     def _calculate_statistics(self, results):
         """
         Рассчитывает статистику по результатам проверки
-        
+
         Args:
             results: Список результатов проверки по всем правилам
-            
+
         Returns:
             dict: Статистика по проверкам
         """
@@ -1287,7 +1450,7 @@ class NormControlChecker:
             'auto_fixable_count': 0,
             'issues_by_location': {}
         }
-        
+
         # Собираем все найденные проблемы из списка результатов
         all_issues = []
         for rule_result in results:
@@ -1302,35 +1465,35 @@ class NormControlChecker:
                         'low': 0,
                         'fixable': 0
                     }
-                
+
                 # Обрабатываем каждую проблему в правиле
                 for issue in rule_result['issues']:
                     all_issues.append(issue)
-                    
+
                     # Подсчет по серьезности
                     severity = issue.get('severity', 'low')
                     if severity in statistics['severity']:
                         statistics['severity'][severity] += 1
-                    
+
                     # Подсчет по категориям
                     statistics['categories'][rule_name]['total'] += 1
                     if severity in statistics['categories'][rule_name]:
                         statistics['categories'][rule_name][severity] += 1
-                    
+
                     # Подсчет исправляемых проблем
                     if issue.get('auto_fixable', False):
                         statistics['auto_fixable_count'] += 1
                         statistics['categories'][rule_name]['fixable'] += 1
-                    
+
                     # Подсчет по местоположению
                     location = issue.get('location', 'Неизвестно')
                     if location not in statistics['issues_by_location']:
                         statistics['issues_by_location'][location] = 0
                     statistics['issues_by_location'][location] += 1
-        
+
         # Добавляем общее количество проблем
         statistics['total_issues'] = len(all_issues)
-        
+
         return statistics
 
     def _check_title_page(self, document_data):
@@ -1375,7 +1538,7 @@ class NormControlChecker:
                             'severity': 'low',
                             'location': f"Титульный лист, строка {i+1}",
                             'description': f"Блок '{block['keywords'][0]}' должен быть написан ПРОПИСНЫМИ буквами.",
-                            'auto_fixable': True
+                            'auto_fixable': False
                         })
                     if block['case'] == 'title' and orig_text != orig_text.capitalize():
                         issues.append({
@@ -1383,7 +1546,7 @@ class NormControlChecker:
                             'severity': 'low',
                             'location': f"Титульный лист, строка {i+1}",
                             'description': f"Блок '{block['keywords'][0]}' должен начинаться с заглавной буквы.",
-                            'auto_fixable': True
+                            'auto_fixable': False
                         })
                     # Проверка интервалов (количество пустых строк после блока)
                     min_lines = block['min_lines_after']
@@ -1397,7 +1560,7 @@ class NormControlChecker:
                             'severity': 'low',
                             'location': f"Титульный лист, строка {i+1}",
                             'description': f"После блока '{block['keywords'][0]}' должно быть не менее {min_lines} пустых строк.",
-                            'auto_fixable': True
+                            'auto_fixable': False
                         })
                     idx = i + 1
                     prev_line = i
@@ -1464,22 +1627,22 @@ class NormControlChecker:
                         'severity': 'medium',
                         'location': f"Титульный лист, последняя строка",
                         'description': "В нижней части титульного листа должен быть указан город и год через пробел (например, 'Благовещенск 2024').",
-                        'auto_fixable': True
+                        'auto_fixable': False
                     })
                 last_line_found = True
                 break
-        
+
         if not last_line_found:
             issues.append({
                 'type': 'title_page_city_year_missing',
                 'severity': 'medium',
                 'location': 'Титульный лист',
                 'description': "В нижней части титульного листа отсутствует строка с городом и годом.",
-                'auto_fixable': True
+                'auto_fixable': False
             })
-                
+
         page_numbers = document_data.get('page_numbers', {})
-        if page_numbers.get('has_page_numbers'):
+        if page_numbers.get('has_page_numbers') and not page_numbers.get('first_page_suppressed'):
             issues.append({
                 'type': 'title_page_page_number',
                 'severity': 'medium',
@@ -1487,22 +1650,22 @@ class NormControlChecker:
                 'description': 'На титульном листе не должно быть номера страницы.',
                 'auto_fixable': False
             })
-        return issues 
+        return issues
 
     # ==== Заглушки для новых норм ====
     def _check_topic_title(self, document_data):
         """
         Проверяет соответствие темы работы утвержденному списку.
         Проверяет также форматирование и оформление названия темы.
-        
+
         Args:
             document_data: Данные документа
-            
+
         Returns:
             list: Список проблем с темой работы
         """
         issues = []
-        
+
         # Проверяем наличие данных о титульном листе
         if 'title_page' not in document_data or not document_data['title_page']:
             issues.append({
@@ -1513,17 +1676,17 @@ class NormControlChecker:
                 'auto_fixable': False
             })
             return issues
-        
+
         # Извлекаем тему из титульного листа
         title_page = document_data['title_page']
         topic = None
-        
+
         # Поиск темы в данных титульного листа
         for element in title_page:
             if element.get('type') == 'topic':
                 topic = element.get('text', '').strip()
                 break
-        
+
         if not topic:
             issues.append({
                 'type': 'topic_title_missing',
@@ -1533,7 +1696,7 @@ class NormControlChecker:
                 'auto_fixable': False
             })
             return issues
-        
+
         # Проверка форматирования темы
         # 1. Проверяем, что тема написана с большой буквы
         if not topic[0].isupper():
@@ -1545,7 +1708,7 @@ class NormControlChecker:
                 'auto_fixable': True,
                 'context': topic
             })
-        
+
         # 2. Проверяем, что тема не заканчивается точкой
         if topic.endswith('.'):
             issues.append({
@@ -1556,7 +1719,7 @@ class NormControlChecker:
                 'auto_fixable': True,
                 'context': topic
             })
-        
+
         # 3. Проверяем длину темы
         if len(topic) < 10:
             issues.append({
@@ -1576,11 +1739,11 @@ class NormControlChecker:
                 'auto_fixable': False,
                 'context': topic
             })
-        
+
         # 4. Проверяем наличие ключевых слов в теме
         # Проверяем соответствие темы предметной области
         # Это упрощенная проверка, в реальной системе можно использовать базу данных утвержденных тем
-        
+
         # Примеры ключевых слов для распространенных дисциплин
         topic_keywords = {
             'информатика': ['алгоритм', 'программ', 'информаци', 'систем', 'модел', 'данных', 'разработка'],
@@ -1588,7 +1751,7 @@ class NormControlChecker:
             'педагогика': ['педагогик', 'образован', 'обучени', 'методик', 'воспитани', 'технологи', 'развити'],
             'юриспруденция': ['прав', 'закон', 'норматив', 'юридическ', 'ответственност', 'регулирован']
         }
-        
+
         # Поиск ключевых слов в теме
         found_disciplines = []
         for discipline, keywords in topic_keywords.items():
@@ -1596,7 +1759,7 @@ class NormControlChecker:
                 if keyword.lower() in topic.lower():
                     found_disciplines.append(discipline)
                     break
-        
+
         if not found_disciplines:
             issues.append({
                 'type': 'topic_title_keywords',
@@ -1606,29 +1769,29 @@ class NormControlChecker:
                 'auto_fixable': False,
                 'context': topic
             })
-        
+
         # 5. Проверка корректности темы по существу
         # Это могло бы быть проверкой на соответствие утвержденному списку тем
         # или проверкой с использованием более сложного алгоритма или API
-        
+
         # Для реальной реализации проверки на соответствие утвержденным темам
         # здесь должен быть запрос к базе данных с утвержденными темами
-        
+
         return issues
     def _check_accents(self, document_data):
         """
         Проверяет акценты в тексте (курсив, жирность, размер шрифта)
-        Согласно требованиям ГОСТ, в тексте допускается использовать только курсив, 
+        Согласно требованиям ГОСТ, в тексте допускается использовать только курсив,
         изменение размера и жирность (кроме заголовков).
-        
+
         Args:
             document_data: Данные документа
-            
+
         Returns:
             list: Список проблем с акцентами в тексте
         """
         issues = []
-        
+
         if 'paragraphs' not in document_data:
             issues.append({
                 'type': 'accents_missing_data',
@@ -1638,27 +1801,27 @@ class NormControlChecker:
                 'auto_fixable': False
             })
             return issues
-        
+
         # Допустимые акценты в тексте
         allowed_accents = ['italic', 'bold', 'size']
-        
+
         # Проверяем форматирование каждого параграфа
         for para in document_data['paragraphs']:
             # Пропускаем заголовки (в них разрешены акценты)
             if para.get('style', '').startswith('Heading') or para.get('is_heading', False):
                 continue
-            
+
             # Получаем список запусков (runs) в параграфе
             runs = para.get('runs', [])
-            
+
             for run_idx, run in enumerate(runs):
                 # Пропускаем пустые запуски
                 if not run.get('text'):
                     continue
-                
+
                 # Проверяем наличие недопустимых акцентов
                 run_style = run.get('style', {})
-                
+
                 # Проверяем подчеркивание
                 if run_style.get('underline'):
                     issues.append({
@@ -1669,7 +1832,7 @@ class NormControlChecker:
                         'auto_fixable': True,
                         'context': run.get('text')
                     })
-                
+
                 # Проверяем разрядку (расширенный межзнаковый интервал)
                 if run_style.get('char_spacing') and run_style.get('char_spacing') != 0:
                     issues.append({
@@ -1680,7 +1843,7 @@ class NormControlChecker:
                         'auto_fixable': True,
                         'context': run.get('text')
                     })
-                
+
                 # Проверяем цвет текста (должен быть черным)
                 if run_style.get('color') and run_style.get('color').lower() != 'black' and run_style.get('color').lower() != '000000':
                     issues.append({
@@ -1691,7 +1854,7 @@ class NormControlChecker:
                         'auto_fixable': True,
                         'context': run.get('text')
                     })
-                
+
                 # Проверяем верхний/нижний индекс
                 if run_style.get('superscript') or run_style.get('subscript'):
                     # Разрешаем только для математических формул и сносок
@@ -1704,7 +1867,7 @@ class NormControlChecker:
                             'auto_fixable': False,
                             'context': run.get('text')
                         })
-                
+
                 # Проверяем шрифт
                 font_name = run_style.get('font', {}).get('name')
                 if font_name and font_name != self.standard_rules['font']['name']:
@@ -1716,14 +1879,14 @@ class NormControlChecker:
                         'auto_fixable': True,
                         'context': run.get('text')
                     })
-                
+
                 # Проверяем размер шрифта
                 font_size = run_style.get('font', {}).get('size')
                 if font_size and font_size != self.standard_rules['font']['size'] and not run_style.get('bold') and not run_style.get('italic'):
                     # Допускаем размер 12 pt для подписей к таблицам и рисункам
                     if para.get('is_caption') and font_size == 12.0:
                         continue
-                    
+
                     issues.append({
                         'type': 'accent_font_size',
                         'severity': 'medium',
@@ -1732,21 +1895,21 @@ class NormControlChecker:
                         'auto_fixable': True,
                         'context': run.get('text')
                     })
-        
+
         return issues
     def _check_page_count(self, document_data):
         """
         Проверяет объем работы (количество страниц)
         Согласно требованиям, объем курсовой работы должен быть 40-90 страниц без приложений.
-        
+
         Args:
             document_data: Данные документа
-            
+
         Returns:
             list: Список проблем с объемом работы
         """
         issues = []
-        
+
         # Проверяем наличие информации о страницах
         if 'page_count' not in document_data:
             issues.append({
@@ -1757,7 +1920,7 @@ class NormControlChecker:
                 'auto_fixable': False
             })
             return issues
-        
+
         # Параметры проверки для разных типов работ
         work_types = {
             'курсовая работа': {'min': 30, 'max': 50, 'opt': 40},
@@ -1766,34 +1929,34 @@ class NormControlChecker:
             'отчет по практике': {'min': 20, 'max': 40, 'opt': 30},
             'реферат': {'min': 15, 'max': 25, 'opt': 20}
         }
-        
+
         # Определяем тип работы по титульному листу
         work_type = 'курсовая работа'  # По умолчанию
         if 'title_page' in document_data and document_data['title_page']:
             for element in document_data['title_page']:
                 if element.get('type') == 'work_type':
                     work_type_text = element.get('text', '').lower()
-                    
+
                     # Определяем тип работы на основе текста
                     for wtype in work_types.keys():
                         if wtype in work_type_text:
                             work_type = wtype
                             break
                     break
-        
+
         # Получаем информацию о страницах
         page_count = document_data['page_count']
-        
+
         # Получаем количество страниц без приложений
         pages_without_appendices = page_count
         if 'appendices_start_page' in document_data and document_data['appendices_start_page'] > 0:
             pages_without_appendices = document_data['appendices_start_page'] - 1
-        
+
         # Получаем параметры для текущего типа работы
         min_pages = work_types[work_type]['min']
         max_pages = work_types[work_type]['max']
         optimal_pages = work_types[work_type]['opt']
-        
+
         # Проверяем, соответствует ли объем работы требованиям
         if pages_without_appendices < min_pages:
             issues.append({
@@ -1823,7 +1986,7 @@ class NormControlChecker:
                                f"({optimal_pages} страниц) для {work_type}.",
                 'auto_fixable': False
             })
-        
+
         # Дополнительная проверка: наличие приложений
         if 'appendices' in document_data and document_data['appendices']:
             appendices_count = len(document_data['appendices'])
@@ -1838,21 +2001,21 @@ class NormControlChecker:
                                        f"работы ({pages_without_appendices} страниц).",
                         'auto_fixable': False
                     })
-        
+
         return issues
     def _check_heading_spacing(self, document_data):
         """
         Проверяет интервалы между заголовками и текстом
         Согласно ГОСТ, между заголовками и текстом должно быть 2 одинарных интервала (или 1 полуторный)
-        
+
         Args:
             document_data: Данные документа
-            
+
         Returns:
             list: Список проблем с интервалами между заголовками и текстом
         """
         issues = []
-        
+
         if 'paragraphs' not in document_data:
             issues.append({
                 'type': 'heading_spacing_missing_data',
@@ -1862,25 +2025,25 @@ class NormControlChecker:
                 'auto_fixable': False
             })
             return issues
-        
+
         # Норма для интервала после заголовка
         required_spacing_after = {
             'line_spacing': 2.0,  # Для одинарного интервала
             'pt': 24.0  # В пунктах
         }
-        
+
         # Норма для интервала перед заголовком
         required_spacing_before = {
             'line_spacing': 3.0,  # Для одинарного интервала
             'pt': 36.0  # В пунктах
         }
-        
+
         # Пройдемся по всем параграфам и найдем заголовки
         for i, para in enumerate(document_data['paragraphs']):
             # Проверяем, является ли параграф заголовком
             if para.get('style', '').startswith('Heading') or para.get('is_heading', False):
                 heading_level = None
-                
+
                 # Определяем уровень заголовка
                 if para.get('style', '').startswith('Heading'):
                     # Получаем уровень из стиля, например "Heading 1" -> 1
@@ -1892,11 +2055,11 @@ class NormControlChecker:
                     heading_level = para.get('heading_level')
                 else:
                     heading_level = 1
-                
+
                 # Проверяем интервал после заголовка, если это не последний параграф
                 if i < len(document_data['paragraphs']) - 1:
                     next_para = document_data['paragraphs'][i + 1]
-                    
+
                     # Проверяем, является ли следующий параграф также заголовком
                     next_is_heading = next_para.get('style', '').startswith('Heading') or next_para.get('is_heading', False)
                       # Если следующий параграф не заголовок, проверяем интервал между ними
@@ -1904,11 +2067,11 @@ class NormControlChecker:
                         # Получаем информацию об интервале после заголовка
                         spacing_after = para.get('paragraph_format', {}).get('space_after', 0)
                         line_spacing = para.get('paragraph_format', {}).get('line_spacing', 1.0)
-                        
+
                         # Вычисляем фактический интервал в пунктах
                         # Проверяем на None и устанавливаем значение по умолчанию
                         actual_spacing = spacing_after if spacing_after is not None else 0
-                        
+
                         # Проверяем, соответствует ли интервал требованиям
                         # Используем допуск в 2 пт для компенсации погрешности измерения
                         if abs(actual_spacing - required_spacing_after['pt']) > 2.0:
@@ -1922,22 +2085,22 @@ class NormControlChecker:
                                 'heading_index': i,
                                 'context': para.get('text', '')
                             })
-                
+
                 # Проверяем интервал перед заголовком, если это не первый параграф
                 if i > 0:
                     prev_para = document_data['paragraphs'][i - 1]
-                    
+
                     # Проверяем, является ли предыдущий параграф также заголовком
                     prev_is_heading = prev_para.get('style', '').startswith('Heading') or prev_para.get('is_heading', False)
                       # Если предыдущий параграф не заголовок, проверяем интервал между ними
                     if not prev_is_heading:
                         # Получаем информацию об интервале перед заголовком
                         spacing_before = para.get('paragraph_format', {}).get('space_before', 0)
-                        
+
                         # Вычисляем фактический интервал в пунктах
                         # Проверяем на None и устанавливаем значение по умолчанию
                         actual_spacing = spacing_before if spacing_before is not None else 0
-                        
+
                         # Разные требования к интервалам для разных уровней заголовков
                         if heading_level == 1:
                             # Для заголовков первого уровня (разделы) - больший интервал
@@ -1965,21 +2128,21 @@ class NormControlChecker:
                                     'heading_index': i,
                                     'context': para.get('text', '')
                                 })
-        
+
         return issues
     def _check_section_start(self, document_data):
         """
         Проверяет, начинается ли каждая структурная часть (глава, раздел) с новой страницы
         Согласно ГОСТ, каждая структурная часть работы должна начинаться с новой страницы
-        
+
         Args:
             document_data: Данные документа
-            
+
         Returns:
             list: Список проблем с началом структурных частей
         """
         issues = []
-        
+
         # Проверяем наличие данных о страницах и параграфах
         if 'paragraphs' not in document_data or 'pages' not in document_data:
             issues.append({
@@ -1990,7 +2153,7 @@ class NormControlChecker:
                 'auto_fixable': False
             })
             return issues
-        
+
         # Получаем словарь соответствия параграфов и страниц
         paragraphs_pages = document_data.get('paragraphs_pages', {})
         if not paragraphs_pages:
@@ -1998,7 +2161,7 @@ class NormControlChecker:
             # информацию о разрывах страниц из параграфов
             current_page = 1
             paragraphs_pages = {}
-            
+
             for i, para in enumerate(document_data['paragraphs']):
                 # Если есть явное указание на номер страницы
                 if 'page_number' in para:
@@ -2006,42 +2169,42 @@ class NormControlChecker:
                 # Если параграф содержит разрыв страницы
                 elif para.get('page_break_before', False):
                     current_page += 1
-                
+
                 paragraphs_pages[i] = current_page
-        
+
         # Список структурных частей, которые должны начинаться с новой страницы
         main_sections = [
             'введение', 'заключение', 'список литературы', 'список использованных источников',
             'список использованной литературы', 'библиографический список', 'содержание',
             'оглавление', 'приложения', 'приложение'
         ]
-        
+
         # Проверяем каждый параграф
         for i, para in enumerate(document_data['paragraphs']):
             # Пропускаем пустые параграфы
             if not para.get('text', '').strip():
                 continue
-            
+
             # Проверяем, является ли параграф заголовком раздела первого уровня или основной структурной частью
             is_main_section = False
-            
+
             # Проверяем по стилю и уровню заголовка
             if para.get('style', '').startswith('Heading 1') or para.get('heading_level') == 1:
                 is_main_section = True
-            
+
             # Проверяем по тексту (для основных структурных частей)
             para_text = para.get('text', '').strip().lower()
             if any(section in para_text for section in main_sections):
                 is_main_section = True
-            
+
             # Если это основная структурная часть, проверяем, начинается ли она с новой страницы
             if is_main_section:
                 current_page = paragraphs_pages.get(i, 0)
-                
+
                 # Проверяем, если это не первый параграф
                 if i > 0:
                     prev_page = paragraphs_pages.get(i - 1, 0)
-                    
+
                     # Если предыдущий параграф на той же странице
                     if current_page == prev_page:
                         issues.append({
@@ -2054,17 +2217,17 @@ class NormControlChecker:
                             'section_index': i,
                             'context': para.get('text', '')
                         })
-        
+
         # Дополнительно проверяем обязательные структурные части
         required_sections = ['введение', 'заключение', 'список литературы', 'список использованных источников']
         found_sections = set()
-        
+
         for para in document_data['paragraphs']:
             para_text = para.get('text', '').strip().lower()
             for section in required_sections:
                 if section in para_text and len(para_text) < len(section) + 5:  # Допуск на небольшие различия
                     found_sections.add(section)
-        
+
         # Проверяем наличие всех обязательных частей
         for section in required_sections[:2]:  # Проверяем только введение и заключение
             if section not in found_sections:
@@ -2075,7 +2238,7 @@ class NormControlChecker:
                     'description': f"Обязательная структурная часть '{section.capitalize()}' не найдена в документе.",
                     'auto_fixable': False
                 })
-        
+
         # Проверяем наличие списка литературы (хотя бы одного из вариантов)
         if not any(section in found_sections for section in required_sections[2:]):
             issues.append({
@@ -2085,22 +2248,22 @@ class NormControlChecker:
                 'description': f"Обязательная структурная часть 'Список литературы' не найдена в документе.",
                 'auto_fixable': False
             })
-        
+
         return issues
 
     def _check_chapter_conclusion(self, document_data):
         """
         Проверяет наличие выводов в конце каждой главы
         Согласно ГОСТ, каждая глава должна заканчиваться выводами
-        
+
         Args:
             document_data: Данные документа
-            
+
         Returns:
             list: Список проблем с выводами в конце глав
         """
         issues = []
-        
+
         if 'paragraphs' not in document_data:
             issues.append({
                 'type': 'chapter_conclusion_missing_data',
@@ -2110,17 +2273,17 @@ class NormControlChecker:
                 'auto_fixable': False
             })
             return issues
-        
+
         # Получаем структуру глав и разделов
         chapters = []
         current_chapter = None
-        
+
         # Собираем информацию о главах и их содержимом
         for i, para in enumerate(document_data['paragraphs']):
             # Пропускаем пустые параграфы
             if not para.get('text', '').strip():
                 continue
-            
+
             # Определяем, является ли параграф заголовком главы (уровня 1)
             is_chapter_heading = False
             if para.get('style', '') == 'Heading 1' or para.get('heading_level') == 1:
@@ -2131,13 +2294,13 @@ class NormControlChecker:
                 para_text = para.get('text', '').strip().lower()
                 if any(section in para_text for section in standard_sections):
                     is_chapter_heading = False
-            
+
             # Если это заголовок главы, создаем новую запись
             if is_chapter_heading:
                 # Сохраняем предыдущую главу, если она существует
                 if current_chapter:
                     chapters.append(current_chapter)
-                
+
                 # Создаем новую главу
                 current_chapter = {
                     'title': para.get('text', '').strip(),
@@ -2149,31 +2312,31 @@ class NormControlChecker:
             elif current_chapter:
                 current_chapter['paragraphs'].append(para)
                 current_chapter['end_index'] = i
-        
+
         # Добавляем последнюю главу, если она существует
         if current_chapter:
             chapters.append(current_chapter)
-        
+
         # Проверяем каждую главу на наличие выводов в конце
         for chapter in chapters:
             # Пропускаем главы с менее чем 3 параграфами (слишком короткие)
             if len(chapter['paragraphs']) < 3:
                 continue
-            
+
             # Проверяем последние 3 параграфа главы на наличие ключевых слов, указывающих на выводы
             conclusion_keywords = ['вывод', 'резюм', 'итог', 'заключ', 'таким образом', 'следовательно']
             has_conclusion = False
-            
+
             # Проверяем последние N параграфов (или все, если их меньше)
             last_n = min(5, len(chapter['paragraphs']))
             last_paragraphs = chapter['paragraphs'][-last_n:]
-            
+
             for para in last_paragraphs:
                 para_text = para.get('text', '').strip().lower()
                 if any(keyword in para_text for keyword in conclusion_keywords):
                     has_conclusion = True
                     break
-            
+
             # Если выводы не найдены, добавляем проблему
             if not has_conclusion:
                 issues.append({
@@ -2185,28 +2348,28 @@ class NormControlChecker:
                     'auto_fixable': False,
                     'chapter_index': chapter['start_index']
                 })
-        
+
         return issues
 
     def _check_appendices(self, document_data):
         """
         Проверяет оформление приложений
-        Согласно ГОСТ, приложения должны начинаться с новой страницы, 
+        Согласно ГОСТ, приложения должны начинаться с новой страницы,
         иметь заголовок 'ПРИЛОЖЕНИЯ', каждое приложение должно быть обозначено буквой и иметь название.
-        
+
         Args:
             document_data: Данные документа
-            
+
         Returns:
             list: Список проблем с оформлением приложений
         """
         issues = []
-        
+
         # Проверяем наличие данных о приложениях
         if 'appendices' not in document_data or not document_data['appendices']:
             # Если приложений нет, проверка не требуется
             return issues
-        
+
         # Проверяем, начинаются ли приложения с новой страницы
         if 'appendices_start_page' not in document_data:
             issues.append({
@@ -2220,11 +2383,11 @@ class NormControlChecker:
             # Проверяем, что перед страницей приложений нет текста на той же странице
             appendices_start_page = document_data['appendices_start_page']
             paragraphs_on_same_page = []
-            
+
             for i, page in document_data['paragraphs_pages'].items():
                 if page == appendices_start_page and i < document_data['appendices_start_index']:
                     paragraphs_on_same_page.append(i)
-            
+
             if paragraphs_on_same_page:
                 issues.append({
                     'type': 'appendices_start_page',
@@ -2233,7 +2396,7 @@ class NormControlChecker:
                     'description': 'Приложения не начинаются с новой страницы.',
                     'auto_fixable': True
                 })
-        
+
         # Проверяем наличие заголовка ПРИЛОЖЕНИЯ
         has_appendices_heading = False
         if 'paragraphs' in document_data:
@@ -2250,7 +2413,7 @@ class NormControlChecker:
                             'auto_fixable': True
                         })
                     break
-        
+
         if not has_appendices_heading:
             issues.append({
                 'type': 'appendices_heading_missing',
@@ -2259,14 +2422,14 @@ class NormControlChecker:
                 'description': 'Отсутствует заголовок "ПРИЛОЖЕНИЯ" перед приложениями.',
                 'auto_fixable': True
             })
-        
+
         # Проверяем каждое приложение
         appendices = document_data['appendices']
-        
+
         # Список допустимых букв для обозначения приложений
         valid_letters = "АБВГДЕЖЗИКЛМНПРСТУФХЦЧШЩЭЮЯ"
         used_letters = set()
-        
+
         for i, appendix in enumerate(appendices):
             # Проверяем наличие буквенного обозначения
             if 'letter' not in appendix or not appendix['letter']:
@@ -2279,7 +2442,7 @@ class NormControlChecker:
                 })
             else:
                 letter = appendix['letter'].upper()
-                
+
                 # Проверяем правильность буквы
                 if letter not in valid_letters:
                     issues.append({
@@ -2290,7 +2453,7 @@ class NormControlChecker:
                                       f"Допустимые буквы: {', '.join(valid_letters)}.",
                         'auto_fixable': False
                     })
-                
+
                 # Проверяем уникальность буквы
                 if letter in used_letters:
                     issues.append({
@@ -2301,7 +2464,7 @@ class NormControlChecker:
                         'auto_fixable': False
                     })
                 used_letters.add(letter)
-            
+
             # Проверяем наличие заголовка приложения
             if 'title' not in appendix or not appendix['title']:
                 issues.append({
@@ -2311,7 +2474,7 @@ class NormControlChecker:
                     'description': f"Приложение не имеет заголовка.",
                     'auto_fixable': False
                 })
-            
+
             # Проверяем, начинается ли приложение с новой страницы
             if i > 0 and 'page' in appendix and 'page' in appendices[i-1]:
                 if appendix['page'] == appendices[i-1]['page']:
@@ -2322,11 +2485,11 @@ class NormControlChecker:
                         'description': f"Приложение не начинается с новой страницы.",
                         'auto_fixable': True
                     })
-        
+
         # Проверяем последовательность букв
         letters = [appendix.get('letter', '').upper() for appendix in appendices if 'letter' in appendix]
         expected_letters = valid_letters[:len(letters)]
-        
+
         for i, (actual, expected) in enumerate(zip(letters, expected_letters)):
             if actual != expected:
                 issues.append({
@@ -2337,20 +2500,20 @@ class NormControlChecker:
                                   f"Ожидалась буква '{expected}' вместо '{actual}'.",
                     'auto_fixable': True
                 })
-        
+
         return issues
 
     def _check_numerals(self, document_data):
         """
         Проверяет корректность оформления количественных числительных
-        
+
         Требования:
         - Однозначные числительные (от 0 до 9) записываются словами
         - Многозначные числительные записываются цифрами
         - Числительные в начале предложения всегда записываются словами
         """
         issues = []
-        
+
         if 'paragraphs' not in document_data:
             issues.append({
                 'type': 'numerals_missing_data',
@@ -2360,7 +2523,7 @@ class NormControlChecker:
                 'auto_fixable': False
             })
             return issues
-        
+
         # Словарь числительных от 0 до 9
         digit_words = {
             '0': ['ноль', 'нулевой', 'нулевая', 'нулевое', 'нулевые'],
@@ -2374,45 +2537,81 @@ class NormControlChecker:
             '8': ['восемь', 'восьмой', 'восьмая', 'восьмое', 'восьмые'],
             '9': ['девять', 'девятый', 'девятая', 'девятое', 'девятые']
         }
-        
+
         # Инвертируем словарь для поиска цифры по слову
         word_to_digit = {}
         for digit, words in digit_words.items():
             for word in words:
                 word_to_digit[word] = digit
-        
+
         # Регулярное выражение для поиска однозначных чисел в тексте
         # Исключаем числа в составе слов, десятичные дроби и т.д.
         single_digit_pattern = r'(?<!\d)(?<!\w)[0-9](?!\d)(?!\w)'
-        
+
         # Проверяем каждый параграф
         for para in document_data['paragraphs']:
             # Пропускаем пустые параграфы и заголовки
             if not para.get('text', '').strip() or para.get('style', '').startswith('Heading'):
                 continue
-            
+
             # Пропускаем особые типы параграфов (подписи к таблицам, формулам и т.д.)
             if para.get('is_caption') or para.get('is_table_content') or para.get('is_formula'):
                 continue
-            
+
             text = para.get('text', '')
-            
+
             # Проверяем наличие однозначных чисел, записанных цифрами
             single_digits = re.finditer(single_digit_pattern, text)
-            
+
             for match in single_digits:
                 # Получаем цифру и ее позицию в тексте
                 digit = match.group()
                 pos = match.start()
-                
+                prev_char = text[pos - 1] if pos > 0 else ''
+                next_char = text[pos + 1] if pos + 1 < len(text) else ''
+
+                # Контексты, где цифра является частью технической нотации,
+                # ссылки, нумерации или единиц измерения, а не количественным числительным.
+                if prev_char == '[' or next_char == ']':
+                    continue
+                if next_char == '%':
+                    continue
+
+                # Десятичные/разделы/диапазоны: 1.5, 3.1.4, 3-5
+                if (
+                    (next_char in '.,/' and pos + 2 < len(text) and text[pos + 2].isdigit())
+                    or (prev_char in '.,/' and pos - 2 >= 0 and text[pos - 2].isdigit())
+                    or (next_char in '-–—' and pos + 2 < len(text) and text[pos + 2].isdigit())
+                    or (prev_char in '-–—' and pos - 2 >= 0 and text[pos - 2].isdigit())
+                ):
+                    continue
+
+                context_before = text[max(0, pos - 24):pos].lower()
+                context_after = text[pos + 1:min(len(text), pos + 24)].lower()
+
+                # Нумерация объектов и служебные ссылки: рисунок 2, таблица 3, стр. 5 и т.п.
+                if re.search(
+                    r'(рис(унок)?|табл(ица)?|формул[аы]|глава|раздел|пункт|параграф|стр\.?|с\.)\s*$',
+                    context_before,
+                ):
+                    continue
+
+                # Единицы измерения и короткие технические обозначения после числа.
+                if re.match(r'^\s*(см|мм|кг|г|м|км|л|мл|стр\.?|с\.)\b', context_after):
+                    continue
+
                 # Проверяем, не является ли цифра частью специального контекста
                 # (например, перечисления, номера и т.д.)
-                context_before = text[max(0, pos-5):pos]
-                
+                short_context_before = text[max(0, pos - 5):pos]
+
                 # Пропускаем цифры в контексте перечислений, номеров и т.д.
-                if re.search(r'[№пn]\s*$', context_before) or re.search(r'^\s*\d+\)', context_before):
+                if re.search(r'[№пn]\s*$', short_context_before):
                     continue
-                
+
+                # Маркер списка в начале абзаца: "1.", "2)"
+                if text[:pos].strip() == '' and next_char in ').':
+                    continue
+
                 # Проверяем, является ли цифра началом предложения
                 is_sentence_start = False
                 if pos > 0:
@@ -2421,14 +2620,14 @@ class NormControlChecker:
                         is_sentence_start = True
                 elif pos == 0:
                     is_sentence_start = True
-                
+
                 if is_sentence_start:
                     issues.append({
                         'type': 'numeral_at_sentence_start',
                         'severity': 'medium',
                         'location': f"Параграф {para.get('index', 0) + 1}",
                         'description': f"Число в начале предложения должно быть записано словами: '{digit}'.",
-                        'auto_fixable': True,
+                        'auto_fixable': False,
                         'context': text[max(0, pos-10):min(len(text), pos+20)],
                         'position': pos,
                         'replacement': digit_words.get(digit, [''])[0]
@@ -2440,33 +2639,33 @@ class NormControlChecker:
                         'severity': 'low',
                         'location': f"Параграф {para.get('index', 0) + 1}",
                         'description': f"Однозначное число '{digit}' рекомендуется писать словами.",
-                        'auto_fixable': True,
+                        'auto_fixable': False,
                         'context': text[max(0, pos-10):min(len(text), pos+20)],
                         'position': pos,
                         'replacement': digit_words.get(digit, [''])[0]
                     })
-            
+
             # Разбиваем текст на предложения
             sentences = re.split(r'(?<=[.!?])\s+', text)
-            
+
             for sentence in sentences:
                 # Пропускаем пустые предложения
                 if not sentence.strip():
                     continue
-                
+
                 # Проверяем, начинается ли предложение с числительного, записанного словами
                 words = sentence.strip().split()
                 if not words:
                     continue
-                
+
                 first_word = words[0].lower()
                 # Удаляем знаки препинания для проверки
                 first_word = re.sub(r'[^\w\s]', '', first_word)
-                
+
                 # Если первое слово - числительное в виде слова, оно записано правильно
                 if first_word in word_to_digit:
                     continue
-                
+
                 # Проверяем, начинается ли предложение с многозначного числа
                 if re.match(r'^\d{2,}', words[0]):
                     issues.append({
@@ -2478,13 +2677,13 @@ class NormControlChecker:
                         'context': sentence[:50],
                         'position': 0
                     })
-        
+
         return issues
-    
+
     def _check_ordinals(self, document_data):
         """
         Проверяет корректность оформления порядковых числительных с падежными окончаниями
-        
+
         Требования:
         - Порядковые числительные должны иметь соответствующие падежные окончания
         - При записи цифрами: 1-й, 2-го, 5-му, 25-х и т.д.
@@ -2494,7 +2693,7 @@ class NormControlChecker:
           Пример: 5-го, 10-му, 22-ми
         """
         issues = []
-        
+
         # Проверяем наличие данных о параграфах
         if not document_data or 'paragraphs' not in document_data:
             issues.append({
@@ -2507,29 +2706,29 @@ class NormControlChecker:
             return issues        # Регулярные выражения для поиска неправильно оформленных порядковых числительных
         # Находим числительные без дефиса и окончания
         no_suffix_pattern = r'\b\d+\s+(век[а-яёе]?|столети[а-яёеию]?|дн[а-яёеий]?|день|год[а-яёеы]?)\b'
-        
-        # Находим числительные с неправильными окончаниями 
+
+        # Находим числительные с неправильными окончаниями
         wrong_suffix_pattern = r'\b\d+(-[а-яё]{1,3})?\s+(год[а-я]{0,2}|век[а-я]{0,2}|столети[а-яё]{0,2}|дн[а-яё]{0,2}|месяц[а-я]{0,2})\b'
           # Находим числительные в виде сокращений с неправильным оформлением (включая "на 10 стр.")
         abbr_pattern = r'\b\d+\s+(стр?\.)'
-        
+
         for para in document_data['paragraphs']:
             if not para or 'text' not in para or not para['text']:
                 continue
-            
+
             text = para['text']
             para_idx = para.get('index', 0)
-            
+
             # Поиск числительных без окончаний
             matches_no_suffix = re.finditer(no_suffix_pattern, text, re.IGNORECASE)
             for match in matches_no_suffix:
                 matched_text = match.group(0)
                 num = re.search(r'\d+', matched_text).group(0)
                 unit = re.search(r'[а-яё]+$', matched_text, re.IGNORECASE).group(0)
-                
+
                 # Определяем правильное окончание в зависимости от контекста
                 suffix = self._determine_ordinal_suffix(num, unit)
-                
+
                 issues.append({
                     'type': 'ordinal_no_suffix',
                     'severity': 'medium',
@@ -2539,14 +2738,14 @@ class NormControlChecker:
                     'text': matched_text,
                     'replacement': f"{num}-{suffix} {unit}"
                 })
-            
+
             # Поиск сокращений без дефиса
             matches_abbr = re.finditer(abbr_pattern, text)
             for match in matches_abbr:
                 matched_text = match.group(0)
                 num = re.search(r'\d+', matched_text).group(0)
                 abbr = re.search(r'[а-яё]+\.', matched_text, re.IGNORECASE).group(0)
-                
+
                 # Определяем правильное окончание для сокращений
                 if abbr == 'г.':  # год
                     suffix = 'м' if 'на' in matched_text.lower() else 'й'
@@ -2556,7 +2755,7 @@ class NormControlChecker:
                     suffix = 'й'
                 else:
                     suffix = 'й'  # по умолчанию
-                
+
                 issues.append({
                     'type': 'ordinal_abbr_no_suffix',
                     'severity': 'medium',
@@ -2566,43 +2765,43 @@ class NormControlChecker:
                     'text': matched_text,
                     'replacement': matched_text.replace(f"{num} {abbr}", f"{num}-{suffix} {abbr}")
                 })
-        
+
         return issues
-    
+
     def _determine_ordinal_suffix(self, num, unit):
         """
         Определяет правильное окончание для порядкового числительного
-        
+
         Args:
             num: Числительное в виде строки
             unit: Единица измерения или существительное
-            
+
         Returns:
             str: Правильное окончание
         """
         last_digit = int(num[-1]) if num else 0
-        
+
         # В зависимости от единицы измерения и контекста
         if unit.lower() in ['год', 'года', 'годы', 'лет']:
             return 'й'
-        
+
         elif unit.lower() in ['век', 'века', 'веке', 'веков']:
             return 'м'  # "В 21-м веке"
-        
+
         elif unit.lower() in ['день', 'дня', 'дни', 'дней']:
             return 'й'  # "на 5-й день"
-                
+
         elif unit.lower() in ['столетие', 'столетия', 'столетий', 'столетию']:
             return 'му'  # "к 3-му столетию"
-        
+
         else:
             # По умолчанию
             return 'й'
-    
+
     def _check_surnames(self, document_data):
         """
         Проверяет оформление фамилий в тексте и списках
-        
+
         Требования:
         - В тексте: А.С. Пушкин (инициалы перед фамилией)
         - В списках: Пушкин А.С. (инициалы после фамилии)
@@ -2610,7 +2809,7 @@ class NormControlChecker:
         - Между инициалами не должно быть пробелов
         """
         issues = []
-        
+
         if 'paragraphs' not in document_data:
             issues.append({
                 'type': 'surnames_missing_data',
@@ -2620,32 +2819,32 @@ class NormControlChecker:
                 'auto_fixable': False
             })
             return issues
-        
+
         # Регулярные выражения для поиска фамилий и инициалов
         # Неправильное оформление в тексте (фамилия перед инициалами)
         wrong_text_pattern = r'(?<!\sи\s)(?<![«"\'\(])([А-Я][а-я]+)\s+([А-Я])\.\s*([А-Я])\.'
-        
+
         # Неправильное оформление инициалов (пробелы между ними)
         wrong_initials_pattern = r'([А-Я])\.\s+([А-Я])\.'
           # Неправильное оформление в списках (инициалы перед фамилией)
         wrong_list_pattern = r'(?:^\s*\d+\.\s*)?([А-Я])\.\s*([А-Я])\.\s+([А-Я][а-я]+)'
-        
+
         for para in document_data['paragraphs']:
             if not para or 'text' not in para or not para['text']:
                 continue
-            
+
             text = para['text']
             para_idx = para.get('index', 0)
             is_bibliography = False
-            
+
             # Определяем, является ли параграф частью списка литературы
             if 'bibliography' in document_data and para_idx in [p.get('index') for p in document_data.get('bibliography', [])]:
                 is_bibliography = True
-            
+
             # Проверка на наличие названия списка литературы
             if re.search(r'список\s+(?:использованн[ыо]й|использованной|испол[ьз]зуемой)\s+литературы', text, re.IGNORECASE):
                 is_bibliography = True
-            
+
             # Проверяем оформление фамилий в тексте (если не список литературы)
             if not is_bibliography:
                 # Поиск фамилий перед инициалами в основном тексте
@@ -2657,11 +2856,11 @@ class NormControlChecker:
                         'severity': 'medium',
                         'location': f"Параграф {para_idx + 1}",
                         'description': f"Неправильное оформление фамилии в тексте: '{surname} {init1}.{init2}.'. Должно быть: '{init1}.{init2}. {surname}'.",
-                        'auto_fixable': True,
+                        'auto_fixable': False,
                         'text': f"{surname} {init1}.{init2}.",
                         'replacement': f"{init1}.{init2}. {surname}"
                     })
-                
+
                 # Поиск неправильно оформленных инициалов (с пробелами)
                 matches = re.finditer(wrong_initials_pattern, text)
                 for match in matches:
@@ -2671,11 +2870,11 @@ class NormControlChecker:
                         'severity': 'medium',
                         'location': f"Параграф {para_idx + 1}",
                         'description': f"Неправильное оформление инициалов: '{init1}. {init2}.'. Должно быть: '{init1}.{init2}.'.",
-                        'auto_fixable': True,
+                        'auto_fixable': False,
                         'text': f"{init1}. {init2}.",
                         'replacement': f"{init1}.{init2}."
                     })
-            
+
             # Проверяем оформление фамилий в списке литературы
             else:
                 # Поиск инициалов перед фамилией в списке литературы
@@ -2687,24 +2886,24 @@ class NormControlChecker:
                         'severity': 'medium',
                         'location': f"Параграф {para_idx + 1} (список литературы)",
                         'description': f"Неправильное оформление фамилии в списке: '{init1}.{init2}. {surname}'. Должно быть: '{surname} {init1}.{init2}.'.",
-                        'auto_fixable': True,
+                        'auto_fixable': False,
                         'text': f"{init1}.{init2}. {surname}",
                         'replacement': f"{surname} {init1}.{init2}."
                     })
-        
+
         return issues
-        
+
     def _check_toc(self, document_data):
         """
         Проверяет оформление оглавления
-        
+
         Требования:
         - Должны присутствовать все разделы
         - Нет абзацного отступа у элементов оглавления
         - Заголовки должны совпадать с фактическими заголовками в тексте
         """
         issues = []
-        
+
         # Проверяем наличие данных об оглавлении
         if 'toc' not in document_data or not document_data['toc']:
             issues.append({
@@ -2715,11 +2914,11 @@ class NormControlChecker:
                 'auto_fixable': False
             })
             return issues
-        
+
         # Проверяем наличие всех обязательных разделов в оглавлении
         toc_entries = document_data['toc']
         required_sections_lower = [s.lower() for s in self.standard_rules['required_sections']]
-        
+
         # Проверяем присутствие всех обязательных разделов
         for req_section in self.standard_rules['required_sections']:
             found = False
@@ -2727,7 +2926,7 @@ class NormControlChecker:
                 if 'title' in entry and req_section.lower() in entry['title'].lower():
                     found = True
                     break
-            
+
             if not found:
                 issues.append({
                     'type': 'toc_missing_required_section',
@@ -2736,7 +2935,7 @@ class NormControlChecker:
                     'description': f"В оглавлении отсутствует обязательный раздел '{req_section}'.",
                     'auto_fixable': False
                 })
-        
+
         # Проверяем форматирование элементов оглавления
         for entry in toc_entries:
             if 'first_line_indent' in entry and entry['first_line_indent'] > 0:
@@ -2747,15 +2946,15 @@ class NormControlChecker:
                     'description': "Элемент оглавления имеет абзацный отступ. Должен быть без отступа.",
                     'auto_fixable': True
                 })
-        
+
         # Проверяем соответствие оглавления фактическим заголовкам
         if 'headings' in document_data and document_data['headings']:
             headings = document_data['headings']
-            
+
             # Создаем множества заголовков для сравнения
             toc_titles = {entry.get('title', '').lower() for entry in toc_entries if 'title' in entry}
             doc_titles = {h.get('text', '').lower() for h in headings if 'text' in h}
-            
+
             # Находим заголовки, которые есть в документе, но отсутствуют в оглавлении
             missing_in_toc = doc_titles - toc_titles
             for title in missing_in_toc:
@@ -2766,7 +2965,7 @@ class NormControlChecker:
                     'description': f"Заголовок '{title}' присутствует в документе, но отсутствует в оглавлении.",
                     'auto_fixable': False
                 })
-            
+
             # Находим заголовки, которые есть в оглавлении, но отсутствуют в документе
             extra_in_toc = toc_titles - doc_titles
             for title in extra_in_toc:
@@ -2777,13 +2976,13 @@ class NormControlChecker:
                     'description': f"Заголовок '{title}' присутствует в оглавлении, но отсутствует в документе.",
                     'auto_fixable': False
                 })
-        
+
         return issues
-    
+
     def _check_numbering(self, document_data):
         """
         Проверяет нумерацию таблиц, формул и иллюстраций
-        
+
         Требования:
         - Сквозная нумерация или нумерация в пределах разделов
         - В приложениях - отдельная нумерация
@@ -2792,7 +2991,7 @@ class NormControlChecker:
         - Для формул: "(X)"
         """
         issues = []
-        
+
         # Проверяем наличие данных
         if not document_data:
             issues.append({
@@ -2803,45 +3002,45 @@ class NormControlChecker:
                 'auto_fixable': False
             })
             return issues
-        
+
         # Проверка нумерации таблиц
         tables = document_data.get('tables', [])
         self._check_element_numbering(tables, 'table', issues)
-        
+
         # Проверка нумерации иллюстраций (рисунков)
         images = document_data.get('images', [])
         self._check_element_numbering(images, 'image', issues)
-        
+
         # Проверка нумерации формул
         formulas = document_data.get('formulas', [])
         self._check_element_numbering(formulas, 'formula', issues)
-        
+
         # Проверка нумерации элементов в приложениях
         if 'appendices' in document_data and document_data['appendices']:
             appendices = document_data['appendices']
-            
+
             for appendix in appendices:
                 # Проверка таблиц в приложениях
                 app_tables = appendix.get('tables', [])
                 if app_tables:
                     self._check_appendix_element_numbering(app_tables, 'table', appendix.get('id', ''), issues)
-                
+
                 # Проверка иллюстраций в приложениях
                 app_images = appendix.get('images', [])
                 if app_images:
                     self._check_appendix_element_numbering(app_images, 'image', appendix.get('id', ''), issues)
-                
+
                 # Проверка формул в приложениях
                 app_formulas = appendix.get('formulas', [])
                 if app_formulas:
                     self._check_appendix_element_numbering(app_formulas, 'formula', appendix.get('id', ''), issues)
-        
+
         return issues
-    
+
     def _check_element_numbering(self, elements, element_type, issues):
         """
         Проверяет нумерацию элементов заданного типа
-        
+
         Args:
             elements: Список элементов для проверки
             element_type: Тип элемента ('table', 'image', 'formula')
@@ -2849,7 +3048,7 @@ class NormControlChecker:
         """
         if not elements:
             return
-        
+
         # Определяем названия для типов элементов
         type_names = {
             'table': 'таблица',
@@ -2857,7 +3056,7 @@ class NormControlChecker:
             'formula': 'формула'
         }
         type_name = type_names.get(element_type, element_type)
-        
+
         # Проверяем наличие нумерации у всех элементов
         for idx, element in enumerate(elements):
             # Проверяем наличие номера
@@ -2870,7 +3069,7 @@ class NormControlChecker:
                     'auto_fixable': True
                 })
                 continue
-            
+
             # Проверяем формат номера
             number = element['number']
             # Шаблон для проверки: только цифры или цифры с точкой (X или X.Y)
@@ -2882,7 +3081,7 @@ class NormControlChecker:
                     'description': f"Неправильный формат номера {type_name}: '{number}'. Должен быть в формате 'X' или 'X.Y'.",
                     'auto_fixable': True
                 })
-        
+
         # Проверяем последовательность нумерации
         # Для сквозной нумерации
         numbers = [int(str(element.get('number', '0')).split('.')[0]) for element in elements if 'number' in element]
@@ -2897,11 +3096,11 @@ class NormControlChecker:
                     'description': f"Нарушена последовательность нумерации {type_name}. Номера должны идти последовательно.",
                     'auto_fixable': True
                 })
-    
+
     def _check_appendix_element_numbering(self, elements, element_type, appendix_id, issues):
         """
         Проверяет нумерацию элементов в приложениях
-        
+
         Args:
             elements: Список элементов для проверки
             element_type: Тип элемента ('table', 'image', 'formula')
@@ -2910,7 +3109,7 @@ class NormControlChecker:
         """
         if not elements:
             return
-        
+
         # Определяем названия для типов элементов
         type_names = {
             'table': 'таблица',
@@ -2918,7 +3117,7 @@ class NormControlChecker:
             'formula': 'формула'
         }
         type_name = type_names.get(element_type, element_type)
-        
+
         # Проверяем формат нумерации в приложениях
         for idx, element in enumerate(elements):
             # Проверяем наличие номера
@@ -2931,7 +3130,7 @@ class NormControlChecker:
                     'auto_fixable': True
                 })
                 continue
-            
+
             number = element['number']
             # Проверяем, что номер начинается с буквы приложения
             if not str(number).startswith(appendix_id):

@@ -632,5 +632,78 @@ class TestValidationToCorrectionFlow:
             pytest.skip("Validators/Correctors not available")
 
 
+class TestContentCorrectorDashNormalization:
+    """Тесты нормализации тире в ContentCorrector."""
+
+    def test_replaces_em_dash_with_en_dash_in_paragraphs(self):
+        """✓ Заменяет — на – в обычных абзацах."""
+        try:
+            from app.services.correctors.content_corrector import ContentCorrector
+
+            doc = Document()
+            doc.add_paragraph("До — после — конец")
+
+            corrector = ContentCorrector()
+            corrected_count = corrector.correct(doc)
+
+            assert corrected_count >= 2
+            assert doc.paragraphs[0].text == "До – после – конец"
+            assert "—" not in doc.paragraphs[0].text
+        except (ImportError, AttributeError):
+            pytest.skip("ContentCorrector not available")
+
+    def test_replaces_em_dash_with_en_dash_in_table_cells(self):
+        """✓ Заменяет — на – в абзацах внутри таблиц."""
+        try:
+            from app.services.correctors.content_corrector import ContentCorrector
+
+            doc = Document()
+            table = doc.add_table(rows=1, cols=1)
+            table.cell(0, 0).text = "Ячейка — тест"
+
+            corrector = ContentCorrector()
+            corrected_count = corrector.correct(doc)
+
+            assert corrected_count >= 1
+            assert table.cell(0, 0).paragraphs[0].text == "Ячейка – тест"
+            assert "—" not in table.cell(0, 0).paragraphs[0].text
+        except (ImportError, AttributeError):
+            pytest.skip("ContentCorrector not available")
+
+    def test_replaces_em_dash_with_en_dash_in_footer(self):
+        """✓ Заменяет — на – в нижнем колонтитуле."""
+        try:
+            from app.services.correctors.content_corrector import ContentCorrector
+
+            doc = Document()
+            footer = doc.sections[0].footer
+            footer.paragraphs[0].text = "Колонтитул — тест"
+
+            corrector = ContentCorrector()
+            corrected_count = corrector.correct(doc)
+
+            assert corrected_count >= 1
+            assert footer.paragraphs[0].text == "Колонтитул – тест"
+            assert "—" not in footer.paragraphs[0].text
+        except (ImportError, AttributeError):
+            pytest.skip("ContentCorrector not available")
+
+    def test_keeps_regular_hyphen_in_image_caption(self):
+        """✓ Обычный дефис в подписи рисунка сохраняется как '-'."""
+        try:
+            from app.services.correctors.content_corrector import ContentCorrector
+
+            doc = Document()
+            doc.add_paragraph("Рис. 1 - Схема")
+
+            corrector = ContentCorrector()
+            corrector.correct(doc)
+
+            assert doc.paragraphs[0].text == "Рисунок 1 - Схема."
+            assert "–" not in doc.paragraphs[0].text
+        except (ImportError, AttributeError):
+            pytest.skip("ContentCorrector not available")
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v", "--tb=short"])

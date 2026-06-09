@@ -12,8 +12,8 @@
 ## Deployment And Ops
 
 - DEPLOYMENT.md — инструкции по деплою.
-- OAUTH_SETUP_GUIDE.md — настройка OAuth.
-- OAUTH2_INTEGRATION_GUIDE.md — интеграция OAuth2.
+- OAUTH_SETUP_GUIDE.md — устаревший архивный материал, не используется в текущем auth flow.
+- OAUTH2_INTEGRATION_GUIDE.md — устаревший архивный материал, не используется в текущем auth flow.
 - POSTGRESQL_MIGRATION.md — миграция на PostgreSQL.
 
 ## Notes

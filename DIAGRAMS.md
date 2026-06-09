@@ -1,41 +1,5 @@
 # CURSA — Полный набор схем и диаграмм
 
-> Автоматически сгенерировано на основе кодовой базы проекта.  
-> Все диаграммы написаны в формате **Mermaid** — рендерятся в GitHub, GitLab, Obsidian, VS Code (плагин Mermaid Preview), Notion и др.
-
----
-
-## Содержание
-
-1. [ER-диаграмма базы данных](#1-er-диаграмма-базы-данных)
-2. [Архитектура системы (высокий уровень)](#2-архитектура-системы-высокий-уровень)
-3. [Схема развёртывания (Deployment)](#3-схема-развёртывания-deployment)
-4. [Поток аутентификации — Email/Password + JWT](#4-поток-аутентификации--emailpassword--jwt)
-5. [Поток аутентификации — OAuth2](#5-поток-аутентификации--oauth2)
-6. [Поток аутентификации — 2FA (TOTP)](#6-поток-аутентификации--2fa-totp)
-7. [Поток обработки документа (Upload → Check → Correct → Report)](#7-поток-обработки-документа-upload--check--correct--report)
-8. [Конвейер валидаторов](#8-конвейер-валидаторов)
-9. [Многопроходная автоисправление документа](#9-многопроходное-автоисправление-документа)
-10. [API — маршруты и сервисы](#10-api--маршруты-и-сервисы)
-11. [Диаграмма компонентов фронтенда](#11-диаграмма-компонентов-фронтенда)
-12. [Состояния документа (State Machine)](#12-состояния-документа-state-machine)
-13. [Жизненный цикл подписки (State Machine)](#13-жизненный-цикл-подписки-state-machine)
-14. [Поток оплаты — Stripe](#14-поток-оплаты--stripe)
-15. [Поток оплаты — YooKassa](#15-поток-оплаты--yookassa)
-16. [Управление API-ключами](#16-управление-api-ключами)
-17. [Модель ролей и доступа (RBAC)](#17-модель-ролей-и-доступа-rbac)
-18. [Диаграмма классов — Модели](#18-диаграмма-классов--модели)
-19. [Диаграмма классов — Сервисы](#19-диаграмма-классов--сервисы)
-20. [Диаграмма классов — Валидаторы](#20-диаграмма-классов--валидаторы)
-21. [Диаграмма классов — Корректоры](#21-диаграмма-классов--корректоры)
-22. [Sequence: Вход пользователя](#22-sequence-вход-пользователя)
-23. [Sequence: Загрузка и проверка документа](#23-sequence-загрузка-и-проверка-документа)
-24. [Sequence: Автоисправление документа](#24-sequence-автоисправление-документа)
-25. [Sequence: Refresh JWT-токена](#25-sequence-refresh-jwt-токена)
-26. [Структура профилей валидации](#26-структура-профилей-валидации)
-27. [Дерево маршрутов фронтенда](#27-дерево-маршрутов-фронтенда)
-28. [Обзорная диаграмма безопасности](#28-обзорная-диаграмма-безопасности)
-
 ---
 
 ## 1. ER-диаграмма базы данных
@@ -50,8 +14,6 @@ erDiagram
         string last_name
         string organization
         enum role "GUEST|USER|PRO|TEAM|ENTERPRISE|ADMIN"
-        string oauth_provider
-        string oauth_id
         bool is_email_verified
         string email_verification_token
         string totp_secret
@@ -80,66 +42,7 @@ erDiagram
         datetime updated_at
     }
 
-    SUBSCRIPTION {
-        int id PK
-        int user_id FK
-        string plan "FREE|STUDENT|PRO|TEAM|ENTERPRISE"
-        enum status "ACTIVE|INACTIVE|TRIAL|CANCELLED|EXPIRED"
-        float amount
-        string currency
-        datetime started_at
-        datetime expires_at
-        string stripe_subscription_id
-        string yookassa_subscription_id
-        json payment_metadata
-        datetime created_at
-    }
-
-    PAYMENT {
-        int id PK
-        int user_id FK
-        float amount
-        string currency
-        enum status "PENDING|COMPLETED|FAILED|REFUNDED"
-        string provider "stripe|yookassa"
-        string transaction_id
-        json payment_metadata
-        datetime completed_at
-        datetime created_at
-    }
-
-    API_KEY {
-        int id PK
-        int user_id FK
-        string name
-        string key_hash
-        string key_prefix
-        json scopes
-        int rate_limit
-        bool is_active
-        int usage_count
-        datetime last_used_at
-        datetime expires_at
-        datetime created_at
-    }
-
-    API_KEY_AUDIT {
-        int id PK
-        int user_id FK
-        int api_key_id FK
-        string event
-        json details
-        string ip_address
-        string user_agent
-        datetime created_at
-    }
-
     USER ||--o{ DOCUMENT : "uploads"
-    USER ||--o{ SUBSCRIPTION : "has"
-    USER ||--o{ PAYMENT : "makes"
-    USER ||--o{ API_KEY : "owns"
-    API_KEY ||--o{ API_KEY_AUDIT : "generates"
-    USER ||--o{ API_KEY_AUDIT : "recorded in"
 ```
 
 ---
@@ -149,36 +52,31 @@ erDiagram
 ```mermaid
 graph TB
     subgraph CLIENT["Клиент"]
-        Browser["Браузер\n(React 19 + TS)"]
+        Browser["Браузер (React 19 + TS)"]
     end
 
     subgraph BACKEND["Backend (Flask / Python 3.11)"]
-        API["REST API\n(Flask Blueprints)"]
-        WS["WebSocket\n(Flask-SocketIO)"]
-        Services["Сервисы\n(бизнес-логика)"]
-        Validators["Валидаторы\n(15+ модулей)"]
-        Correctors["Корректоры\n(многопроходные)"]
-        Models["ORM Модели\n(SQLAlchemy)"]
+        API["REST API (Flask Blueprints)"]
+        WS["WebSocket (Flask-SocketIO)"]
+        Services["Сервисы (бизнес-логика)"]
+        Validators["Валидаторы (15+ модулей)"]
+        Correctors["Корректоры (многопроходные)"]
+        Models["ORM Модели (SQLAlchemy)"]
     end
 
     subgraph ASYNC["Асинхронная обработка"]
-        Celery["Celery Worker\n(очередь задач)"]
-        Redis["Redis\n(брокер / кэш)"]
+        Celery["Celery Worker (очередь задач)"]
+        Redis["Redis (брокер / кэш)"]
     end
 
     subgraph STORAGE["Хранилище"]
-        DB[("PostgreSQL\n(production)")]
-        SQLite[("SQLite\n(разработка)")]
-        Files["Файловая система\n(uploads / corrections / reports)"]
+        DB[("PostgreSQL (production)")]
+        SQLite[("SQLite (разработка)")]
+        Files["Файловая система (uploads / corrections / reports)"]
     end
 
     subgraph EXTERNAL["Внешние сервисы"]
-        Stripe["Stripe\n(платежи)"]
-        YooKassa["YooKassa\n(платежи RU)"]
-        Google["Google OAuth2"]
-        GitHub["GitHub OAuth2"]
-        Yandex["Yandex OAuth2"]
-        SendGrid["SendGrid\n(email)"]
+        SendGrid["SendGrid (email)"]
     end
 
     Browser -->|"HTTPS REST"| API
@@ -194,11 +92,6 @@ graph TB
     API --> Celery
     Celery --> Redis
     Celery --> Services
-    Services --> Stripe
-    Services --> YooKassa
-    Services --> Google
-    Services --> GitHub
-    Services --> Yandex
     Services --> SendGrid
 ```
 
@@ -213,34 +106,34 @@ graph TB
     end
 
     subgraph CDN["CDN / Nginx"]
-        Nginx["Nginx\n(reverse proxy + static)"]
+        Nginx["Nginx (reverse proxy + static)"]
     end
 
     subgraph APP["Сервер приложений"]
-        Gunicorn["Gunicorn / Eventlet\n(WSGI server)"]
+        Gunicorn["Gunicorn / Eventlet (WSGI server)"]
         Flask["Flask Application"]
     end
 
     subgraph WORKERS["Worker-серверы"]
-        CeleryW1["Celery Worker 1\n(doc processing)"]
-        CeleryW2["Celery Worker 2\n(email tasks)"]
-        CeleryBeat["Celery Beat\n(scheduled tasks)"]
+        CeleryW1["Celery Worker 1 (doc processing)"]
+        CeleryW2["Celery Worker 2 (email tasks)"]
+        CeleryBeat["Celery Beat (scheduled tasks)"]
     end
 
     subgraph DATA["Слой данных"]
-        PG[("PostgreSQL 15\nPrimary")]
-        PGR[("PostgreSQL\nRead Replica")]
-        RedisM["Redis Master\n(broker + blacklist)"]
-        RedisS["Redis Slave\n(cache)"]
+        PG[("PostgreSQL 15 Primary")]
+        PGR[("PostgreSQL Read Replica")]
+        RedisM["Redis Master (broker + blacklist)"]
+        RedisS["Redis Slave (cache)"]
     end
 
     subgraph STORAGE2["Хранилище файлов"]
-        LocalFS["Локальная ФС\n/static/uploads\n/static/corrections\n/static/reports"]
+        LocalFS["Локальная ФС /static/uploads /static/corrections /static/reports"]
     end
 
     subgraph MONITORING["Мониторинг"]
-        Prometheus["Prometheus\n(/api/metrics)"]
-        Grafana["Grafana\n(дашборды)"]
+        Prometheus["Prometheus (/api/metrics)"]
+        Grafana["Grafana (дашборды)"]
     end
 
     User -->|"HTTPS :443"| Nginx
@@ -267,34 +160,34 @@ graph TB
 
 ```mermaid
 flowchart TD
-    A([Пользователь]) --> B["POST /api/auth/register\n{email, password, first_name}"]
-    B --> C{Валидация\nвходных данных}
+    A([Пользователь]) --> B["POST /api/auth/register {email, password, first_name}"]
+    B --> C{Валидация входных данных}
     C -->|Ошибка| D["400 Bad Request"]
-    C -->|OK| E["Создать User\n(role=USER, is_email_verified=false)"]
-    E --> F["Генерировать токен верификации\n(Redis, TTL 24h)"]
-    F --> G["Отправить email\n(SendGrid / SMTP)"]
-    G --> H["Вернуть JWT\n(access + refresh)"]
+    C -->|OK| E["Создать User (role=USER, is_email_verified=false)"]
+    E --> F["Генерировать токен верификации (Redis, TTL 24h)"]
+    F --> G["Отправить email (SendGrid / SMTP)"]
+    G --> H["Вернуть JWT (access + refresh)"]
 
-    A --> I["POST /api/auth/login\n{email, password}"]
-    I --> J{Найти User\nпо email}
+    A --> I["POST /api/auth/login {email, password}"]
+    I --> J{Найти User по email}
     J -->|Не найден| K["401 Unauthorized"]
-    J -->|Найден| L{Проверить\npassword_hash}
+    J -->|Найден| L{Проверить password_hash}
     L -->|Неверный| K
     L -->|OK| M{2FA включён?}
     M -->|Да| N["Запросить TOTP код"]
     N --> O{Проверить TOTP}
     O -->|Неверный| P["401 Invalid 2FA"]
     O -->|OK| Q
-    M -->|Нет| Q["Сгенерировать JWT\naccess (1ч) + refresh (30д)"]
+    M -->|Нет| Q["Сгенерировать JWT access (1ч) + refresh (30д)"]
     Q --> R["200 OK + tokens"]
 
-    A --> S["GET /api/auth/me\n(Bearer: access_token)"]
-    S --> T{Проверить JWT\n+ blacklist Redis}
+    A --> S["GET /api/auth/me (Bearer: access_token)"]
+    S --> T{Проверить JWT + blacklist Redis}
     T -->|Истёк / blacklist| U["401 Unauthorized"]
     T -->|OK| V["200 OK + user data"]
 
     A --> W["POST /api/auth/logout"]
-    W --> X["Добавить JTI в blacklist\n(Redis, TTL до истечения)"]
+    W --> X["Добавить JTI в blacklist (Redis, TTL до истечения)"]
     X --> Y["204 No Content"]
 
     style D fill:#f44,color:#fff
@@ -309,39 +202,37 @@ flowchart TD
 
 ---
 
-## 5. Поток аутентификации — OAuth2
+## 5. Поток аутентификации — Email/Password + JWT
 
 ```mermaid
 sequenceDiagram
     participant User as Пользователь
     participant FE as Frontend (React)
     participant BE as Backend (Flask)
-    participant OAuth as OAuth Provider<br/>(Google / GitHub / Yandex)
+    participant Redis as Redis
+    participant SendGrid as Email Service
     participant DB as PostgreSQL
 
-    User->>FE: Нажать "Войти через Google"
-    FE->>BE: POST /api/oauth/authorize/google
-    BE-->>FE: {auth_url, state}
-    FE->>OAuth: Редирект на auth_url
-    User->>OAuth: Подтвердить доступ
-    OAuth->>BE: GET /api/oauth/callback/google?code=...&state=...
-    BE->>OAuth: POST /token (обмен code на access_token)
-    OAuth-->>BE: {access_token, id_token}
-    BE->>OAuth: GET /userinfo
-    OAuth-->>BE: {sub, email, name, picture}
-    BE->>DB: Найти User по oauth_id / email
-    alt Новый пользователь
-        DB-->>BE: Не найден
-        BE->>DB: Создать User (oauth_provider, oauth_id)
-        DB-->>BE: User создан
-    else Существующий пользователь
-        DB-->>BE: User найден
-        BE->>DB: Обновить oauth_id если нужно
+    User->>FE: Ввести email и пароль
+    FE->>BE: POST /api/auth/register {email, password, first_name}
+    BE->>DB: Создать User (role=USER, is_email_verified=false)
+    BE->>Redis: Создать токен верификации (TTL 24h)
+    BE->>SendGrid: Отправить email подтверждения
+    BE-->>FE: 201 Created + JWT (access + refresh)
+
+    User->>FE: Нажать "Войти"
+    FE->>BE: POST /api/auth/login {email, password}
+    BE->>DB: Найти User по email
+    BE->>BE: Проверить password_hash
+    alt Email не подтверждён
+        BE-->>FE: 401 Email не подтвержден
+    else Неверный пароль
+        BE-->>FE: 401 Неверный email или пароль
+    else Успешный вход
+        BE-->>FE: 200 OK + JWT (access + refresh)
+        FE->>FE: Сохранить токены в localStorage
+        FE-->>User: Показать Dashboard
     end
-    BE->>BE: Сгенерировать JWT (access + refresh)
-    BE-->>FE: Редирект /auth/callback?token=...&refresh=...&is_new=true
-    FE->>FE: Сохранить токены в localStorage
-    FE-->>User: Показать Dashboard
 ```
 
 ---
@@ -351,16 +242,16 @@ sequenceDiagram
 ```mermaid
 flowchart TD
     subgraph SETUP["Настройка 2FA"]
-        A1["GET /api/auth/2fa/setup"] --> B1["Генерировать TOTP secret\n(pyotp.random_base32)"]
-        B1 --> C1["Сохранить secret во\nUser.totp_secret (temp)"]
-        C1 --> D1["Вернуть QR-код URL\n+ secret для ручного ввода"]
-        D1 --> E1["Пользователь сканирует QR\n(Google Authenticator / Authy)"]
-        E1 --> F1["POST /api/auth/2fa/enable\n{totp_code}"]
+        A1["GET /api/auth/2fa/setup"] --> B1["Генерировать TOTP secret (pyotp.random_base32)"]
+        B1 --> C1["Сохранить secret во User.totp_secret (temp)"]
+        C1 --> D1["Вернуть QR-код URL + secret для ручного ввода"]
+        D1 --> E1["Пользователь сканирует QR (приложение-аутентификатор)"]
+        E1 --> F1["POST /api/auth/2fa/enable {totp_code}"]
         F1 --> G1{Проверить TOTP}
         G1 -->|Неверный| H1["400 Invalid Code"]
         G1 -->|OK| I1["User.totp_enabled = True"]
-        I1 --> J1["Генерировать 10 backup codes\n(sha256-хэшированные)"]
-        J1 --> K1["Вернуть backup codes\n(показать единожды!)"]
+        I1 --> J1["Генерировать 10 backup codes (sha256-хэшированные)"]
+        J1 --> K1["Вернуть backup codes (показать единожды!)"]
     end
 
     subgraph LOGIN["Вход с 2FA"]
@@ -369,7 +260,7 @@ flowchart TD
         B2 -->|Да| D2{totp_enabled?}
         D2 -->|Нет| E2["Вернуть JWT"]
         D2 -->|Да| F2["Запросить TOTP/backup code"]
-        F2 --> G2["POST /api/auth/2fa/verify\n{code}"]
+        F2 --> G2["POST /api/auth/2fa/verify {code}"]
         G2 --> H2{Тип кода}
         H2 -->|TOTP| I2{pyotp.verify?}
         H2 -->|Backup| J2{Код в backup_codes?}
@@ -381,9 +272,9 @@ flowchart TD
     end
 
     subgraph DISABLE["Отключение 2FA"]
-        A3["POST /api/auth/2fa/disable\n{password}"] --> B3{Пароль верен?}
+        A3["POST /api/auth/2fa/disable {password}"] --> B3{Пароль верен?}
         B3 -->|Нет| C3["401"]
-        B3 -->|Да| D3["User.totp_enabled = False\nUser.totp_secret = None\nUser.backup_codes = []"]
+        B3 -->|Да| D3["User.totp_enabled = False User.totp_secret = None User.backup_codes = []"]
         D3 --> E3["200 OK"]
     end
 
@@ -401,50 +292,50 @@ flowchart TD
 flowchart TD
     START([Пользователь загружает DOCX]) --> A
 
-    A["POST /api/document/upload\n{file, profile_id}"] --> B{Валидация файла}
+    A["POST /api/document/upload {file, profile_id}"] --> B{Валидация файла}
     B -->|Не DOCX / > 50MB| ERR1["400 Invalid File"]
-    B -->|OK| C["Создать Document\nstatus=UPLOADED"]
+    B -->|OK| C["Создать Document status=UPLOADED"]
     C --> D{Async mode?}
-    D -->|Celery| E["Поставить задачу\nв очередь Redis"]
+    D -->|Celery| E["Поставить задачу в очередь Redis"]
     D -->|Sync| F
 
-    E --> F["DocumentProcessor\n.extract_data(docx)"]
+    E --> F["DocumentProcessor .extract_data(docx)"]
     F --> F1["Загрузить python-docx"]
-    F1 --> F2["Извлечь параграфы\nшрифты, отступы"]
-    F2 --> F3["Извлечь таблицы\nизображения, стили"]
-    F3 --> F4["Извлечь поля\nколонтитулы, сноски"]
+    F1 --> F2["Извлечь параграфы шрифты, отступы"]
+    F2 --> F3["Извлечь таблицы изображения, стили"]
+    F3 --> F4["Извлечь поля колонтитулы, сноски"]
     F4 --> F5{{"Структурированные данные документа"}}
 
-    F5 --> G["ValidationEngine\n.validate_document(data, profile)"]
-    G --> G1["Загрузить профиль ГОСТ\n(JSON)"]
-    G1 --> G2["Запустить 15+ валидаторов\nпоследовательно"]
-    G2 --> G3{{"Список нарушений\n[severity, location, message]"}}
-    G3 --> G4["Подсчитать статистику\n(score, completion_%)"]
-    G4 --> H["Обновить Document\ncheck_results=JSON\nstatus=CHECKED"]
-    H --> I{{"Результаты проверки\nпользователю"}}
+    F5 --> G["ValidationEngine .validate_document(data, profile)"]
+    G --> G1["Загрузить профиль ГОСТ (JSON)"]
+    G1 --> G2["Запустить 15+ валидаторов последовательно"]
+    G2 --> G3{{"Список нарушений [severity, location, message]"}}
+    G3 --> G4["Подсчитать статистику (score, completion_%)"]
+    G4 --> H["Обновить Document check_results=JSON status=CHECKED"]
+    H --> I{{"Результаты проверки пользователю"}}
 
-    I --> J{Пользователь хочет\nавтоисправление?}
+    I --> J{Пользователь хочет автоисправление?}
     J -->|Нет| REPORT
     J -->|Да| K
 
-    K["POST /api/document/correct\n{document_id}"] --> L["DocumentCorrector\n.correct_multipass(docx)"]
-    L --> M["Проход 1: Шрифты\nTimes New Roman 14pt"]
-    M --> N["Проход 2: Поля\n3/1/2/2 см"]
-    N --> O["Проход 3: Интервалы\n1.5, отступ 1.25 см"]
-    O --> P["Проход 4: Структура\nзаголовки, нумерация"]
-    P --> Q["Ре-валидация после\nкаждого прохода"]
-    Q --> R{Все проходы\nвыполнены?}
+    K["POST /api/document/correct {document_id}"] --> L["DocumentCorrector .correct_multipass(docx)"]
+    L --> M["Проход 1: Шрифты Times New Roman 14pt"]
+    M --> N["Проход 2: Поля 3/1/2/2 см"]
+    N --> O["Проход 3: Интервалы 1.5, отступ 1.25 см"]
+    O --> P["Проход 4: Структура заголовки, нумерация"]
+    P --> Q["Ре-валидация после каждого прохода"]
+    Q --> R{Все проходы выполнены?}
     R -->|Нет| M
-    R -->|Да| S["Сохранить исправленный DOCX\napp/static/corrections/"]
-    S --> T["Обновить Document\ncorrected_filename\nstatus=CORRECTED"]
+    R -->|Да| S["Сохранить исправленный DOCX app/static/corrections/"]
+    S --> T["Обновить Document corrected_filename status=CORRECTED"]
 
     T --> REPORT
     I --> REPORT
 
-    REPORT["POST /api/document/generate-report\n{document_id}"] --> REP1["Создать DOCX-отчёт\n(docxtpl)"]
-    REP1 --> REP2["Включить: нарушения,\nисправления, рекомендации"]
-    REP2 --> REP3["Сохранить в\napp/static/reports/"]
-    REP3 --> END(["Ссылки для скачивания\nисправленного файла + отчёта"])
+    REPORT["POST /api/document/generate-report {document_id}"] --> REP1["Создать DOCX-отчёт (docxtpl)"]
+    REP1 --> REP2["Включить: нарушения, исправления, рекомендации"]
+    REP2 --> REP3["Сохранить в app/static/reports/"]
+    REP3 --> END(["Ссылки для скачивания исправленного файла + отчёта"])
 
     style ERR1 fill:#f44,color:#fff
     style END fill:#4a4,color:#fff
@@ -456,29 +347,29 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    INPUT{{"Данные документа\n(extract_data)"}} --> ENGINE
+    INPUT{{"Данные документа (extract_data)"}} --> ENGINE
 
     subgraph ENGINE["ValidationEngine"]
         direction TB
-        V1["StructureValidator\nСтруктура разделов,\nоглавление"]
-        V2["FontValidator\nTimes New Roman 14pt\n(код: 12pt)"]
-        V3["MarginValidator\nПоля: лев 3, пр 1,\nвер 2, ниж 2 (см)"]
-        V4["ParagraphValidator\nМежстрочный 1.5,\nотступ 1.25 см"]
-        V5["HeadingValidator\nИерархия, нумерация,\nоформление"]
-        V6["BibliographyValidator\nГОСТ Р 7.0.100-2018,\nуказатели источников"]
-        V7["TableValidator\nСтруктура таблиц,\nподписи, нумерация"]
-        V8["FormulaValidator\nФормулы, нумерация\n(Уравнение 1.1)"]
-        V9["ImageValidator\nИзображения,\nподписи \"Рисунок X\""]
-        V10["AppendixValidator\nПриложения A, Б...\nструктура"]
-        V11["AdvancedFormatValidator\nКомплексное\nоформление"]
-        V12["CrossReferenceValidator\nВнутренние ссылки,\nконсистентность"]
-        V13["HeaderFooterValidator\nКолонтитулы,\nномера страниц"]
-        V14["FootnoteValidator\nСноски, расположение,\nоформление"]
-        V15["PageBreakValidator\nРазрывы страниц,\nраздельность глав"]
+        V1["StructureValidator Структура разделов, оглавление"]
+        V2["FontValidator Times New Roman 14pt (код: 12pt)"]
+        V3["MarginValidator Поля: лев 3, пр 1, вер 2, ниж 2 (см)"]
+        V4["ParagraphValidator Межстрочный 1.5, отступ 1.25 см"]
+        V5["HeadingValidator Иерархия, нумерация, оформление"]
+        V6["BibliographyValidator ГОСТ Р 7.0.100-2018, указатели источников"]
+        V7["TableValidator Структура таблиц, подписи, нумерация"]
+        V8["FormulaValidator Формулы, нумерация (Уравнение 1.1)"]
+        V9["ImageValidator Изображения, подписи \"Рисунок X\""]
+        V10["AppendixValidator Приложения A, Б... структура"]
+        V11["AdvancedFormatValidator Комплексное оформление"]
+        V12["CrossReferenceValidator Внутренние ссылки, консистентность"]
+        V13["HeaderFooterValidator Колонтитулы, номера страниц"]
+        V14["FootnoteValidator Сноски, расположение, оформление"]
+        V15["PageBreakValidator Разрывы страниц, раздельность глав"]
     end
 
     ENGINE --> AGG["Агрегация результатов"]
-    AGG --> STATS["Статистика:\n• total_issues\n• by_severity (ERROR/WARN/INFO)\n• by_category\n• completion_%\n• score_100"]
+    AGG --> STATS["Статистика: • total_issues • by_severity (ERROR/WARN/INFO) • by_category • completion_% • score_100"]
     STATS --> OUTPUT{{"check_results JSON"}}
 
     V1 & V2 & V3 & V4 & V5 --> AGG
@@ -492,41 +383,41 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    START(["Исходный DOCX"]) --> LOAD["Загрузить DOCX\npython-docx"]
-    LOAD --> XML["XMLDocumentEditor\nРаспаковать ZIP → document.xml"]
+    START(["Исходный DOCX"]) --> LOAD["Загрузить DOCX python-docx"]
+    LOAD --> XML["XMLDocumentEditor Распаковать ZIP → document.xml"]
 
     XML --> P1
 
     subgraph PASSES["Многопроходное исправление"]
-        P1["Проход 1: ШРИФТЫ\n• Times New Roman → все параграфы\n• Размер: 14pt (обычный), 12pt (код)\n• Жирный/курсив → только заголовки"]
-        P1 --> R1["Ре-валидация\nFontValidator"]
+        P1["Проход 1: ШРИФТЫ • Times New Roman → все параграфы • Размер: 14pt (обычный), 12pt (код) • Жирный/курсив → только заголовки"]
+        P1 --> R1["Ре-валидация FontValidator"]
         R1 --> P2
 
-        P2["Проход 2: ПОЛЯ СТРАНИЦЫ\n• Левое: 3.0 см\n• Правое: 1.0 см\n• Верхнее: 2.0 см\n• Нижнее: 2.0 см"]
-        P2 --> R2["Ре-валидация\nMarginValidator"]
+        P2["Проход 2: ПОЛЯ СТРАНИЦЫ • Левое: 3.0 см • Правое: 1.0 см • Верхнее: 2.0 см • Нижнее: 2.0 см"]
+        P2 --> R2["Ре-валидация MarginValidator"]
         R2 --> P3
 
-        P3["Проход 3: МЕЖСТРОЧНЫЕ ИНТЕРВАЛЫ\n• Интервал: 1.5 строки\n• Отступ первой строки: 1.25 см\n• Интервал до/после абзаца: 0"]
-        P3 --> R3["Ре-валидация\nParagraphValidator"]
+        P3["Проход 3: МЕЖСТРОЧНЫЕ ИНТЕРВАЛЫ • Интервал: 1.5 строки • Отступ первой строки: 1.25 см • Интервал до/после абзаца: 0"]
+        P3 --> R3["Ре-валидация ParagraphValidator"]
         R3 --> P4
 
-        P4["Проход 4: СТРУКТУРА\n• Нумерация разделов (1, 1.1, 1.1.1)\n• Иерархия заголовков\n• Оглавление (при необходимости)"]
-        P4 --> R4["Ре-валидация\nStructure + HeadingValidator"]
+        P4["Проход 4: СТРУКТУРА • Нумерация разделов (1, 1.1, 1.1.1) • Иерархия заголовков • Оглавление (при необходимости)"]
+        P4 --> R4["Ре-валидация Structure + HeadingValidator"]
         R4 --> P5
 
-        P5["Проход 5 (опц.): СПИСКИ ЛИТЕРАТУРЫ\n• Нумерация источников\n• Формат ГОСТ"]
-        P5 --> R5["Ре-валидация\nBibliographyValidator"]
+        P5["Проход 5 (опц.): СПИСКИ ЛИТЕРАТУРЫ • Нумерация источников • Формат ГОСТ"]
+        P5 --> R5["Ре-валидация BibliographyValidator"]
     end
 
     R5 --> SAVE["Запаковать XML → DOCX"]
-    SAVE --> RESULT(["Исправленный DOCX\napp/static/corrections/"])
+    SAVE --> RESULT(["Исправленный DOCX app/static/corrections/"])
 
     subgraph XML_OPS["Операции XMLDocumentEditor"]
         direction LR
-        XA["Изменить <w:rPr>\n(шрифт, размер)"]
-        XB["Изменить <w:pPr>\n(отступы, интервалы)"]
-        XC["Изменить <w:sectPr>\n(поля страницы)"]
-        XD["Изменить <w:numPr>\n(нумерация)"]
+        XA["Изменить <w:rPr> (шрифт, размер)"]
+        XB["Изменить <w:pPr> (отступы, интервалы)"]
+        XC["Изменить <w:sectPr> (поля страницы)"]
+        XD["Изменить <w:numPr> (нумерация)"]
     end
 
     style RESULT fill:#4a4,color:#fff
@@ -539,38 +430,29 @@ flowchart TD
 ```mermaid
 graph TB
     subgraph ROUTES["API Маршруты (Flask Blueprints)"]
-        R_AUTH["auth_routes.py\n/api/auth/*\n• register, login, logout\n• me, refresh\n• forgot/reset password\n• 2fa/setup, enable, disable, verify"]
-        R_OAUTH["oauth_routes.py\n/api/oauth/*\n• authorize/<provider>\n• callback/<provider>"]
-        R_DOC["document_routes.py\n/api/document/*\n• upload, upload-batch\n• correct, generate-report\n• <id>/corrected"]
-        R_VALID["validation_routes.py\n/api/validation/*\n• check, quick-check\n• validators, profiles"]
-        R_PROF["profile_routes.py\n/api/profiles/*\n• GET list, GET by id\n• POST create\n• PATCH update\n• DELETE"]
-        R_PAY["payment_routes.py\n/api/payments/*\n• plans, subscription\n• subscribe, cancel\n• history\n• webhook/stripe\n• webhook/yookassa"]
-        R_KEY["api_key_routes.py\n/api/api-keys/*\n• GET list, POST create\n• DELETE, PATCH\n• <id>/regenerate"]
-        R_HEALTH["health_routes.py\n/api/health"]
-        R_PREVIEW["preview_routes.py\n/api/preview/<id>"]
+        R_AUTH["auth_routes.py /api/auth/* • register, login, logout • me, refresh • forgot/reset password • 2fa/setup, enable, disable, verify"]
+        R_DOC["document_routes.py /api/document/* • upload, upload-batch • correct, generate-report • <id>/corrected"]
+        R_VALID["validation_routes.py /api/validation/* • check, quick-check • validators, profiles"]
+        R_PROF["profile_routes.py /api/profiles/* • GET list, GET by id • POST create • PATCH update • DELETE"]
+        R_HEALTH["health_routes.py /api/health"]
+        R_PREVIEW["preview_routes.py /api/preview/<id>"]
     end
 
     subgraph SERVICES["Сервисный слой"]
-        S_VALID["ValidationEngine\nОркестрирует валидаторы"]
-        S_PROC["DocumentProcessor\nИзвлечение данных DOCX"]
-        S_CORR["DocumentCorrector\nМногопроходное исправление"]
-        S_XML["XMLDocumentEditor\nНизкоуровневый OOXML"]
-        S_WORK["WorkflowService\nОркестрация end-to-end"]
-        S_PAY["PaymentService\nStripe + YooKassa"]
-        S_OAUTH["OAuthService\nGoogle/GitHub/Yandex"]
-        S_EMAIL["EmailService\nSendGrid / SMTP"]
-        S_TOKEN["TokenService\nJWT + Redis blacklist"]
-        S_TOTP["TOTPService\npyotp 2FA"]
-        S_VERIFY["VerificationService\nEmail/password tokens"]
-        S_APIKEY["APIKeyAuth\nАутентификация по ключу"]
+        S_VALID["ValidationEngine Оркестрирует валидаторы"]
+        S_PROC["DocumentProcessor Извлечение данных DOCX"]
+        S_CORR["DocumentCorrector Многопроходное исправление"]
+        S_XML["XMLDocumentEditor Низкоуровневый OOXML"]
+        S_WORK["WorkflowService Оркестрация end-to-end"]
+        S_EMAIL["EmailService SendGrid / SMTP"]
+        S_TOKEN["TokenService JWT + Redis blacklist"]
+        S_TOTP["TOTPService pyotp 2FA"]
+        S_VERIFY["VerificationService Email/password tokens"]
     end
 
     R_AUTH --> S_TOKEN & S_TOTP & S_EMAIL & S_VERIFY
-    R_OAUTH --> S_OAUTH & S_TOKEN
     R_DOC --> S_WORK & S_PROC & S_VALID & S_CORR
     R_VALID --> S_VALID & S_PROC
-    R_PAY --> S_PAY
-    R_KEY --> S_APIKEY
     S_CORR --> S_XML
     S_WORK --> S_PROC & S_VALID & S_CORR
 ```
@@ -582,47 +464,45 @@ graph TB
 ```mermaid
 graph TB
     subgraph APP["App.tsx (корень)"]
-        CTX["Контексты\n• AuthContext\n• ColorModeContext\n• CheckHistoryContext"]
-        ROUTER["React Router v7\n(lazy-loaded routes)"]
+        CTX["Контексты • AuthContext • ColorModeContext • CheckHistoryContext"]
+        ROUTER["React Router v7 (lazy-loaded routes)"]
     end
 
     subgraph LAYOUT["Основной Layout"]
-        SIDEBAR["AppSidebar\napp-sidebar.tsx"]
-        HEADER["SiteHeader\nsite-header.tsx"]
-        NAV_MAIN["NavMain\nnav-main.tsx"]
-        NAV_USER["NavUser\nnav-user.tsx"]
-        NAV_DOCS["NavDocuments\nnav-documents.tsx"]
+        SIDEBAR["AppSidebar app-sidebar.tsx"]
+        HEADER["SiteHeader site-header.tsx"]
+        NAV_MAIN["NavMain nav-main.tsx"]
+        NAV_USER["NavUser nav-user.tsx"]
+        NAV_DOCS["NavDocuments nav-documents.tsx"]
     end
 
     subgraph PAGES["Страницы (pages/)"]
-        P_HOME["HomePageLinear\n(Landing)"]
-        P_LOGIN["LoginPage\n(Auth)"]
-        P_UPLOAD["UploadPage\n(Загрузка)"]
-        P_CHECK["CheckPage\n(Результаты проверки)"]
-        P_DASH["DashboardPage\n(Дашборд)"]
-        P_REPORT["ReportPage\n(Отчёт)"]
-        P_HIST["HistoryPage\n(История)"]
-        P_PROF["ProfilesPage\n(Профили)"]
-        P_KEYS["APIKeysPage\n(API-ключи)"]
-        P_BILL["BillingPage\n(Оплата)"]
-        P_ACC["AccountPage\n(Аккаунт)"]
-        P_ADM["AdminPage\n(Администратор)"]
-        P_PREV["PreviewPage\n(Предпросмотр)"]
-        P_OAUTH["OAuthCallbackPage\n(OAuth-callback)"]
+        P_HOME["HomePageLinear (Landing)"]
+        P_LOGIN["LoginPage (Auth)"]
+        P_UPLOAD["UploadPage (Загрузка)"]
+        P_CHECK["CheckPage (Результаты проверки)"]
+        P_DASH["DashboardPage (Дашборд)"]
+        P_REPORT["ReportPage (Отчёт)"]
+        P_HIST["HistoryPage (История)"]
+        P_PROF["ProfilesPage (Профили)"]
+        P_KEYS["APIKeysPage (API-ключи)"]
+        P_ACC["AccountPage (Аккаунт)"]
+        P_ADM["AdminPage (Администратор)"]
+        P_PREV["PreviewPage (Предпросмотр)"]
     end
 
     subgraph COMPONENTS["Компоненты (components/)"]
-        C_AUTH["auth/\n• AuthShell\n• OAuthLogin\n• GoogleOAuthLogin"]
-        C_UI["ui/ (Shadcn/Radix)\n• button, dialog, input\n• table, sidebar, card\n• badge, tooltip, tabs\n• (15+ компонентов)"]
-        C_DOC["Документы\n• DocumentViewer\n• DataTable"]
-        C_PROF["Профили\n• ProfileEditor\n• ProfileComparison\n• ProfileValidation\n• ProfileStatistics"]
+        C_AUTH["auth/ • AuthShell • LoginForm • RegisterForm"]
+        C_UI["ui/ (Shadcn/Radix) • button, dialog, input • table, sidebar, card • badge, tooltip, tabs • (15+ компонентов)"]
+        C_DOC["Документы • DocumentViewer • DataTable"]
+        C_PROF["Профили • ProfileEditor • ProfileComparison • ProfileValidation • ProfileStatistics"]
         C_ERR["ErrorBoundary"]
         C_DEMO["DemoSection"]
     end
 
     subgraph API_CLIENT["api/client.ts"]
-        AX["Axios instance\n+ interceptors\n(JWT refresh)"]
-        TYPES["TypeScript типы\n(User, Document,\nSubscription, APIKey...)"]
+        AX["Axios instance + interceptors (JWT refresh)"]
+        TYPES["TypeScript типы (User, Document, APIKey...)"]
     end
 
     APP --> LAYOUT
@@ -640,19 +520,19 @@ graph TB
 stateDiagram-v2
     [*] --> UPLOADED : POST /upload (файл принят)
 
-    UPLOADED --> CHECKING : Начало валидации\n(sync или Celery task)
-    CHECKING --> CHECKED : ValidationEngine завершён\n(check_results сохранены)
-    CHECKING --> ERROR : Ошибка обработки\n(невалидный DOCX и т.д.)
+    UPLOADED --> CHECKING : Начало валидации (sync или Celery task)
+    CHECKING --> CHECKED : ValidationEngine завершён (check_results сохранены)
+    CHECKING --> ERROR : Ошибка обработки (невалидный DOCX и т.д.)
 
-    CHECKED --> CORRECTING : POST /correct\n(пользователь запросил исправление)
-    CHECKED --> CHECKED : Повторная проверка\n(другой профиль)
+    CHECKED --> CORRECTING : POST /correct (пользователь запросил исправление)
+    CHECKED --> CHECKED : Повторная проверка (другой профиль)
 
-    CORRECTING --> CORRECTED : DocumentCorrector завершён\n(corrected_filename сохранён)
+    CORRECTING --> CORRECTED : DocumentCorrector завершён (corrected_filename сохранён)
     CORRECTING --> ERROR : Ошибка исправления
 
-    CORRECTED --> CORRECTING : Повторное исправление\n(другой профиль)
+    CORRECTED --> CORRECTING : Повторное исправление (другой профиль)
 
-    CHECKED --> [*] : Скачать отчёт\n(generate-report)
+    CHECKED --> [*] : Скачать отчёт (generate-report)
     CORRECTED --> [*] : Скачать исправленный файл
 
     ERROR --> UPLOADED : Повторная загрузка
@@ -668,192 +548,64 @@ stateDiagram-v2
 
 ---
 
-## 13. Жизненный цикл подписки (State Machine)
-
-```mermaid
-stateDiagram-v2
-    [*] --> FREE : Регистрация\n(роль USER)
-
-    FREE --> TRIAL : Начало пробного периода
-
-    FREE --> ACTIVE : Оформить подписку\n(Stripe / YooKassa)
-    TRIAL --> ACTIVE : Оплата после пробного
-
-    ACTIVE --> CANCELLED : Пользователь отменил\n(webhook: subscription.deleted)
-    ACTIVE --> EXPIRED : Срок истёк\n(без продления)
-    ACTIVE --> ACTIVE : Успешное продление\n(webhook: invoice.succeeded)
-
-    TRIAL --> EXPIRED : Пробный период истёк
-
-    CANCELLED --> ACTIVE : Повторная подписка
-    EXPIRED --> ACTIVE : Повторная подписка
-
-    CANCELLED --> [*]
-    EXPIRED --> [*]
-
-    note right of ACTIVE
-        Stripe webhooks:
-        • customer.subscription.deleted
-        • invoice.payment_succeeded
-        • invoice.payment_failed
-
-        YooKassa webhooks:
-        • payment.succeeded
-        • payment.canceled
-    end note
-```
-
----
-
-## 14. Поток оплаты — Stripe
-
-```mermaid
-sequenceDiagram
-    participant User as Пользователь
-    participant FE as Frontend
-    participant BE as Backend
-    participant Stripe as Stripe API
-    participant DB as PostgreSQL
-
-    User->>FE: Выбрать тарифный план
-    FE->>BE: GET /api/payments/plans
-    BE-->>FE: [{plan, price, features}]
-    FE->>BE: POST /api/payments/subscribe\n{plan, payment_method_id}
-    BE->>Stripe: customers.create(email)
-    Stripe-->>BE: {customer_id}
-    BE->>Stripe: subscriptions.create\n{customer, price_id, payment_method}
-    Stripe-->>BE: {subscription_id, status}
-    BE->>DB: Создать Subscription\n(plan, status=ACTIVE, stripe_subscription_id)
-    BE->>DB: Создать Payment\n(amount, status=COMPLETED)
-    BE->>DB: Обновить User.role → PRO/TEAM/...
-    BE-->>FE: {success, subscription}
-    FE-->>User: "Подписка оформлена!"
-
-    Note over Stripe,BE: Async Webhooks
-
-    Stripe->>BE: POST /api/payments/webhook/stripe\n(X-Stripe-Signature)
-    BE->>BE: Проверить подпись\n(STRIPE_WEBHOOK_SECRET)
-    alt invoice.payment_succeeded
-        BE->>DB: Продлить Subscription.expires_at
-        BE->>DB: Создать Payment (COMPLETED)
-    else invoice.payment_failed
-        BE->>DB: Subscription.status = INACTIVE
-        BE->>DB: Создать Payment (FAILED)
-    else customer.subscription.deleted
-        BE->>DB: Subscription.status = CANCELLED
-        BE->>DB: User.role → USER
-    end
-    BE-->>Stripe: 200 OK
-```
-
----
-
-## 15. Поток оплаты — YooKassa
-
-```mermaid
-sequenceDiagram
-    participant User as Пользователь
-    participant FE as Frontend
-    participant BE as Backend
-    participant YK as YooKassa API
-    participant DB as PostgreSQL
-
-    User->>FE: Выбрать план (RU рынок)
-    FE->>BE: POST /api/payments/subscribe\n{plan, provider="yookassa"}
-    BE->>YK: Создать платёж\n{amount, currency=RUB, capture=true}
-    YK-->>BE: {payment_id, confirmation_url}
-    BE->>DB: Создать Payment\n(status=PENDING, provider=yookassa)
-    BE-->>FE: {confirmation_url}
-    FE-->>User: Редирект на YooKassa\n(3DS страница)
-    User->>YK: Оплатить
-    YK->>BE: POST /api/payments/webhook/yookassa\n{event: payment.succeeded}
-    BE->>DB: Обновить Payment → COMPLETED
-    BE->>DB: Создать Subscription (ACTIVE)
-    BE->>DB: Обновить User.role
-    BE-->>YK: 200 OK
-    User->>FE: Вернуться на сайт
-    FE->>BE: GET /api/payments/subscription
-    BE-->>FE: {plan, status: ACTIVE}
-    FE-->>User: "Подписка активна!"
-```
-
----
-
-## 16. Управление API-ключами
+## 13. Аутентификация и доступ
 
 ```mermaid
 flowchart TD
-    subgraph CREATE["Создание ключа"]
-        A1["POST /api/api-keys\n{name, scopes, rate_limit}"] --> B1["Генерировать ключ\nsk_<prefix>_<random64>"]
-        B1 --> C1["sha256(key) → key_hash\nSохранить key_prefix"]
-        C1 --> D1["Создать APIKey в DB\n(key_hash, scopes, rate_limit)"]
-        D1 --> E1["Создать AuditLog\n(event=created)"]
-        E1 --> F1["Вернуть ключ\n(единственный раз!)"]
+    subgraph REGISTER["Регистрация"]
+        A1["POST /api/auth/register {email, password}"] --> B1["Валидация + хеширование пароля"]
+        B1 --> C1["Создать User в DB"]
+        C1 --> D1["Выдать JWT токены"]
     end
 
-    subgraph AUTH["Аутентификация по ключу"]
-        A2["Request: X-API-Key: sk_xxx_..."] --> B2["Извлечь prefix"]
-        B2 --> C2["Найти APIKey по prefix\n(WHERE is_active=True)"]
-        C2 --> D2{sha256(input)\n== key_hash?}
-        D2 -->|Нет| E2["401 Invalid Key"]
-        D2 -->|Да| F2{Срок не истёк?}
-        F2 -->|Истёк| G2["401 Key Expired"]
-        F2 -->|OK| H2{Scope разрешён?}
-        H2 -->|Нет| I2["403 Forbidden"]
-        H2 -->|Да| J2{Rate limit OK?}
-        J2 -->|Превышен| K2["429 Too Many Requests"]
-        J2 -->|OK| L2["Обновить last_used_at\nusage_count++"]
-        L2 --> M2["Запрос разрешён"]
+    subgraph AUTH["Логин + доступ"]
+        A2["POST /api/auth/login"] --> B2["Проверить email/password"]
+        B2 --> C2{"Успех?"}
+        C2 -->|Нет| E2["401 Unauthorized"]
+        C2 -->|Да| F2["Сгенерировать access/refresh JWT"]
+        F2 --> G2["Bearer токен в защищённых маршрутах"]
+        G2 --> H2{"Токен валиден?"}
+        H2 -->|Нет| I2["401 Unauthorized"]
+        H2 -->|Да| J2["Доступ разрешён"]
     end
 
-    subgraph AUDIT["Аудит"]
-        N["Все операции с ключами\nписьменно фиксируются в\nAPIKeyAudit:\n• created, deleted, regenerated\n• used, rate_limited\n+ ip_address, user_agent"]
+    subgraph AUDIT["Аудит безопасности"]
+        N["Логируются логины, ошибки аутентификации и критичные действия"]
     end
 
     style E2 fill:#f44,color:#fff
-    style G2 fill:#f44,color:#fff
     style I2 fill:#f44,color:#fff
-    style K2 fill:#f44,color:#fff
-    style M2 fill:#4a4,color:#fff
+    style J2 fill:#4a4,color:#fff
 ```
 
 ---
 
-## 17. Модель ролей и доступа (RBAC)
+## 14. Модель ролей и доступа (RBAC)
 
 ```mermaid
 graph TD
     subgraph ROLES["Роли пользователей"]
-        GUEST["GUEST\n(неаутентифицирован)"]
-        USER["USER\n(зарегистрирован)"]
-        PRO["PRO\n(платная подписка)"]
-        TEAM["TEAM\n(командная подписка)"]
-        ENTERPRISE["ENTERPRISE\n(корпоративная)"]
-        ADMIN["ADMIN\n(администратор)"]
+        GUEST["GUEST (неаутентифицирован)"]
+        USER["USER (зарегистрирован)"]
+        ADMIN["ADMIN (администратор)"]
     end
 
     subgraph PERMS["Разрешения"]
-        P1["• Проверить документ\n  1 раз/день"]
-        P2["• Просмотр результатов\n• История документов"]
-        P3["• Проверка 5 раз/день\n• Экспорт отчётов"]
-        P4["• Неограниченные проверки\n• Автоисправление\n• API-ключи\n• Пакетная загрузка"]
-        P5["• Всё из PRO\n• 10 пользователей\n• Командные профили"]
-        P6["• Всё из TEAM\n• AI-функции\n• SLA поддержка\n• Кастомный профиль"]
-        P7["• Полный доступ\n• Управление пользователями\n• Системные настройки\n• Метрики / мониторинг"]
+        P1["• Проверить документ   1 раз/день"]
+        P2["• Просмотр результатов • История документов"]
+        P3["• Проверка 5 раз/день • Экспорт отчётов"]
+        P7["• Полный доступ • Управление пользователями • Системные настройки • Метрики / мониторинг"]
     end
 
     GUEST --> P1
     USER --> P1 & P2 & P3
-    PRO --> P1 & P2 & P3 & P4
-    TEAM --> P1 & P2 & P3 & P4 & P5
-    ENTERPRISE --> P1 & P2 & P3 & P4 & P5 & P6
     ADMIN --> P7
 
     subgraph UPGRADE["Повышение роли"]
         U1["Регистрация → USER"]
-        U2["Оплата STUDENT → USER+"]
-        U3["Оплата PRO → PRO"]
-        U4["Оплата TEAM → TEAM"]
+        U2["Одобрение расширенного доступа → PRO"]
+        U3["Подключение командного режима → TEAM"]
+        U4["Корпоративное подключение → ENTERPRISE"]
         U5["Договор → ENTERPRISE"]
         U6["Ручное → ADMIN"]
     end
@@ -861,7 +613,7 @@ graph TD
 
 ---
 
-## 18. Диаграмма классов — Модели
+## 15. Диаграмма классов — Модели
 
 ```mermaid
 classDiagram
@@ -873,8 +625,6 @@ classDiagram
         +str last_name
         +str organization
         +UserRole role
-        +str oauth_provider
-        +str oauth_id
         +bool is_email_verified
         +str totp_secret
         +list backup_codes
@@ -898,34 +648,6 @@ classDiagram
         +dict correction_results
         +str corrected_filename
         +str celery_task_id
-        +to_dict() dict
-    }
-
-    class Subscription {
-        +int id
-        +int user_id
-        +str plan
-        +SubscriptionStatus status
-        +float amount
-        +str currency
-        +datetime started_at
-        +datetime expires_at
-        +str stripe_subscription_id
-        +str yookassa_subscription_id
-        +is_active() bool
-        +to_dict() dict
-    }
-
-    class Payment {
-        +int id
-        +int user_id
-        +float amount
-        +str currency
-        +PaymentStatus status
-        +str provider
-        +str transaction_id
-        +dict payment_metadata
-        +datetime completed_at
         +to_dict() dict
     }
 
@@ -978,37 +700,16 @@ classDiagram
         ERROR
     }
 
-    class SubscriptionStatus {
-        <<enumeration>>
-        ACTIVE
-        INACTIVE
-        TRIAL
-        CANCELLED
-        EXPIRED
-    }
-
-    class PaymentStatus {
-        <<enumeration>>
-        PENDING
-        COMPLETED
-        FAILED
-        REFUNDED
-    }
-
     User "1" --> "N" Document : uploads
-    User "1" --> "N" Subscription : has
-    User "1" --> "N" Payment : makes
     User "1" --> "N" APIKey : owns
     APIKey "1" --> "N" APIKeyAudit : logs
     User --> UserRole
     Document --> DocumentStatus
-    Subscription --> SubscriptionStatus
-    Payment --> PaymentStatus
 ```
 
 ---
 
-## 19. Диаграмма классов — Сервисы
+## 16. Диаграмма классов — Сервисы
 
 ```mermaid
 classDiagram
@@ -1058,27 +759,17 @@ classDiagram
         +generate_report(document_id) str
     }
 
-    class PaymentService {
-        +get_plans() list
-        +create_subscription(user, plan, payment_method) Subscription
-        +cancel_subscription(user) bool
-        +handle_stripe_webhook(payload, sig) bool
-        +handle_yookassa_webhook(payload) bool
-        +get_payment_history(user_id) list
-    }
-
-    class OAuthService {
-        +get_providers() list
-        +get_authorization_url(provider, state) str
-        +handle_callback(provider, code, state) dict
-        +get_user_info(provider, token) dict
-        +create_or_update_user(provider, user_info) User
+    class AuthService {
+        +register(email, password, first_name) User
+        +login(email, password) dict
+        +refresh(refresh_token) str
+        +revoke(jti) bool
     }
 
     class EmailService {
         +send_verification_email(user) bool
         +send_password_reset_email(user, token) bool
-        +send_payment_confirmation(user, payment) bool
+        +send_system_notification(user, subject) bool
         -_send_via_sendgrid(to, subject, html) bool
         -_send_via_smtp(to, subject, html) bool
     }
@@ -1107,7 +798,7 @@ classDiagram
 
 ---
 
-## 20. Диаграмма классов — Валидаторы
+## 17. Диаграмма классов — Валидаторы
 
 ```mermaid
 classDiagram
@@ -1208,7 +899,7 @@ classDiagram
 
 ---
 
-## 21. Диаграмма классов — Корректоры
+## 18. Диаграмма классов — Корректоры
 
 ```mermaid
 classDiagram
@@ -1291,7 +982,7 @@ classDiagram
 
 ---
 
-## 22. Sequence: Вход пользователя
+## 19. Sequence: Вход пользователя
 
 ```mermaid
 sequenceDiagram
@@ -1323,7 +1014,7 @@ sequenceDiagram
         API->>API: Сгенерировать JWT
         API-->>AC: 200 {access_token, refresh_token, user}
     else Успешный вход
-        API->>API: Сгенерировать JWT\n(access 1ч + refresh 30д)
+        API->>API: Сгенерировать JWT (access 1ч + refresh 30д)
         API-->>AC: 200 {access_token, refresh_token, user}
     end
 
@@ -1334,7 +1025,7 @@ sequenceDiagram
 
 ---
 
-## 23. Sequence: Загрузка и проверка документа
+## 20. Sequence: Загрузка и проверка документа
 
 ```mermaid
 sequenceDiagram
@@ -1348,9 +1039,9 @@ sequenceDiagram
     User->>FE: Перетащить DOCX файл
     User->>FE: Выбрать профиль (ГОСТ/ВУЗ)
     User->>FE: Нажать "Проверить"
-    FE->>BE: POST /api/document/upload\n{file, profile_id}\nAuthorization: Bearer <token>
-    BE->>BE: Валидировать файл\n(расширение, размер ≤50MB)
-    BE->>DB: INSERT INTO documents\n(status=UPLOADED, profile_id)
+    FE->>BE: POST /api/document/upload {file, profile_id} Authorization: Bearer <token>
+    BE->>BE: Валидировать файл (расширение, размер ≤50MB)
+    BE->>DB: INSERT INTO documents (status=UPLOADED, profile_id)
     BE->>Celery: task = process_document.delay(doc_id)
     BE->>DB: UPDATE documents SET celery_task_id=task.id
     BE-->>FE: 202 {document_id, status: "UPLOADED"}
@@ -1364,19 +1055,19 @@ sequenceDiagram
         FE-->>User: Прогресс-бар обновляется
     end
 
-    Celery->>DB: UPDATE documents\n(status=CHECKED,\ncheck_results=JSON)
+    Celery->>DB: UPDATE documents (status=CHECKED, check_results=JSON)
     Celery->>WS: emit("task_complete", {doc_id})
     WS-->>FE: task_complete event
     FE->>BE: GET /api/validation/check?doc_id={id}
     BE->>DB: SELECT check_results
     DB-->>BE: {issues, score, completion_%}
     BE-->>FE: 200 {results}
-    FE-->>User: Показать страницу результатов\n(CheckPage)
+    FE-->>User: Показать страницу результатов (CheckPage)
 ```
 
 ---
 
-## 24. Sequence: Автоисправление документа
+## 21. Sequence: Автоисправление документа
 
 ```mermaid
 sequenceDiagram
@@ -1389,7 +1080,7 @@ sequenceDiagram
     participant FS as Файловая система
 
     User->>FE: Нажать "Автоисправить"
-    FE->>BE: POST /api/document/correct\n{document_id}
+    FE->>BE: POST /api/document/correct {document_id}
     BE->>DB: SELECT document (status=CHECKED)
     BE->>DB: UPDATE status=CORRECTING
     BE->>Corr: correct_document_multipass(path, profile)
@@ -1404,9 +1095,9 @@ sequenceDiagram
         Corr-->>Corr: {remaining_issues}
     end
 
-    Corr->>FS: Сохранить corrected_<id>.docx\napp/static/corrections/
+    Corr->>FS: Сохранить corrected_<id>.docx app/static/corrections/
     Corr-->>BE: {corrected_path, fixes_applied, changes_log}
-    BE->>DB: UPDATE documents\nSET corrected_filename=...\nstatus=CORRECTED\ncorrection_results=JSON
+    BE->>DB: UPDATE documents SET corrected_filename=... status=CORRECTED correction_results=JSON
     BE-->>FE: 200 {corrected_url, fixes_applied}
     FE-->>User: "Исправлено N ошибок!"
     FE-->>User: Кнопка "Скачать исправленный файл"
@@ -1414,7 +1105,7 @@ sequenceDiagram
     opt Генерация отчёта
         User->>FE: Нажать "Скачать отчёт"
         FE->>BE: POST /api/document/generate-report
-        BE->>BE: Сформировать DOCX-отчёт\n(docxtpl)
+        BE->>BE: Сформировать DOCX-отчёт (docxtpl)
         BE->>FS: Сохранить report_<id>.docx
         BE-->>FE: {report_url}
         FE-->>User: Скачать report_<id>.docx
@@ -1423,7 +1114,7 @@ sequenceDiagram
 
 ---
 
-## 25. Sequence: Refresh JWT-токена
+## 22. Sequence: Refresh JWT-токена
 
 ```mermaid
 sequenceDiagram
@@ -1432,14 +1123,14 @@ sequenceDiagram
     participant Redis as Redis (blacklist)
     participant DB as PostgreSQL
 
-    FE->>BE: GET /api/auth/me\nAuthorization: Bearer <expired_access_token>
+    FE->>BE: GET /api/auth/me Authorization: Bearer <expired_access_token>
     BE->>Redis: Проверить JTI в blacklist
     BE->>BE: Декодировать JWT → TokenExpiredError
     BE-->>FE: 401 {error: "Token expired"}
 
-    FE->>FE: Перехватчик Axios (interceptor)\nОбнаружить 401
+    FE->>FE: Перехватчик Axios (interceptor) Обнаружить 401
 
-    FE->>BE: POST /api/auth/refresh\n{refresh_token}
+    FE->>BE: POST /api/auth/refresh {refresh_token}
     BE->>BE: Декодировать refresh_token
     BE->>Redis: Проверить refresh JTI в blacklist
     alt Refresh token истёк или в blacklist
@@ -1451,42 +1142,42 @@ sequenceDiagram
         BE->>BE: Сгенерировать новый access_token
         BE-->>FE: 200 {access_token}
         FE->>FE: Обновить localStorage.auth.token
-        FE->>BE: Повторить оригинальный запрос\nс новым токеном
+        FE->>BE: Повторить оригинальный запрос с новым токеном
         BE-->>FE: 200 {данные}
     end
 ```
 
 ---
 
-## 26. Структура профилей валидации
+## 23. Структура профилей валидации
 
 ```mermaid
 graph TB
     subgraph PROFILES["Профили (backend/profiles/)"]
-        SYS1["bgpu_2023.json\n(БГПУ, системный)"]
-        SYS2["default_gost.json\n(ГОСТ 7.32-2017)"]
-        SYS3["gost_r_7_0_100_2018.json\n(ГОСТ для библиографии)"]
-        CUSTOM["custom_*.json\n(пользовательские)"]
+        SYS1["bgpu_2023.json (БГПУ, системный)"]
+        SYS2["default_gost.json (ГОСТ 7.32-2017)"]
+        SYS3["gost_r_7_0_100_2018.json (ГОСТ для библиографии)"]
+        CUSTOM["custom_*.json (пользовательские)"]
     end
 
     subgraph STRUCTURE["Структура профиля"]
         ROOT["Profile JSON"]
-        ROOT --> META["Метаданные\n• id\n• name\n• category\n• is_system\n• version\n• description"]
+        ROOT --> META["Метаданные • id • name • category • is_system • version • description"]
         ROOT --> RULES["rules: {...}"]
-        RULES --> FONT["font:\n• name: Times New Roman\n• size: 14\n• code_size: 12"]
-        RULES --> MARGINS["margins:\n• left: 3.0 cm\n• right: 1.0 cm\n• top: 2.0 cm\n• bottom: 2.0 cm"]
-        RULES --> SPACING["spacing:\n• line_spacing: 1.5\n• first_line_indent: 1.25\n• before: 0\n• after: 0"]
-        RULES --> HEADINGS["headings:\n• numbering: true\n• bold: true\n• uppercase: varies"]
-        RULES --> BIBLIO["bibliography:\n• format: GOST\n• numbering: true"]
-        RULES --> PAGES["pages:\n• size: A4\n• orientation: portrait\n• page_numbers: true"]
+        RULES --> FONT["font: • name: Times New Roman • size: 14 • code_size: 12"]
+        RULES --> MARGINS["margins: • left: 3.0 cm • right: 1.0 cm • top: 2.0 cm • bottom: 2.0 cm"]
+        RULES --> SPACING["spacing: • line_spacing: 1.5 • first_line_indent: 1.25 • before: 0 • after: 0"]
+        RULES --> HEADINGS["headings: • numbering: true • bold: true • uppercase: varies"]
+        RULES --> BIBLIO["bibliography: • format: GOST • numbering: true"]
+        RULES --> PAGES["pages: • size: A4 • orientation: portrait • page_numbers: true"]
     end
 
     subgraph API_FLOW["API управления профилями"]
-        GET_LIST["GET /api/profiles\n→ все профили (system + user)"]
-        GET_ONE["GET /api/profiles/<id>\n→ один профиль"]
-        POST["POST /api/profiles\n{name, rules}\n→ создать пользовательский"]
-        PATCH["PATCH /api/profiles/<id>\n{rules}\n→ обновить (только свои)"]
-        DELETE["DELETE /api/profiles/<id>\n→ удалить (только свои)"]
+        GET_LIST["GET /api/profiles → все профили (system + user)"]
+        GET_ONE["GET /api/profiles/<id> → один профиль"]
+        POST["POST /api/profiles {name, rules} → создать пользовательский"]
+        PATCH["PATCH /api/profiles/<id> {rules} → обновить (только свои)"]
+        DELETE["DELETE /api/profiles/<id> → удалить (только свои)"]
     end
 
     SYS1 & SYS2 & SYS3 & CUSTOM --> STRUCTURE
@@ -1495,41 +1186,37 @@ graph TB
 
 ---
 
-## 27. Дерево маршрутов фронтенда
+## 24. Дерево маршрутов фронтенда
 
 ```mermaid
 graph TD
-    ROOT["/"] --> HOME["HomePageLinear\n(Landing Page)"]
+    ROOT["/"] --> HOME["HomePageLinear (Landing Page)"]
 
-    ROOT --> AUTH["/login\nLoginPage\n(email + OAuth)"]
-    ROOT --> OAUTH["/auth/:provider/callback\nOAuthCallbackPage"]
+    ROOT --> AUTH["/login LoginPage (email + password)"]
 
-    ROOT --> PROTECTED["Защищённые маршруты\n(требуют JWT)"]
+    ROOT --> PROTECTED["Защищённые маршруты (требуют JWT)"]
 
-    PROTECTED --> DASH["/dashboard\nDashboardPage"]
-    PROTECTED --> UPLOAD["/upload\nUploadPage"]
-    PROTECTED --> CHECK["/check/:documentId\nCheckPage"]
-    PROTECTED --> REPORT["/report/:documentId\nReportPage"]
-    PROTECTED --> HISTORY["/history\nHistoryPage"]
-    PROTECTED --> PREVIEW["/preview/:documentId\nPreviewPage"]
+    PROTECTED --> DASH["/dashboard DashboardPage"]
+    PROTECTED --> UPLOAD["/upload UploadPage"]
+    PROTECTED --> CHECK["/check/:documentId CheckPage"]
+    PROTECTED --> REPORT["/report/:documentId ReportPage"]
+    PROTECTED --> HISTORY["/history HistoryPage"]
+    PROTECTED --> PREVIEW["/preview/:documentId PreviewPage"]
 
-    PROTECTED --> PROFILES["/profiles\nProfilesPage"]
-    PROFILES --> PROF_NEW["/profiles/new\nProfileEditor (create)"]
-    PROFILES --> PROF_EDIT["/profiles/:id/edit\nProfileEditor (edit)"]
-    PROFILES --> PROF_CMP["/profiles/compare\nProfileComparison"]
+    PROTECTED --> PROFILES["/profiles ProfilesPage"]
+    PROFILES --> PROF_NEW["/profiles/new ProfileEditor (create)"]
+    PROFILES --> PROF_EDIT["/profiles/:id/edit ProfileEditor (edit)"]
+    PROFILES --> PROF_CMP["/profiles/compare ProfileComparison"]
 
-    PROTECTED --> ACCOUNT["/account\nAccountPage\n(профиль, 2FA, пароль)"]
-    PROTECTED --> SETTINGS["/settings\nSettingsPage"]
-    PROTECTED --> BILLING["/billing\nBillingPage\n(подписка, платежи)"]
+    PROTECTED --> ACCOUNT["/account AccountPage (профиль, 2FA, пароль)"]
+    PROTECTED --> SETTINGS["/settings SettingsPage"]
 
-    PROTECTED --> KEYS["/api-keys\nAPIKeysPage"]
-
-    PROTECTED --> ADMIN["/admin\nAdminPage\n(только ADMIN)"]
+    PROTECTED --> ADMIN["/admin AdminPage (только ADMIN)"]
 
     subgraph LAYOUTS["Layouts"]
-        L_AUTH["AuthShell\n(форма входа)"]
-        L_APP["AppLayout\n(sidebar + header)"]
-        L_NONE["Без layout\n(landing, preview)"]
+        L_AUTH["AuthShell (форма входа)"]
+        L_APP["AppLayout (sidebar + header)"]
+        L_NONE["Без layout (landing, preview)"]
     end
 
     AUTH --> L_AUTH
@@ -1539,32 +1226,31 @@ graph TD
 
 ---
 
-## 28. Обзорная диаграмма безопасности
+## 25. Обзорная диаграмма безопасности
 
 ```mermaid
 graph TB
     subgraph PERIMETER["Периметр безопасности"]
-        NGINX["Nginx\n• TLS termination\n• Rate limiting (IP)\n• Security headers"]
+        NGINX["Nginx • TLS termination • Rate limiting (IP) • Security headers"]
     end
 
     subgraph AUTH_LAYER["Слой аутентификации"]
-        JWT["JWT Access Tokens\n• Expiry: 1ч\n• HS256 подпись\n• JTI в blacklist (Redis)"]
-        REFRESH["JWT Refresh Tokens\n• Expiry: 30д\n• Ротация при обновлении"]
-        APIKEY["API Key Auth\n• SHA-256 хэш в БД\n• Только префикс хранится\n• Scope-based access"]
-        OAUTH2["OAuth2\n• Google / GitHub / Yandex\n• PKCE flow\n• State parameter (CSRF)"]
-        TOTP["2FA TOTP\n• RFC 6238\n• 10 backup codes\n• Disable требует пароль"]
+        JWT["JWT Access Tokens • Expiry: 1ч • HS256 подпись • JTI в blacklist (Redis)"]
+        REFRESH["JWT Refresh Tokens • Expiry: 30д • Ротация при обновлении"]
+        APIKEY["API Key Auth • SHA-256 хэш в БД • Только префикс хранится • Scope-based access"]
+        TOTP["2FA TOTP • RFC 6238 • 10 backup codes • Disable требует пароль"]
     end
 
     subgraph DATA["Защита данных"]
-        PASS["Пароли\n• PBKDF2-SHA256\n• werkzeug.security"]
-        EMAIL["Email верификация\n• Токен в Redis (TTL 24ч)\n• Одноразовый"]
-        RESET["Password Reset\n• Токен в Redis (TTL 1ч)\n• Одноразовый"]
+        PASS["Пароли • PBKDF2-SHA256 • werkzeug.security"]
+        EMAIL["Email верификация • Токен в Redis (TTL 24ч) • Одноразовый"]
+        RESET["Password Reset • Токен в Redis (TTL 1ч) • Одноразовый"]
     end
 
     subgraph RATE["Rate Limiting"]
         RL_GLOBAL["Глобальный: 100 req/мин"]
         RL_LOGIN["Login: 20 попыток/ч"]
-        RL_UPLOAD["Upload: 10 файлов/ч (free)"]
+        RL_UPLOAD["Upload: 10 файлов/ч (базовый план)"]
         RL_API["API Keys: индивидуальный"]
     end
 
@@ -1576,37 +1262,16 @@ graph TB
     end
 
     subgraph DB_SEC["Безопасность БД"]
-        ORM["SQLAlchemy ORM\n(параметрические запросы)"]
+        ORM["SQLAlchemy ORM (параметрические запросы)"]
         NO_SQL["Нет сырых SQL-запросов"]
         ENUM["Enum типы для ролей и статусов"]
     end
 
-    subgraph PAYMENT_SEC["Безопасность платежей"]
-        STRIPE_SIG["Stripe webhook signature\nSTRIPE_WEBHOOK_SECRET"]
-        NO_CARD["Карточные данные не хранятся\n(только Stripe token)"]
-    end
-
     NGINX --> JWT & APIKEY
     JWT --> AUTH_LAYER
-    OAUTH2 --> AUTH_LAYER
     TOTP --> AUTH_LAYER
     AUTH_LAYER --> RATE
     RATE --> VALIDATION
     VALIDATION --> DB_SEC
     DATA --> AUTH_LAYER
 ```
-
----
-
-## Примечания по рендерингу
-
-Все диаграммы используют **Mermaid** синтаксис. Для просмотра:
-
-| Инструмент | Как использовать |
-|------------|-----------------|
-| **GitHub** | Откройте этот файл в браузере — диаграммы отрендерятся автоматически |
-| **VS Code** | Установите плагин "Mermaid Preview" или "Markdown Preview Mermaid Support" |
-| **Obsidian** | Поддерживается из коробки |
-| **draw.io** | Импорт через Extras → Edit Diagram |
-| **mermaid.live** | Вставить код отдельной диаграммы на сайт |
-| **Notion** | Блок "Code" с языком "mermaid" |

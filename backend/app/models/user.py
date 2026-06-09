@@ -13,9 +13,9 @@ class UserRole(PyEnum):
 
     GUEST = "guest"  # 1 проверка/день (без регистрации)
     USER = "user"  # 5 проверок/день
-    PRO = "pro"  # Безлимит, авто-исправление, API
-    TEAM = "team"  # 10 пользователей
-    ENTERPRISE = "enterprise"  # Кастомные профили, AI, SLA
+    PRO = "pro"  # Совместимость с существующими данными
+    TEAM = "team"  # Совместимость с существующими данными
+    ENTERPRISE = "enterprise"  # Совместимость с существующими данными
     ADMIN = "admin"  # Управление системой
 
 
@@ -26,7 +26,7 @@ class User(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     email = db.Column(db.String(255), unique=True, nullable=False, index=True)
-    password_hash = db.Column(db.String(255), nullable=True)  # Nullable for OAuth users
+    password_hash = db.Column(db.String(255), nullable=True)  # Nullable for legacy accounts
 
     # Profile
     first_name = db.Column(db.String(100))
@@ -38,10 +38,6 @@ class User(db.Model):
     is_active = db.Column(db.Boolean, default=True, nullable=False)
     is_email_verified = db.Column(db.Boolean, default=False, nullable=False)
     email_verification_token = db.Column(db.String(255), unique=True)
-
-    # OAuth
-    oauth_provider = db.Column(db.String(50))  # google, github, yandex
-    oauth_id = db.Column(db.String(255), unique=True, index=True)
 
     # 2FA (TOTP)
     totp_secret = db.Column(db.String(32), nullable=True)
@@ -62,17 +58,8 @@ class User(db.Model):
     last_login_at = db.Column(db.DateTime(timezone=True))
 
     # Relationships
-    subscriptions = db.relationship(
-        "Subscription", back_populates="user", cascade="all, delete-orphan", lazy="dynamic"
-    )
     documents = db.relationship(
         "Document", back_populates="user", cascade="all, delete-orphan", lazy="dynamic"
-    )
-    payments = db.relationship(
-        "Payment", back_populates="user", cascade="all, delete-orphan", lazy="dynamic"
-    )
-    api_keys = db.relationship(
-        "APIKey", back_populates="user", cascade="all, delete-orphan", lazy="dynamic"
     )
 
     def set_password(self, password: str) -> None:
@@ -142,17 +129,6 @@ class User(db.Model):
         return self.email.split("@")[0]
 
     @property
-    def current_subscription(self):
-        """Get user's current active subscription"""
-        from app.models.subscription import SubscriptionStatus
-
-        active_subs = self.subscriptions.filter_by(status=SubscriptionStatus.ACTIVE).all()
-        for sub in active_subs:
-            if sub.expires_at > datetime.now(timezone.utc):
-                return sub
-        return None
-
-    @property
     def is_admin(self) -> bool:
         """Check if user is admin"""
         return self.role == UserRole.ADMIN
@@ -171,7 +147,6 @@ class User(db.Model):
             "is_2fa_enabled": self.totp_enabled,
             "created_at": self.created_at.isoformat(),
             "last_login_at": self.last_login_at.isoformat() if self.last_login_at else None,
-            "oauth_provider": self.oauth_provider,
             "has_password": self.password_hash is not None,
         }
         if include_email:

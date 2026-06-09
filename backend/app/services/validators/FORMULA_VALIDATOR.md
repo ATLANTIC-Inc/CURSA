@@ -136,7 +136,7 @@ else:
 ```bash
 curl -X POST http://localhost:5000/api/validation/check \
   -F "file=@document.docx" \
-  -F "profile_name=gost_7_32_2017"
+  -F "profile_name=bgpu_2023"
 
 # В результате будут проблемы по формулам в секции "validators"
 ```

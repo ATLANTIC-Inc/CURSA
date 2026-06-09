@@ -114,24 +114,13 @@ class Config:
     YOOKASSA_SHOP_ID = os.getenv("YOOKASSA_SHOP_ID", "")
     YOOKASSA_SECRET_KEY = os.getenv("YOOKASSA_SECRET_KEY", "")
 
-    # OAuth2 (для v1.4.0)
-    GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
-    GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "")
-    GITHUB_CLIENT_ID = os.getenv("GITHUB_CLIENT_ID", "")
-    GITHUB_CLIENT_SECRET = os.getenv("GITHUB_CLIENT_SECRET", "")
-    YANDEX_CLIENT_ID = os.getenv("YANDEX_CLIENT_ID", "")
-    YANDEX_CLIENT_SECRET = os.getenv("YANDEX_CLIENT_SECRET", "")
-
-    # Telegram Bot OAuth (primary login method for Russia)
-    TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
-    TELEGRAM_BOT_USERNAME = os.getenv("TELEGRAM_BOT_USERNAME", "")
-
 
 class DevelopmentConfig(Config):
     """Development configuration"""
 
     DEBUG = True
     TESTING = False
+    RATELIMIT_ENABLED = False
     EMAIL_VERIFICATION_REQUIRED = (
         os.getenv("EMAIL_VERIFICATION_REQUIRED", "false").lower() == "true"
     )

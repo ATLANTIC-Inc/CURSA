@@ -110,32 +110,63 @@ class PageBreakValidator(BaseValidator):
         """
         breaks_info = {
             "total_breaks": 0,
-            "break_indices": [],
+            "break_indices": [],      # structural breaks only (format/run/section)
+            "rendered_break_indices": [],  # lastRenderedPageBreak — Word-rendered, not structural
             "break_types": {},
         }
 
         try:
-            for para_idx, paragraph in enumerate(document.paragraphs):
-                # Проверим разрыв через paragraph_format
+            paragraphs = document.paragraphs
+            for para_idx, paragraph in enumerate(paragraphs):
+                # 1. Разрыв через paragraph_format.page_break_before
                 if (
-                    hasattr(
-                        paragraph.paragraph_format,
-                        "page_break_before",
-                    )
+                    hasattr(paragraph.paragraph_format, "page_break_before")
                     and paragraph.paragraph_format.page_break_before
                 ):
                     breaks_info["total_breaks"] += 1
                     breaks_info["break_indices"].append(para_idx)
                     breaks_info["break_types"][para_idx] = "format"
+                    continue
 
-                # Проверим разрыв в runs (горячие клавиши)
+                # 2. Разрыв в runs (\f = form feed = page break)
+                found_run_break = False
                 for run in paragraph.runs:
-                    # Разрыв кодируется как '\x0c' или '\x000c'
                     if "\f" in run.text or "\x0c" in run.text:
                         breaks_info["total_breaks"] += 1
                         if para_idx not in breaks_info["break_indices"]:
                             breaks_info["break_indices"].append(para_idx)
                         breaks_info["break_types"][para_idx] = "run"
+                        found_run_break = True
+                        break
+
+                if found_run_break:
+                    continue
+
+                # 3. Проверяем XML параграфа на наличие разрывов
+                try:
+                    from lxml import etree
+                    xml = etree.tostring(paragraph._element, encoding='unicode')
+
+                    # Секционный разрыв — <w:sectPr> внутри параграфа означает конец секции.
+                    # Следующий параграф начнётся с новой страницы.
+                    if '<w:sectPr' in xml:
+                        next_idx = para_idx + 1
+                        if next_idx < len(paragraphs):
+                            if next_idx not in breaks_info["break_indices"]:
+                                breaks_info["break_indices"].append(next_idx)
+                                breaks_info["break_types"][next_idx] = "section"
+                                breaks_info["total_breaks"] += 1
+
+                    # <w:lastRenderedPageBreak/> — Word-маркер «этот параграф начинается
+                    # с новой страницы» (вставляется Word-рендерером автоматически).
+                    # Сохраняем ОТДЕЛЬНО от structural breaks, чтобы не создавать
+                    # ложных срабатываний в _check_empty_pages/_check_multiple_breaks.
+                    elif '<w:lastRenderedPageBreak' in xml:
+                        if para_idx not in breaks_info["rendered_break_indices"]:
+                            breaks_info["rendered_break_indices"].append(para_idx)
+
+                except Exception:
+                    pass
 
         except Exception as e:
             logger.warning(f"Error finding page breaks: {e}")
@@ -158,27 +189,37 @@ class PageBreakValidator(BaseValidator):
                 if not text:
                     continue
 
+                # Библиографические записи длиннее 150 символов — пропускаем
+                if len(text) > 150:
+                    continue
+
                 # Проверим стиль параграфа
                 style_name = paragraph.style.name if paragraph.style else ""
 
-                # Ищем заголовки с номерами (Глава, 1, 1.1 и т.д.)
+                # Ищем заголовки глав (только явные ключевые слова или стиль заголовка)
                 is_chapter = False
 
-                # Проверим стиль Heading
-                if "heading" in style_name.lower():
+                # Проверим стиль Heading / Заголовок
+                style_lower = style_name.lower()
+                if "heading" in style_lower or "заголовок" in style_lower:
                     is_chapter = True
 
-                # Проверим паттерны глав
+                # Только точные ключевые слова глав — НЕ нумерованные списки
                 chapter_patterns = [
-                    r"^(ГЛАВА|CHAPTER)\s+\d+",
-                    r"^[IVX]+\.?\s+",  # Римские цифры
-                    r"^\d+\.?\s+[A-ZА-Я]",  # 1. Название
+                    r"^(ГЛАВА|CHAPTER|РАЗДЕЛ|SECTION)\s+\d+",
                 ]
 
                 for pattern in chapter_patterns:
                     if re.match(pattern, text, re.IGNORECASE | re.UNICODE):
                         is_chapter = True
                         break
+
+                # Структурные элементы: ВВЕДЕНИЕ, ЗАКЛЮЧЕНИЕ и т.д. (всё заглавными ≤ 50 символов)
+                _structural = {'введение', 'заключение', 'содержание', 'оглавление',
+                               'список литературы', 'список использованных источников',
+                               'библиография', 'приложение', 'приложения', 'реферат', 'аннотация'}
+                if text.lower().rstrip('.') in _structural:
+                    is_chapter = True
 
                 if is_chapter:
                     headings.append(
@@ -210,15 +251,20 @@ class PageBreakValidator(BaseValidator):
 
         try:
             break_indices = breaks_info["break_indices"]
+            rendered_breaks = set(breaks_info.get("rendered_break_indices", []))
 
             # Пропустим первый раздел (может быть без разрыва)
             for heading_idx, heading in enumerate(headings[1:], 1):
                 para_idx = heading["index"]
 
-                # Проверим есть ли разрыв перед этой главой
-                # Разрыв должен быть перед параграфом или в нём
-                has_break = para_idx in break_indices or (
-                    para_idx > 0 and (para_idx - 1) in break_indices
+                # Проверим есть ли разрыв перед этой главой.
+                # Учитываем: structural breaks (format/section) И lastRenderedPageBreak
+                # (Word-маркер "параграф начинается с новой страницы").
+                has_break = (
+                    para_idx in break_indices
+                    or (para_idx > 0 and (para_idx - 1) in break_indices)
+                    or para_idx in rendered_breaks
+                    or (para_idx > 0 and (para_idx - 1) in rendered_breaks)
                 )
 
                 if not has_break:
@@ -322,6 +368,10 @@ class PageBreakValidator(BaseValidator):
                     # Два соседних разрыва перед заголовками — нормально
                     if curr_idx in heading_indices and next_idx in heading_indices:
                         continue
+                    # Пустой параграф-разрыв (curr) + заголовок с page_break_before (next) —
+                    # типичная структура "разрыв-перед-главой", не ошибка
+                    if next_idx in heading_indices:
+                        continue
 
                     # Скорее всего есть пустая страница
                     issues.append(
@@ -372,6 +422,11 @@ class PageBreakValidator(BaseValidator):
                     # Два соседних разрыва перед заголовками — нормально (каждый раздел
                     # начинается с новой страницы), не считаем это ошибкой.
                     if prev_idx in heading_indices and break_idx in heading_indices:
+                        prev_idx = break_idx
+                        continue
+                    # Пустой параграф-разрыв + заголовок с page_break_before —
+                    # типичная конструкция, не ошибка.
+                    if break_idx in heading_indices:
                         prev_idx = break_idx
                         continue
 

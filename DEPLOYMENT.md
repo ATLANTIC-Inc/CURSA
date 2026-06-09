@@ -57,14 +57,14 @@ CURSA автоматически адаптируется к доступнос�
 | **React Frontend**               | ✅ ДА       | -                                                            |
 | **Redis**                        | ❌ НЕТ      | Memory storage для rate limiting, JWT logout/revoke отключён |
 | **PostgreSQL**                   | ❌ НЕТ      | SQLite (только для dev/test)                                 |
-| **OAuth (Google/GitHub/Yandex)** | ❌ НЕТ      | Email/password авторизация                                   |
+| **External auth providers**      | ❌ НЕТ      | Не используется                                              |
 
 ### Сценарии работы
 
 #### 1. Полная конфигурация (Production)
 
 ```
-Backend + Frontend + Redis + PostgreSQL + OAuth
+Backend + Frontend + Redis + PostgreSQL
 ```
 
 ✅ Все функции доступны
@@ -123,8 +123,6 @@ services:
       - CELERY_BROKER_URL=redis://redis:6379/0
       - FRONTEND_ORIGINS=http://localhost:3000,https://your-domain.com
       - JWT_SECRET_KEY=${JWT_SECRET_KEY}
-      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
-      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
     volumes:
       - ./backend/profiles:/app/profiles
       - ./backend/app/static:/app/app/static
@@ -167,8 +165,6 @@ networks:
 # Создайте .env файл
 cat > .env << EOF
 JWT_SECRET_KEY=$(openssl rand -hex 32)
-GOOGLE_CLIENT_ID=your_google_client_id
-GOOGLE_CLIENT_SECRET=your_google_secret
 EOF
 
 # Запуск
@@ -243,12 +239,6 @@ JWT_SECRET_KEY=your_jwt_secret_here_generate_random
 # Redis (опционально)
 REDIS_URL=redis://localhost:6379/0
 CELERY_BROKER_URL=redis://localhost:6379/0
-
-# Опционально: OAuth
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
-GITHUB_CLIENT_ID=
-GITHUB_CLIENT_SECRET=
 
 # CORS
 FRONTEND_ORIGINS=https://your-domain.com

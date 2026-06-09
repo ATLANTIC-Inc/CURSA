@@ -153,10 +153,11 @@ class AppendixValidator(BaseValidator):
 
         # Паттерны для поиска ссылок на приложения
         patterns = [
-            r"(?:в|из|см)\s+ПРИЛОЖЕН(?:ИИ|ИЕ)\s+([А-Я\d])",
-            r"ПРИЛОЖЕН(?:ИИ|ИЕ)\s+([А-Я\d])",
-            r"(?:in|from|see)\s+APPENDIX\s+([А-Я\d])",
-            r"Appendix\s+([А-Я\d])",
+            r"(?:в|из|см\.?|смотри)\s+приложени[еиюяей]\s+([А-Яа-я\d])",
+            r"приложени[еиюяей]\s+([А-Яа-я\d])",
+            r"прил\.?\s*([А-Яа-я\d])",
+            r"(?:in|from|see)\s+appendix\s+([А-Яа-яA-Za-z\d])",
+            r"appendix\s+([А-Яа-яA-Za-z\d])",
         ]
 
         try:
@@ -249,17 +250,18 @@ class AppendixValidator(BaseValidator):
             for app in appendices:
                 line = app["line"]
 
-                # Проверим что заголовок написан
-                # ПРОПИСНЫМИ буквами
-                if "ПРИЛОЖЕНИЕ" not in line:
-                    # Может быть в нижнем регистре
-                    desc = "Заголовок приложения должен быть " "в ПРОПИСНЫХ буквах"
+                # Проверим что заголовок написан ПРОПИСНЫМИ буквами.
+                # Понижено до INFO: оформление заглавными — стилистика ГОСТ,
+                # но не критичная структурная ошибка.
+                first_word = line.lstrip().split()[0] if line.strip() else ""
+                if first_word != first_word.upper():
+                    desc = "Заголовок приложения рекомендуется писать в ПРОПИСНЫХ буквах"
                     issues.append(
                         self._create_issue(
                             rule_id=22,
                             rule_name="Приложения",
                             description=desc,
-                            severity=Severity.WARNING,
+                            severity=Severity.INFO,
                             location=f"Приложение {app['letter']}",
                             can_autocorrect=False,
                         )

@@ -112,7 +112,7 @@ from app.services.validation_engine import ValidationEngine
 from docx import Document
 
 doc = Document('document.docx')
-engine = ValidationEngine(profile='gost_7_32_2017')
+engine = ValidationEngine(profile='bgpu_2023')
 
 results = engine.validate(doc)
 

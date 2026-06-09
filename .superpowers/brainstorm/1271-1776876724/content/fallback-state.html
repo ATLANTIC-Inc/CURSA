@@ -1,0 +1,111 @@
+<style>
+  .demo-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 20px;
+    background: #fff;
+    font-family: system-ui, sans-serif;
+    font-size: 14px;
+  }
+  .demo-card.warn { border-color: #fde68a; background: #fffbeb; }
+  .demo-card.neutral { border-color: #e5e7eb; background: #fafafa; }
+  .eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: #9ca3af; }
+  .grade { font-size: 26px; font-weight: 700; letter-spacing: -0.04em; margin: 4px 0 6px; color: #111; }
+  .desc { font-size: 13px; color: #6b7280; line-height: 1.55; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+  .pill.warn { background: #fef3c7; color: #b45309; }
+  .pill.ok { background: #d1fae5; color: #059669; }
+  .pill.err { background: #fee2e2; color: #b91c1c; }
+  .numbers-row { display: flex; align-items: center; gap: 10px; margin: 14px 0; }
+  .num-box { flex: 1; border-radius: 10px; padding: 10px 14px; text-align: center; border: 1px solid; }
+  .num-box.before { border-color: #fecaca; background: #fef2f2; }
+  .num-box.same { border-color: #fde68a; background: #fffbeb; }
+  .num-box .lbl { font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #9ca3af; }
+  .num-box .val { font-size: 24px; font-weight: 700; letter-spacing: -0.03em; color: #111; }
+  .num-box .sub { font-size: 11px; color: #9ca3af; }
+  .arrow-badge { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 99px; white-space: nowrap; background: #fef3c7; color: #b45309; }
+  .btn { padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 500; border: 1px solid #d1d5db; background: #111; color: #fff; cursor: pointer; }
+  .btn.outline { background: transparent; color: #374151; }
+  .btn-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .details-toggle { margin-top: 12px; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; background: rgba(0,0,0,0.01); }
+  .details-header { padding: 9px 14px; font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #9ca3af; cursor: pointer; display: flex; justify-content: space-between; }
+  .sep { border: none; border-top: 1px solid rgba(0,0,0,0.06); margin: 12px 0; }
+  .inline-msg { font-size: 13px; line-height: 1.55; color: #92400e; background: #fef3c7; border: 1px solid #fde68a; border-radius: 10px; padding: 10px 14px; }
+  .inline-msg strong { display: block; margin-bottom: 2px; color: #78350f; }
+</style>
+
+<h2>Что видит пользователь, если автоисправление откатилось?</h2>
+<p class="subtitle">Ситуация: система попыталась исправить, но стало хуже → вернула исходный файл</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Мягко: нейтральный результат без алармизма</h3>
+      <p style="color:#6b7280;font-size:13px;margin-bottom:12px">Статус «Не удалось улучшить», числа те же (файл не изменился), кнопка скачать оригинал</p>
+      <div class="demo-card neutral">
+        <div class="eyebrow">Результат проверки</div>
+        <div class="grade">Нужна доработка</div>
+        <div class="numbers-row">
+          <div class="num-box before">
+            <div class="lbl">Было</div>
+            <div class="val">20</div>
+            <div class="sub">нарушений</div>
+          </div>
+          <div class="arrow-badge">= без изменений</div>
+          <div class="num-box same">
+            <div class="lbl">Осталось</div>
+            <div class="val">20</div>
+            <div class="sub">исходный файл</div>
+          </div>
+        </div>
+        <div class="inline-msg">
+          <strong>Автоисправление не применено</strong>
+          Система не смогла улучшить документ без новых нарушений — файл остался без изменений.
+        </div>
+        <div class="details-toggle">
+          <div class="details-header">Почему не получилось ↓</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn outline">Скачать исходный файл</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Чётко: пилюля-статус + краткое объяснение</h3>
+      <p style="color:#6b7280;font-size:13px;margin-bottom:12px">Вместо большого блока — компактная пилюля «Откат» и одно предложение. Детали — только по желанию</p>
+      <div class="demo-card warn">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <div class="eyebrow" style="flex:1">После автокоррекции</div>
+          <span class="pill warn">⚠ Откат</span>
+        </div>
+        <div class="grade">Нужна доработка</div>
+        <div class="desc">Система вернула исходный файл — исправление создавало новые нарушения. Доработайте замечания вручную.</div>
+        <hr class="sep">
+        <div class="numbers-row">
+          <div class="num-box before">
+            <div class="lbl">Было</div>
+            <div class="val">20</div>
+          </div>
+          <div class="arrow-badge">= откат</div>
+          <div class="num-box same">
+            <div class="lbl">Осталось</div>
+            <div class="val">20</div>
+          </div>
+        </div>
+        <div class="details-toggle">
+          <div class="details-header">Подробности ↓</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn outline">Скачать исходный файл</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="subtitle" style="margin-top:1.5rem">Моя рекомендация: <strong>B</strong> — пилюля-статус + одно предложение. Пользователь понимает что произошло, без паники и без лишнего текста.</p>

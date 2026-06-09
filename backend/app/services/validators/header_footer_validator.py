@@ -82,6 +82,28 @@ class HeaderFooterValidator(BaseValidator):
                 execution_time=execution_time,
             )
 
+    @staticmethod
+    def _footer_has_content(footer) -> bool:
+        """
+        Проверяет, содержит ли колонтитул контент — либо plaintext, либо
+        Word-поле (fldChar/instrText), которое не видно как para.text.
+        """
+        if not footer or not footer.paragraphs:
+            return False
+        for para in footer.paragraphs:
+            # Обычный текст
+            if para.text.strip():
+                return True
+            # Word-поля: PAGE, NUMPAGES и др. — хранятся в XML, не в .text
+            try:
+                from lxml import etree
+                xml = etree.tostring(para._element, encoding='unicode')
+                if 'fldChar' in xml or 'instrText' in xml:
+                    return True
+            except Exception:
+                pass
+        return False
+
     def _check_footer_presence(self, document: Any) -> List[ValidationIssue]:
         """
         Проверяет наличие нижних колонтитулов.
@@ -92,19 +114,18 @@ class HeaderFooterValidator(BaseValidator):
         issues = []
 
         try:
-            # Проверим наличие footer в любой из секций
-            has_footer = False
+            has_footer = any(
+                self._footer_has_content(section.footer)
+                for section in document.sections
+            )
+            # Если нижний колонтитул пуст, но есть верхний — это нормально:
+            # ГОСТ допускает нумерацию страниц как в верхнем, так и нижнем колонтитуле.
+            has_header = any(
+                self._footer_has_content(section.header)
+                for section in document.sections
+            )
 
-            for section in document.sections:
-                footer = section.footer
-
-                if footer and footer.paragraphs:
-                    for para in footer.paragraphs:
-                        if para.text.strip():
-                            has_footer = True
-                            break
-
-            if not has_footer:
+            if not has_footer and not has_header:
                 issues.append(
                     self._create_issue(
                         rule_id=29,
@@ -165,6 +186,28 @@ class HeaderFooterValidator(BaseValidator):
 
         return issues
 
+    @staticmethod
+    def _paragraph_has_page_field(para) -> bool:
+        """
+        Проверяет, содержит ли параграф поле PAGE (номер страницы).
+        Word хранит поле как <w:instrText> PAGE </w:instrText> внутри <w:fldChar>.
+        """
+        try:
+            from lxml import etree
+            xml = etree.tostring(para._element, encoding='unicode')
+            # Явная инструкция PAGE
+            if re.search(r'<[^>]*instrText[^>]*>\s*PAGE\b', xml):
+                return True
+            # Любой fldChar рядом с PAGE в XML
+            if 'PAGE' in xml and 'fldChar' in xml:
+                return True
+            # Арабские цифры в plaintext (например, при обновлённом поле)
+            if re.search(r'\d+', para.text):
+                return True
+        except Exception:
+            pass
+        return False
+
     def _check_page_numbers(self, document: Any) -> List[ValidationIssue]:
         """
         Проверяет наличие и формат номеров страниц.
@@ -178,29 +221,18 @@ class HeaderFooterValidator(BaseValidator):
             page_num_found = False
 
             for section in document.sections:
-                footer = section.footer
-
-                if not footer or not footer.paragraphs:
-                    continue
-
-                for para in footer.paragraphs:
-                    text = para.text.strip()
-
-                    # Ищем номер страницы в разных форматах
-                    if any(
-                        pattern in text.lower()
-                        for pattern in [
-                            "pagex",
-                            "# страниц",
-                            "номер",
-                            "стр.",
-                        ]
-                    ):
-                        page_num_found = True
-
-                    # Проверим на арабские цифры
-                    if re.search(r"\d+", text):
-                        page_num_found = True
+                # Проверяем footer и header
+                for hf in (section.footer, section.header):
+                    if not hf or not hf.paragraphs:
+                        continue
+                    for para in hf.paragraphs:
+                        if self._paragraph_has_page_field(para):
+                            page_num_found = True
+                            break
+                    if page_num_found:
+                        break
+                if page_num_found:
+                    break
 
             if not page_num_found:
                 issues.append(

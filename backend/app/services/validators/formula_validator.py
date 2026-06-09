@@ -7,6 +7,28 @@ import time
 import re
 from . import BaseValidator, ValidationResult, ValidationIssue, Severity
 
+# Ключевые слова языков программирования, с которых начинаются строки кода.
+# Если строка начинается с одного из них (с учётом необязательных пробелов) —
+# это скорее всего код, а не математическая формула.
+_CODE_KEYWORDS_RE = re.compile(
+    r'^\s*(?:'
+    # Python
+    r'assert\b|def\s|class\s|import\s|from\s+\w|return\b|raise\b|'
+    r'yield\b|with\s|lambda\b|pass\b|break\b|continue\b|'
+    r'elif\b|except\b|finally\b|'
+    # Типичные Python-конструкции (не начало предложения)
+    r'self\.|cls\.|print\(|len\(|isinstance\(|type\(|hasattr\(|getattr\(|'
+    # Форматирование / присваивание с вызовом метода (identifier.method(...))
+    r'\w+\s*=\s*\w+\.\w+\(|'
+    # JavaScript / C / Java-подобные
+    r'function\s|var\s|let\s|const\s|void\s|int\s|str\s|bool\s|'
+    r'public\s|private\s|static\s|new\s+\w+\(|'
+    # Комментарии
+    r'//|#\s|\*/|/\*'
+    r')',
+    re.IGNORECASE,
+)
+
 
 class FormulaValidator(BaseValidator):
     """
@@ -19,6 +41,40 @@ class FormulaValidator(BaseValidator):
     - Форматирование подписи формулы
     - Интервалы до и после формул
     """
+
+    _CODE_STYLE_MARKERS = frozenset([
+        'code', 'код', 'listing', 'листинг', 'verbatim', 'preformatted',
+        'source', 'исходный', 'программ', 'моноширин',
+    ])
+
+    _MONOSPACE_FONTS = frozenset([
+        'consolas', 'courier new', 'courier', 'lucida console',
+        'menlo', 'monaco', 'source code pro', 'inconsolata',
+        'anonymous pro', 'fira code', 'ubuntu mono', 'liberation mono',
+        'dejavu sans mono', 'noto mono',
+    ])
+
+    def _is_code_listing(self, paragraph: Any) -> bool:
+        """Returns True if paragraph is a code listing (skip formula detection)."""
+        style_name = ''
+        if paragraph.style and paragraph.style.name:
+            style_name = paragraph.style.name.lower()
+        if any(marker in style_name for marker in self._CODE_STYLE_MARKERS):
+            return True
+        for run in paragraph.runs:
+            font_name = (run.font.name or '').lower()
+            if font_name in self._MONOSPACE_FONTS:
+                return True
+        # Эвристика по тексту: строки, начинающиеся с ключевых слов языков
+        # программирования (assert, def, return, self. и т.д.), — это код, не формула.
+        text = paragraph.text
+        if _CODE_KEYWORDS_RE.match(text):
+            return True
+        # Признак фрагмента кода: строка, содержащая вызов метода с аргументом
+        # вида identifier.method( — очень редко встречается в математических формулах.
+        if re.search(r'\b\w+\.\w+\(', text):
+            return True
+        return False
 
     @property
     def name(self) -> str:
@@ -144,6 +200,15 @@ class FormulaValidator(BaseValidator):
             if not text:
                 continue
 
+            if self._is_code_listing(paragraph):
+                continue
+
+            # Пропускаем строки-пояснения к формулам («где:», «- имя = ...», «* пояснение»)
+            # Они начинаются с дефиса/тире/звёздочки и описывают переменные формулы,
+            # а не являются самостоятельными формулами.
+            if re.match(r'^\s*[-–—*•]\s', text):
+                continue
+
             # Проверяем, содержит ли параграф математическое выражение или формулу
             # Ищем типичные символы формул
             if self._looks_like_formula(text):
@@ -186,8 +251,9 @@ class FormulaValidator(BaseValidator):
         if len(text) > 300:
             return False
 
-        # Содержит формульный номер в конце строки — типично для ГОСТ-формул
-        if re.search(r'\(\d+(?:\.\d+)?\)\s*$', text):
+        # Содержит формульный номер в конце строки — типично для ГОСТ-формул.
+        # Negative lookbehind (?<!\w) исключает вызовы функций вида Pt(14), Cm(1.25)
+        if re.search(r'(?<!\w)\(\d+(?:\.\d+)?\)\s*$', text):
             return True
 
         # Строгие признаки математики (маловероятны в обычном тексте):

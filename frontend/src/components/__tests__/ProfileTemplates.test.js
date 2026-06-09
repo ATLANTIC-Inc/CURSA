@@ -1,8 +1,8 @@
-﻿import '@testing-library/jest-dom';
+import '@testing-library/jest-dom';
 
 describe.skip('ProfileTemplates.test', () => {
-  test('placeholder', () => {
-    expect(true).toBe(true);
-  });
+ test('placeholder', () => {
+  expect(true).toBe(true);
+ });
 });
 

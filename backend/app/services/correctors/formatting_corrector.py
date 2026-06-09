@@ -119,7 +119,7 @@ class FormattingCorrector(BaseCorrector):
                 continue
 
             if re.match(r"^[•\-–—]\s", paragraph.text) or re.match(r"^\d+[.)]\s", paragraph.text):
-                paragraph.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.JUSTIFY
+                paragraph.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.LEFT
                 continue
 
             paragraph.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.JUSTIFY

@@ -9,7 +9,7 @@ TEAM: 2-3 developers | EFFORT: ~385 hours total
 
 PHASE OVERVIEW:
 1.  Auth (2w)          ██████░░░░░░░░░░░░░  40h  🔴 CRITICAL
-2.  Payments (2w)      ██████░░░░░░░░░░░░░  50h  🔴 CRITICAL
+2.  Core Features (2w) ██████░░░░░░░░░░░░░  50h  🔴 CRITICAL
 3.  Frontend UI (2w)   ██████░░░░░░░░░░░░░  45h  🔴 CRITICAL
 4.  Backend API (2w)   ██████░░░░░░░░░░░░░  40h  🔴 CRITICAL
 5.  Testing (2w)       ██████░░░░░░░░░░░░░  45h  🟠 HIGH
@@ -30,8 +30,7 @@ TOTAL: 21 weeks = 63 days = 385 hours
 **✅ Must Have:**
 
 - [x] Email/OAuth2/2FA authentication
-- [x] Stripe + Yookassa payment processing
-- [x] User account/subscription management
+- [x] User account management
 - [x] 35+ REST API endpoints
 - [x] Complete backend + frontend
 - [x] 80%+ test coverage
@@ -50,7 +49,7 @@ TOTAL: 21 weeks = 63 days = 385 hours
 | Date   | Done         | Phase                     |
 | ------ | ------------ | ------------------------- |
 | 04 Mar | Auth ✅      | JWT, email, OAuth2        |
-| 18 Mar | Payments ✅  | Stripe, Yookassa, billing |
+| 18 Mar | Core ✅      | Main backend features     |
 | 01 Apr | API ✅       | All endpoints ready       |
 | 08 Apr | Docs ✅      | DevOps, deployment        |
 | 15 Apr | Security ✅  | Audit, compliance         |
@@ -144,16 +143,16 @@ docs/
 
 ```
 backend/app/services/
-├─ payment_service.py       ← Stripe integration
-└─ yookassa_service.py      ← Yookassa integration
+├─ document_service.py      ← DOCX processing logic
+└─ profile_service.py       ← University profile logic
 
 backend/app/api/
-├─ payment_routes.py        ← Payment endpoints
-└─ subscription_routes.py    ← Subscription management
+├─ document_routes.py       ← Document endpoints
+└─ auth_routes.py           ← Auth endpoints
 
 backend/tests/
-├─ test_payment_service.py
-└─ test_payment_routes.py
+├─ test_document.py
+└─ test_auth_service.py
 ```
 
 ### Week 5-6
@@ -162,14 +161,12 @@ backend/tests/
 frontend/src/pages/
 ├─ ProfilePage.js
 ├─ SettingsPage.js
-├─ BillingPage.js
-├─ PricingPage.js
-└─ APIKeysPage.js
+└─ DashboardPage.js
 
 frontend/src/components/
-├─ PlanComparison.js
-├─ UpgradeDialog.js
-└─ InvoiceList.js
+├─ DocumentTable.js
+├─ ValidationPanel.js
+└─ ErrorSummary.js
 ```
 
 ---
@@ -235,10 +232,10 @@ METRICS:
 
 ## 🆘 IF BLOCKED
 
-1. **Can't login to Stripe/Yookassa?**
-   - Use test account credentials
-   - Check API key format
-   - Verify IP whitelist
+1. **External provider issue?**
+   - Verify endpoint and credentials in .env
+   - Check service logs and network access
+   - Retry request with minimal payload
 
 2. **OAuth2 not working?**
    - Confirm callback URL matches in Google/GitHub app settings
@@ -266,7 +263,7 @@ METRICS:
 | Phase          | Backend | Frontend | QA/DevOps | Total   |
 | -------------- | ------- | -------- | --------- | ------- |
 | 1. Auth        | 30      | 5        | 5         | 40      |
-| 2. Payments    | 35      | 5        | 10        | 50      |
+| 2. Core Feat.  | 35      | 5        | 10        | 50      |
 | 3. Frontend UI | 5       | 35       | 5         | 45      |
 | 4. Backend API | 30      | 5        | 5         | 40      |
 | 5. Testing     | 15      | 20       | 10        | 45      |
@@ -348,7 +345,6 @@ Every evening:
 
 - **Live & Running** on production
 - **Handling real users** with real documents
-- **Processing payments** via Stripe + Yookassa
 - **99.9% uptime** with monitoring
 - **A+ security rating** with OWASP compliance
 - **Fully tested** with 80%+ coverage

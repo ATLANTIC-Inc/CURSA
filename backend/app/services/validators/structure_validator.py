@@ -80,6 +80,18 @@ class StructureValidator(BaseValidator):
         # Извлекаем разделы из документа
         found_sections = self._extract_sections(document)
 
+        # Если Word-оглавление встроено как поле (TOC field), добавляем синтетический раздел
+        if self._has_word_toc_field(document) and not any(
+            'содержание' in s['text_lower'] or 'оглавление' in s['text_lower']
+            for s in found_sections
+        ):
+            found_sections.insert(0, {
+                'text': 'Оглавление',
+                'text_lower': 'оглавление',
+                'paragraph_index': 0,
+                'style': '',
+            })
+
         # Проверка наличия обязательных разделов
         issues.extend(self._check_required_sections(
             required_sections, found_sections
@@ -144,9 +156,17 @@ class StructureValidator(BaseValidator):
             'определения', 'обозначения и сокращения'
         ]
 
+        # Паттерн для записей оглавления (содержания): «Название\t42» или «Название......42»
+        # Такие строки НЕ являются настоящими заголовками разделов.
+        _toc_entry_re = re.compile(r'\t\s*\d+\s*$|\.{3,}\s*\d+\s*$')
+
         for idx, paragraph in enumerate(document.paragraphs):
             text = paragraph.text.strip()
             text_lower = text.lower()
+
+            # Пропускаем записи оглавления (с номером страницы через табуляцию или точки)
+            if _toc_entry_re.search(text):
+                continue
 
             # Проверяем, является ли это заголовком раздела
             is_heading = False
@@ -159,12 +179,19 @@ class StructureValidator(BaseValidator):
             # Проверка по контенту
             for keyword in section_keywords:
                 if keyword in text_lower:
-                    # Должно быть близко к началу строки или быть всей строкой
-                    if text_lower == keyword or text_lower.startswith(keyword):
-                        is_heading = True
-                        break
-                    # Или быть в верхнем регистре
-                    if text.isupper() and keyword.upper() in text:
+                    # Однословные ключевые слова (содержание, введение, заключение, выводы,
+                    # реферат, аннотация, библиография, приложения) могут встречаться внутри
+                    # обычных предложений.  Принимаем их только если:
+                    #  (a) параграф — это целиком ключевое слово, ИЛИ
+                    #  (b) параграф короткий (≤60 симв.) и начинается с keyword, ИЛИ
+                    #  (c) текст полностью в верхнем регистре
+                    is_exact = (text_lower == keyword)
+                    # «Содержание», «Введение» и т.д. — заголовки-одиночки.
+                    # После keyword допустимы только: пробелы, цифры, двоеточие, точка.
+                    _after = text_lower[len(keyword):]
+                    is_standalone = bool(re.match(r'^[\s\d:.\-]*$', _after))
+                    is_all_caps = (text.isupper() and keyword.upper() in text)
+                    if is_exact or is_standalone or is_all_caps:
                         is_heading = True
                         break
 
@@ -487,8 +514,10 @@ class StructureValidator(BaseValidator):
                 can_autocorrect=False
             ))
         else:
-            # Проверяем, что оглавление в начале документа (в первых 10 параграфах)
-            if toc_paragraph_index > 10:
+            # Проверяем, что оглавление в начале документа (в первых 50 параграфах).
+            # Увеличен порог: реальные ВКР часто имеют объёмный титульный лист/реферат
+            # до содержания, поэтому порог 10 давал ложные срабатывания.
+            if toc_paragraph_index > 50:
                 issues.append(self._create_issue(
                     rule_id=28,
                     rule_name="Позиция оглавления",
@@ -502,3 +531,30 @@ class StructureValidator(BaseValidator):
                 ))
 
         return issues
+
+    def _has_word_toc_field(self, document: Any) -> bool:
+        """
+        Проверяет, содержит ли документ встроенное Word-оглавление (TOC field).
+
+        Word вставляет оглавление как поле <w:fldChar>/<w:instrText> с инструкцией
+        'TOC \\o ...' внутри тела документа или как <w:sdt> с тегом
+        docPartGallery='Table of Contents'.
+        Оба варианта не видны как обычные параграфы, поэтому _extract_sections их не находит.
+
+        Returns:
+            True если найдено встроенное оглавление
+        """
+        from lxml import etree
+
+        body = document.element.body
+        body_xml = etree.tostring(body, encoding='unicode')
+
+        # Поле TOC через instrText: <w:instrText> TOC \o "1-3" \h \z \u </w:instrText>
+        if re.search(r'TOC\s+\\[oOhHzZuU]', body_xml):
+            return True
+
+        # <w:sdt> с docPartGallery="Table of Contents" (быстрые блоки)
+        if 'Table of Contents' in body_xml or 'TableOfContents' in body_xml:
+            return True
+
+        return False

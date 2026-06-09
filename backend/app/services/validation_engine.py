@@ -306,14 +306,14 @@ class ValidationEngine:
 
     def _load_default_profile(self) -> Dict[str, Any]:
         """
-        Загружает профиль по умолчанию (ГОСТ 7.32-2017).
+        Загружает профиль по умолчанию (БГПУ 2023).
 
         Returns:
             Словарь с профилем
         """
         try:
             profiles_dir = Path(__file__).parent.parent.parent / "profiles"
-            default_profile_path = profiles_dir / "gost_7_32_2017.json"
+            default_profile_path = profiles_dir / "bgpu_2023.json"
 
             if default_profile_path.exists():
                 with open(default_profile_path, "r", encoding="utf-8") as f:

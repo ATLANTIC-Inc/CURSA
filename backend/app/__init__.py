@@ -10,6 +10,11 @@ from app.config.security import (
     SECURITY_HEADERS,
     RATE_LIMITS,
 )
+from app.diagnostics import (
+    install_error_diagnostics,
+    install_request_diagnostics,
+    repair_mojibake_text,
+)
 
 # SocketIO instance - глобальный для использования в других модулях
 socketio = None
@@ -38,6 +43,11 @@ def _collect_allowed_origins():
 def setup_rate_limiting(app):
     """Настройка rate limiting с graceful degradation для Redis"""
     try:
+        if not app.config.get("RATELIMIT_ENABLED", True):
+            app.logger.info("Rate limiting отключен конфигурацией приложения")
+            app.limiter = None
+            return None
+
         from flask_limiter.util import get_remote_address
         from app.security import limiter
         import redis
@@ -120,10 +130,12 @@ def setup_error_handlers(app):
 
     @app.errorhandler(429)
     def handle_rate_limit_exceeded(error):
+        request_id = response_request_id()
         response = jsonify(
             {
                 "error": "Слишком много запросов. Повторите попытку позже.",
                 "status": 429,
+                "request_id": request_id,
             }
         )
         response.status_code = 429
@@ -136,7 +148,15 @@ def setup_error_handlers(app):
         if retry_after:
             response.headers["Retry-After"] = retry_after
 
+        if request_id:
+            response.headers["X-Request-ID"] = request_id
+
         return response
+
+    def response_request_id():
+        from flask import g
+
+        return getattr(g, "request_id", None)
 
 
 def create_app():
@@ -211,13 +231,8 @@ def create_app():
         if not is_testing:
             app.logger.warning(f"⚠️  TokenManager отключен (модуль не установлен): {e}")
 
-    # === OAuth2 initialization ===
-    from app.services.oauth_service import get_oauth_service
-
-    get_oauth_service(app)
-
     # Импорт моделей для миграций (важно после инициализации db)
-    from app.models import User, Subscription, Document, APIKey, APIKeyAudit
+    from app.models import User, Document
 
     if not is_testing:
         app.logger.info("База данных инициализирована")
@@ -270,9 +285,13 @@ def create_app():
     if not is_testing:
         app.logger.info("CORS origins: %s", cors_origins)
 
+    # Централизованная диагностика запросов/ошибок.
+    install_request_diagnostics(app)
+
     # === Security Headers ===
     setup_security_headers(app)
     setup_error_handlers(app)
+    install_error_diagnostics(app)
 
     # === Rate Limiting ===
     setup_rate_limiting(app)
@@ -307,7 +326,6 @@ def create_app():
     from app.api import preview_routes
     from app.api import auth_routes
     from app.api import validation_routes
-    from app.api import api_key_routes
 
     app.register_blueprint(document_routes.bp)
     app.register_blueprint(profile_routes.bp)
@@ -315,14 +333,21 @@ def create_app():
     app.register_blueprint(preview_routes.bp)
     app.register_blueprint(auth_routes.bp)
     app.register_blueprint(validation_routes.validation_bp)
-    app.register_blueprint(api_key_routes.api_key_routes)
 
     # Совместимость с новым frontend API: /api/documents/*
     # Используем существующие view-функции, чтобы не дублировать бизнес-логику.
+
+    def documents_validate_alias():
+        """Alias for document analyze endpoint with explicit CORS preflight support."""
+        if request.method == "OPTIONS":
+            return jsonify({"ok": True}), 200
+
+        return app.view_functions["document.analyze_document"]()
+
     app.add_url_rule(
         "/api/documents/validate",
         endpoint="documents_validate_alias",
-        view_func=app.view_functions["document.analyze_document"],
+        view_func=documents_validate_alias,
         methods=["POST", "OPTIONS"],
     )
     app.add_url_rule(
@@ -343,10 +368,17 @@ def create_app():
         view_func=app.view_functions["profiles.get_profile"],
         methods=["GET", "OPTIONS"],
     )
+    def documents_corrected_alias(document_id):
+        """Alias for corrected download endpoint with explicit CORS preflight support."""
+        if request.method == "OPTIONS":
+            return jsonify({"ok": True}), 200
+
+        return app.view_functions["document.download_corrected_file"](document_id=document_id)
+
     app.add_url_rule(
         "/api/documents/<document_id>/corrected",
         endpoint="documents_corrected_alias",
-        view_func=app.view_functions["document.download_corrected_file"],
+        view_func=documents_corrected_alias,
         methods=["GET", "OPTIONS"],
     )
 
@@ -392,7 +424,12 @@ def setup_logging(app):
     os.makedirs(log_dir, exist_ok=True)
 
     # Создаем форматтер для логов
-    formatter = logging.Formatter("[%(asctime)s] %(levelname)s в %(module)s: %(message)s")
+    class Utf8SafeFormatter(logging.Formatter):
+        def format(self, record):
+            message = super().format(record)
+            return repair_mojibake_text(message)
+
+    formatter = Utf8SafeFormatter("[%(asctime)s] %(levelname)s в %(module)s: %(message)s")
 
     # Настройка логирования в файл с UTF-8
     file_handler = RotatingFileHandler(
@@ -407,8 +444,15 @@ def setup_logging(app):
     # Настройка логирования в консоль с UTF-8
     import io
 
+    class SafeTextIOWrapper(io.TextIOWrapper):
+        def close(self):
+            try:
+                self.flush()
+            except Exception:
+                pass
+
     console_handler = logging.StreamHandler(
-        io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", line_buffering=True)
+        SafeTextIOWrapper(sys.stdout.buffer, encoding="utf-8", line_buffering=True)
     )
     console_handler.setFormatter(formatter)
     console_handler.setLevel(logging.INFO)

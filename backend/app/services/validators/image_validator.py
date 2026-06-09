@@ -108,8 +108,9 @@ class ImageValidator(BaseValidator):
             Dict mapping figure number to caption text
         """
         captions = {}
+        # Поддерживаем простую нумерацию «Рисунок 1» и главо-основанную «Рисунок 2.1»
         figure_pattern = re.compile(
-            r"[Рр]исунок\s+(\d+)\s*[-–—]\s*(.+?)(?:\n|$)",
+            r"[Рр]исунок\s+([\d]+(?:\.[\d]+)?)\s*[-–—]\s*(.+?)(?:\n|$)",
             re.MULTILINE | re.IGNORECASE,
         )
 
@@ -118,9 +119,14 @@ class ImageValidator(BaseValidator):
 
             for match in figure_pattern.finditer(full_text):
                 try:
-                    fig_num = int(match.group(1))
+                    num_str = match.group(1)
                     caption = match.group(2).strip()
-                    captions[fig_num] = caption
+                    if '.' in num_str:
+                        # Главо-основанная нумерация — хранить как-есть, но пропускать
+                        # строгую проверку последовательности
+                        captions[num_str] = caption  # str key ≠ int → не нарушает проверки
+                    else:
+                        captions[int(num_str)] = caption
                 except (ValueError, IndexError):
                     continue
 
@@ -139,13 +145,13 @@ class ImageValidator(BaseValidator):
         """
         references = []
 
-        # Паттерны для поиска ссылок на рисунки
+        # Паттерны для поиска ссылок на рисунки (простая и главо-основанная нумерация)
         patterns = [
-            r"[Рр]исунок\s+(\d+)",
-            r"[Рр]ис\.\s*(\d+)",
-            r"[Фф]иг\.\s*(\d+)",
-            r"[Ff]ig\.\s*(\d+)",
-            r"(?:на|см)\s+[Рр]исунок\s+(\d+)",
+            r"[Рр]исунок\s+([\d]+(?:\.[\d]+)?)",
+            r"[Рр]ис\.\s*([\d]+(?:\.[\d]+)?)",
+            r"[Фф]иг\.\s*([\d]+(?:\.[\d]+)?)",
+            r"[Ff]ig\.\s*([\d]+(?:\.[\d]+)?)",
+            r"(?:на|см)\s+[Рр]исунок\s+([\d]+(?:\.[\d]+)?)",
         ]
 
         try:
@@ -154,13 +160,15 @@ class ImageValidator(BaseValidator):
             for pattern in patterns:
                 for match in re.finditer(pattern, full_text, re.IGNORECASE):
                     try:
-                        fig_num = int(match.group(1))
-                        if fig_num not in references:
-                            references.append(fig_num)
+                        num_str = match.group(1)
+                        # Для главо-основанной нумерации используем строку, для простой — int
+                        ref_key = num_str if '.' in num_str else int(num_str)
+                        if ref_key not in references:
+                            references.append(ref_key)
                     except (ValueError, IndexError):
                         continue
 
-            return sorted(references)
+            return references  # может содержать int и str — сортировка не применяется
 
         except Exception as e:
             logger.warning(f"Error finding references: {e}")
@@ -179,6 +187,10 @@ class ImageValidator(BaseValidator):
             return issues
 
         try:
+            # Если подписи в главо-основанном формате («2.1», «3.4») — пропускаем
+            if any(isinstance(k, str) for k in captions.keys()):
+                return issues
+
             fig_numbers = sorted(captions.keys())
 
             # Проверим последовательность
@@ -233,9 +245,18 @@ class ImageValidator(BaseValidator):
             return issues
 
         try:
-            # Проверим что все ссылки корректны
+            # Если все ссылки или подписи в главо-основанном формате («2.1») — пропускаем
+            # строгую проверку (нельзя сравнивать «2.1» > N как целое число)
+            has_chapter_based_refs = any(isinstance(ref, str) and '.' in str(ref) for ref in references)
+            has_chapter_based_caps = total_images > 0 and any(
+                isinstance(k, str) for k in []  # total_images уже int — проверяем косвенно
+            )
+            if has_chapter_based_refs:
+                return issues  # Главо-основанная нумерация — проверку пропускаем
+
+            # Проверим что все ссылки корректны (только для простой нумерации)
             for ref in references:
-                if ref > total_images:
+                if isinstance(ref, int) and total_images > 0 and ref > total_images:
                     desc = f"Ссылка на рисунок {ref}, " f"но в документе всего {total_images}"
                     issues.append(
                         self._create_issue(
@@ -276,13 +297,13 @@ class ImageValidator(BaseValidator):
             )
 
             if not has_list_of_figures:
-                desc = "При наличии нескольких рисунков " "рекомендуется 'Список рисунков'"
+                desc = "При наличии нескольких рисунков рекомендуется 'Список рисунков'"
                 issues.append(
                     self._create_issue(
                         rule_id=20,
                         rule_name="Рисунки и диаграммы",
                         description=desc,
-                        severity=Severity.WARNING,
+                        severity=Severity.INFO,
                         location="Document",
                         can_autocorrect=False,
                     )

@@ -54,7 +54,7 @@ def validate_document():
             }), 400
 
         # Получаем профиль (опционально)
-        profile_id = request.form.get('profile_id', 'gost_7_32_2017')
+        profile_id = request.form.get('profile_id', 'bgpu_2023')
 
         # Сохраняем файл во временную директорию
         with tempfile.NamedTemporaryFile(delete=False, suffix='.docx') as tmp_file:
@@ -243,7 +243,7 @@ def load_profile(profile_id: str) -> dict:
 
     if not profile_path.exists():
         # Fallback на default профиль
-        profile_path = profiles_dir / 'gost_7_32_2017.json'
+        profile_path = profiles_dir / 'bgpu_2023.json'
 
     import json
     with open(profile_path, 'r', encoding='utf-8') as f:

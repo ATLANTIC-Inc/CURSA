@@ -1,0 +1,172 @@
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, sans-serif; }
+  .states { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+  .state-label { font-size: 11px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: #9ca3af; margin-bottom: 8px; }
+  .card {
+    border-radius: 16px;
+    padding: 24px;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+  }
+  .card.success { border-color: #a7f3d0; background: #f0fdf4; }
+  .card.neutral { border-color: #e5e7eb; background: #fafafa; }
+  .card.loading { border-color: #e5e7eb; background: #fff; }
+  .eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: #9ca3af; margin-bottom: 4px; }
+  .grade { font-size: 28px; font-weight: 700; letter-spacing: -0.04em; color: #111; margin: 4px 0 6px; }
+  .desc { font-size: 13px; color: #6b7280; line-height: 1.55; margin-bottom: 0; }
+  .meta { font-size: 12px; color: #9ca3af; margin-top: 4px; }
+  .sep { border: none; border-top: 1px solid rgba(0,0,0,0.07); margin: 16px 0; }
+  .badge-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 600; border: 1px solid; }
+  .badge.outline { border-color: #e5e7eb; color: #6b7280; }
+  .badge.green { border-color: #a7f3d0; background: #d1fae5; color: #059669; }
+  .badge.warn { border-color: #fde68a; background: #fef3c7; color: #b45309; }
+
+  /* Numbers row */
+  .numbers-row { display: flex; align-items: center; gap: 10px; margin: 16px 0; }
+  .num-box { flex: 1; border-radius: 12px; padding: 12px 14px; text-align: center; border: 1px solid; }
+  .num-box.before { border-color: #fecaca; background: #fef2f2; }
+  .num-box.after-ok { border-color: #a7f3d0; background: #f0fdf4; }
+  .num-box.after-neutral { border-color: #fde68a; background: #fffbeb; }
+  .num-box .lbl { font-size: 9px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #9ca3af; }
+  .num-box .val { font-size: 26px; font-weight: 700; letter-spacing: -0.04em; color: #111; line-height: 1.1; margin: 3px 0; }
+  .num-box .sub { font-size: 10px; color: #9ca3af; }
+  .arrow-pill { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; white-space: nowrap; flex-shrink: 0; }
+  .arrow-pill.green { background: #d1fae5; color: #059669; }
+  .arrow-pill.neutral { background: #fef3c7; color: #b45309; }
+
+  /* Inline message */
+  .inline-msg { font-size: 12px; line-height: 1.55; border-radius: 10px; padding: 10px 14px; margin-top: 12px; }
+  .inline-msg.neutral { background: #f9fafb; border: 1px solid #e5e7eb; color: #6b7280; }
+
+  /* Collapsible details */
+  .details-row { margin-top: 12px; border: 1px solid #e5e7eb; border-radius: 10px; background: rgba(0,0,0,0.01); }
+  .details-head { padding: 9px 14px; font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #9ca3af; display: flex; justify-content: space-between; align-items: center; }
+  .details-arrow { font-size: 10px; }
+
+  /* Buttons */
+  .btn-row { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .btn { padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .btn.primary { background: #111; color: #fff; border: none; }
+  .btn.outline { background: transparent; border: 1px solid #d1d5db; color: #374151; }
+  .btn.disabled { background: #f3f4f6; color: #9ca3af; border: 1px solid #e5e7eb; cursor: default; }
+  .spinner { width: 12px; height: 12px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .section-title { font-size: 16px; font-weight: 700; color: #111; margin: 0 0 16px; }
+  .change-marker { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; padding: 2px 8px; border-radius: 99px; background: #fef3c7; color: #b45309; margin-left: 8px; vertical-align: middle; }
+  .change-marker.new { background: #d1fae5; color: #059669; }
+  .removed { text-decoration: line-through; opacity: 0.35; font-size: 11px; }
+</style>
+
+<h2>Полный дизайн — три состояния карточки</h2>
+<p class="subtitle">Карточка одна и та же, меняется содержимое в зависимости от результата</p>
+
+<div class="states" style="margin-top: 24px;">
+
+  <!-- STATE 1: Before / Initial -->
+  <div>
+    <div class="state-label">1. До нажатия</div>
+    <div class="card loading">
+      <div class="eyebrow">Отчёт проверки</div>
+      <div class="grade">Нужна доработка</div>
+      <div class="desc">Документ требует правок перед финальной сдачей.</div>
+      <div class="meta">thesis.docx · ГОСТ Р 7.0.11</div>
+      <hr class="sep">
+      <div class="badge-row">
+        <span class="badge outline">20 замечаний</span>
+        <span class="badge green">✦ 12 исправимо авто</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary">✦ Исправить автоматически</button>
+        <button class="btn outline">🖨 Печать</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATE 2: Loading -->
+  <div>
+    <div class="state-label">2. Идёт исправление</div>
+    <div class="card loading">
+      <div class="eyebrow">Отчёт проверки</div>
+      <div class="grade">Нужна доработка</div>
+      <div class="desc">Документ требует правок перед финальной сдачей.</div>
+      <div class="meta">thesis.docx · ГОСТ Р 7.0.11</div>
+      <hr class="sep">
+      <div class="badge-row">
+        <span class="badge outline">20 замечаний</span>
+        <span class="badge green">✦ 12 исправимо авто</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn disabled"><div class="spinner"></div> Исправляем документ...</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATE 3: Success -->
+  <div>
+    <div class="state-label">3. Успешное исправление <span class="change-marker new">новое</span></div>
+    <div class="card success">
+      <div class="eyebrow">После автокоррекции</div>
+      <div class="grade">Хорошо</div>
+      <div class="desc">Автокоррекция применена — скачайте файл и доработайте оставшиеся замечания вручную.</div>
+      <div class="meta">thesis.docx · ГОСТ Р 7.0.11</div>
+      <hr class="sep">
+      <div class="numbers-row">
+        <div class="num-box before">
+          <div class="lbl">Было</div>
+          <div class="val">20</div>
+          <div class="sub">типов нарушений</div>
+        </div>
+        <div class="arrow-pill green">− 12</div>
+        <div class="num-box after-ok">
+          <div class="lbl">Стало</div>
+          <div class="val">8</div>
+          <div class="sub">требуют правки вручную</div>
+        </div>
+      </div>
+      <div class="details-row">
+        <div class="details-head">Подробности исправления <span class="details-arrow">↓</span></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary">↓ Скачать исправленный файл</button>
+        <button class="btn outline">🖨 Печать</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATE 4: Fallback -->
+  <div>
+    <div class="state-label">4. Откат (не удалось улучшить) <span class="change-marker">изменено</span></div>
+    <div class="card neutral">
+      <div class="eyebrow">Результат проверки</div>
+      <div class="grade">Нужна доработка</div>
+      <div class="desc">Документ требует правок перед финальной сдачей.</div>
+      <div class="meta">thesis.docx · ГОСТ Р 7.0.11</div>
+      <hr class="sep">
+      <div class="numbers-row">
+        <div class="num-box before">
+          <div class="lbl">Было</div>
+          <div class="val">20</div>
+          <div class="sub">нарушений</div>
+        </div>
+        <div class="arrow-pill neutral">= без изм.</div>
+        <div class="num-box after-neutral">
+          <div class="lbl">Осталось</div>
+          <div class="val">20</div>
+          <div class="sub">исходный файл</div>
+        </div>
+      </div>
+      <div class="inline-msg neutral">Автоисправление не применено — система не смогла улучшить документ без новых нарушений. Исходный файл сохранён.</div>
+      <div class="details-row">
+        <div class="details-head">Почему не получилось <span class="details-arrow">↓</span></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn outline">↓ Скачать исходный файл</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="subtitle" style="margin-top: 28px;">Всё что сейчас появляется одновременно — вынесено под раскрывашку «Подробности». Пользователь видит только то, что нужно для следующего действия.</p>

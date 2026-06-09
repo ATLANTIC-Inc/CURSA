@@ -19,10 +19,7 @@ sys.path.insert(0, str(Path(__file__).parent / "backend"))
 from app import create_app
 from app.extensions import db
 from app.models.user import User, UserRole
-from app.models.subscription import Subscription, SubscriptionTier
 from app.models.document import Document
-from app.models.api_key import APIKey
-from app.models.payment import Payment
 
 
 def init_db(app, drop_all=False, demo_data=False):
@@ -57,27 +54,16 @@ def add_demo_data():
         first_name="Demo",
         last_name="User",
         organization="CURSA Demo",
-        role=UserRole.PRO,
+        role=UserRole.USER,
         is_active=True,
         is_email_verified=True,
     )
     demo_user.set_password("demo123456")
 
-    # Demo subscription
-    demo_sub = Subscription(
-        user=demo_user,
-        tier=SubscriptionTier.PRO,
-        is_active=True,
-        documents_limit=100,
-        api_calls_limit=10000,
-    )
-
     try:
         db.session.add(demo_user)
-        db.session.add(demo_sub)
         db.session.commit()
         print(f"✓ Created demo user: {demo_user.email}")
-        print(f"✓ Created PRO subscription for demo user")
     except Exception as e:
         db.session.rollback()
         print(f"⚠️  Demo data already exists or error: {str(e)}")

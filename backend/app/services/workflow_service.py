@@ -5,6 +5,7 @@ import traceback
 import logging
 import uuid
 import shutil
+from copy import deepcopy
 from werkzeug.utils import secure_filename
 from app.services.document_processor import DocumentProcessor
 from app.services.norm_control_checker import NormControlChecker
@@ -50,6 +51,14 @@ def _get_completion_percentage(check_results):
         if isinstance(summary_completion, (int, float)):
             return float(summary_completion)
 
+    score_100 = check_results.get('score_100')
+    if isinstance(score_100, (int, float)):
+        return max(0.0, min(100.0, float(score_100)))
+
+    score = check_results.get('score')
+    if isinstance(score, (int, float)):
+        return max(0.0, min(100.0, float(score) * 20.0))
+
     return None
 
 
@@ -79,6 +88,214 @@ def _build_graduation_readiness(after_total_issues, completion_percentage):
         'target_issues_max': 3,
         'message': message,
     }
+
+
+def _calculate_score_payload(check_results):
+    """Вычисляет балл и оценку для UI на основе результатов проверки."""
+    total_issues = _get_total_issues(check_results)
+    completion_percentage = _get_completion_percentage(check_results)
+
+    if completion_percentage is not None:
+        # Нормируем процент соответствия в 5-балльную шкалу.
+        score = round(max(1.0, min(5.0, float(completion_percentage) / 20.0)), 1)
+        source = 'completion_percentage'
+    else:
+        # Fallback, если процент соответствия не рассчитан.
+        if total_issues <= 3:
+            score = 5.0
+        elif total_issues <= 8:
+            score = 4.0
+        elif total_issues <= 15:
+            score = 3.0
+        elif total_issues <= 25:
+            score = 2.0
+        else:
+            score = 1.0
+        source = 'issues_count'
+
+    if score >= 4.5:
+        grade = 'отлично'
+    elif score >= 3.5:
+        grade = 'хорошо'
+    elif score >= 2.5:
+        grade = 'удовлетворительно'
+    else:
+        grade = 'неудовлетворительно'
+
+    return {
+        'score': score,
+        'score_100': round(score * 20.0, 1),
+        'grade': grade,
+        'score_source': source,
+    }
+
+
+def _severity_bucket(issue):
+    severity = str(issue.get('severity', '')).strip().lower()
+    if severity in {'critical', 'error', 'high'}:
+        return 'high'
+    if severity in {'warning', 'medium'}:
+        return 'medium'
+    return 'low'
+
+
+def _issue_stability_key(issue):
+    return (
+        str(issue.get('rule_name', '')),
+        str(issue.get('type', '')),
+        str(issue.get('location', '')),
+        str(issue.get('description', '')),
+        str(issue.get('expected', '')),
+        str(issue.get('actual', '')),
+        str(issue.get('severity', '')).lower(),
+        str(issue.get('suggestion', '')),
+    )
+
+
+def _is_supported_autofixable_issue(issue):
+    """Возвращает True только для реально поддерживаемых автоисправляемых проблем."""
+    if not isinstance(issue, dict):
+        return False
+
+    if not (issue.get('auto_fixable') or issue.get('can_autocorrect')):
+        return False
+
+    issue_type = issue.get('type')
+    support_checker = getattr(DocumentCorrector, 'is_issue_type_autocorrect_supported', None)
+    if callable(support_checker) and not support_checker(issue_type):
+        issue['auto_fixable'] = False
+        issue['can_autocorrect'] = False
+        issue['autocorrect_unsupported'] = True
+        return False
+
+    return True
+
+
+def _stabilize_check_results(check_results):
+    """Нормализует check_results, чтобы одинаковые прогоны давали одинаковые счётчики."""
+    if not isinstance(check_results, dict):
+        return check_results
+
+    normalized = deepcopy(check_results)
+    issues = normalized.get('issues')
+    if not isinstance(issues, list):
+        return normalized
+
+    unique_issues = []
+    seen = set()
+
+    for issue in issues:
+        if not isinstance(issue, dict):
+            continue
+
+        _is_supported_autofixable_issue(issue)
+
+        key = _issue_stability_key(issue)
+        if key in seen:
+            continue
+
+        seen.add(key)
+        unique_issues.append(issue)
+
+    unique_issues.sort(key=_issue_stability_key)
+    normalized['issues'] = unique_issues
+
+    total_issues = len(unique_issues)
+    normalized['total_issues_count'] = total_issues
+
+    summary = normalized.get('summary')
+    if isinstance(summary, dict):
+        summary['total_issues'] = total_issues
+
+    statistics = normalized.get('statistics')
+    if isinstance(statistics, dict):
+        severity_totals = {'high': 0, 'medium': 0, 'low': 0}
+        auto_fixable_count = 0
+        issues_by_location = {}
+        categories = {}
+
+        for issue in unique_issues:
+            bucket = _severity_bucket(issue)
+            severity_totals[bucket] += 1
+
+            if _is_supported_autofixable_issue(issue):
+                auto_fixable_count += 1
+
+            location = str(issue.get('location', 'Не указано'))
+            issues_by_location[location] = issues_by_location.get(location, 0) + 1
+
+            rule_name = str(issue.get('rule_name', 'Прочее'))
+            cat = categories.setdefault(
+                rule_name,
+                {'total': 0, 'high': 0, 'medium': 0, 'low': 0, 'fixable': 0},
+            )
+            cat['total'] += 1
+            cat[bucket] += 1
+            if _is_supported_autofixable_issue(issue):
+                cat['fixable'] += 1
+
+        statistics['severity'] = severity_totals
+        statistics['auto_fixable_count'] = auto_fixable_count
+        statistics['issues_by_location'] = dict(sorted(issues_by_location.items(), key=lambda item: item[0]))
+        statistics['categories'] = dict(sorted(categories.items(), key=lambda item: item[0]))
+
+    return normalized
+
+
+def _compute_correction_diff(before_issues, after_issues):
+    """
+    Вычисляет что было исправлено и что появилось нового после автокоррекции.
+    Возвращает сводку по типам проблем для отображения пользователю.
+    """
+    if not isinstance(before_issues, list):
+        before_issues = []
+    if not isinstance(after_issues, list):
+        after_issues = []
+
+    def issue_type_label(issue):
+        return str(issue.get('type') or issue.get('rule_name') or 'unknown')
+
+    # Считаем количество по типу ДО
+    before_counts = {}
+    for issue in before_issues:
+        t = issue_type_label(issue)
+        before_counts[t] = before_counts.get(t, 0) + 1
+
+    # Считаем количество по типу ПОСЛЕ
+    after_counts = {}
+    for issue in after_issues:
+        t = issue_type_label(issue)
+        after_counts[t] = after_counts.get(t, 0) + 1
+
+    all_types = set(before_counts) | set(after_counts)
+
+    fixed_by_type = {}
+    regressions_by_type = {}
+
+    for t in all_types:
+        b = before_counts.get(t, 0)
+        a = after_counts.get(t, 0)
+        diff = a - b
+        if diff > 0:
+            regressions_by_type[t] = diff
+        elif diff < 0:
+            fixed_by_type[t] = -diff
+
+    # Сортируем регрессии по убыванию — самое плохое сверху
+    regressions_sorted = dict(
+        sorted(regressions_by_type.items(), key=lambda x: x[1], reverse=True)
+    )
+    fixed_sorted = dict(
+        sorted(fixed_by_type.items(), key=lambda x: x[1], reverse=True)
+    )
+
+    return {
+        'fixed_by_type': fixed_sorted,
+        'regressions_by_type': regressions_sorted,
+        'total_fixed': sum(fixed_by_type.values()),
+        'total_new': sum(regressions_by_type.values()),
+    }
+
 
 class WorkflowService:
     def __init__(self, corrections_dir):
@@ -178,7 +395,7 @@ class WorkflowService:
         }
 
         try:
-            logger.info(f"Analyzing document: {original_filename}")
+            logger.debug("Analyzing document: %s", original_filename)
 
             # Шаг 1: Используем process_document для получения данных и структуры
             proc_result = DocumentProcessor.process_document(file_path)
@@ -196,10 +413,14 @@ class WorkflowService:
                 return result
 
             # Шаг 2: Проверка нормоконтроля
-            logger.info(f"Using profile: {profile_id or 'default_gost'}")
+            logger.debug("Using profile: %s", profile_id or 'bgpu_2023')
             checker = NormControlChecker(profile_id=profile_id)
             check_results = checker.check_document(document_data)
+            check_results = _stabilize_check_results(check_results)
+            score_payload = _calculate_score_payload(check_results)
+            check_results.update(score_payload)
             result['check_results'] = check_results
+            result.update(score_payload)
 
             result['success'] = True
             return result
@@ -238,23 +459,27 @@ class WorkflowService:
                 return result
 
             # Шаг 3: Проверка нормоконтроля
-            logger.info(f"Using profile: {profile_id or 'default_gost'}")
+            logger.info(f"Using profile: {profile_id or 'bgpu_2023'}")
             checker = NormControlChecker(profile_id=profile_id)
             check_results = checker.check_document(document_data)
+            check_results = _stabilize_check_results(check_results)
+            score_payload = _calculate_score_payload(check_results)
+            check_results.update(score_payload)
             result['check_results'] = check_results
+            result.update(score_payload)
             before_total_issues = _get_total_issues(check_results)
 
             # Шаг 4: Автоисправление
             try:
                 # Загружаем профиль
-                profile_filename = f"{profile_id}.json" if profile_id else 'default_gost.json'
+                profile_filename = f"{profile_id}.json" if profile_id else 'bgpu_2023.json'
                 profile_data = None
 
                 base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
                 profile_path = os.path.join(base_dir, 'profiles', profile_filename)
 
                 if not os.path.exists(profile_path):
-                    profile_path = os.path.join(base_dir, 'profiles', 'default_gost.json')
+                    profile_path = os.path.join(base_dir, 'profiles', 'bgpu_2023.json')
 
                 if os.path.exists(profile_path):
                     with open(profile_path, 'r', encoding='utf-8') as f:
@@ -300,6 +525,7 @@ class WorkflowService:
                         continue
 
                     corrected_check_results = checker.check_document(corrected_proc['raw_data'])
+                    corrected_check_results = _stabilize_check_results(corrected_check_results)
                     after_total_issues = _get_total_issues(corrected_check_results)
                     completion_percentage = _get_completion_percentage(corrected_check_results)
                     attempts_meta.append({
@@ -356,6 +582,11 @@ class WorkflowService:
                     result['full_corrected_path'] = best_attempt['corrected_file_path']
                     result['corrected_check_results'] = best_attempt['corrected_check_results']
 
+                    corrected_score_payload = _calculate_score_payload(
+                        best_attempt['corrected_check_results']
+                    )
+                    result['corrected_check_results'].update(corrected_score_payload)
+
                     after_total_issues = best_attempt['after_total_issues']
                     completion_percentage = best_attempt['completion_percentage']
                     report = best_attempt['correction_report']
@@ -370,6 +601,12 @@ class WorkflowService:
                         'attempts': attempts_meta,
                         'fallback_applied': False,
                     }
+
+                    # Вычисляем дифф: что исправлено, что сломано
+                    before_issues_list = check_results.get('issues', [])
+                    after_issues_list = best_attempt['corrected_check_results'].get('issues', [])
+                    correction_diff = _compute_correction_diff(before_issues_list, after_issues_list)
+                    result['quality_metrics']['correction_diff'] = correction_diff
 
                     result['quality_gate_passed'] = after_total_issues <= before_total_issues
                     if not result['quality_gate_passed']:

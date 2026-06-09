@@ -2,19 +2,54 @@
 
 /* Recharts tooltip styling */
 .recharts-tooltip-cursor {
-  fill: color-mix(in srgb, oklch(var(--primary)) 16%, transparent) !important;
+ fill: color-mix(in srgb, oklch(var(--primary)) 16%, transparent) !important;
 }
 
 /* Stat card icon transition */
 .stat-icon {
-  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+ transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Print styles */
 @media print {
-  .glass-card {
-    background: oklch(var(--card));
-    border: 1px solid oklch(var(--border));
-    box-shadow: none;
-  }
+ /* Hide interactive & navigation elements */
+ .sticky,
+ button[aria-label="Назад"],
+ button[aria-label="Распечатать"],
+ button[aria-label="Распечатать отчёт"],
+ [data-testid="report-primary-action"],
+ input[type="text"],
+ input[type="search"] {
+  display: none !important;
+ }
+
+ /* White background everywhere */
+ body,
+ .min-h-screen,
+ .bg-background {
+  background: white !important;
+  color: black !important;
+ }
+
+ /* Remove shadows and translucency */
+ .glass-card,
+ .rounded-2xl {
+  background: white !important;
+  border: 1px solid #e5e7eb !important;
+  box-shadow: none !important;
+  break-inside: avoid;
+ }
+
+ /* Make sure all cards & sections print */
+ .motion-div,
+ [class*="grid"],
+ [class*="space-y"] {
+  break-inside: avoid;
+ }
+
+ /* Keep page margins reasonable */
+ @page {
+  margin: 1.5cm;
+ }
+
 }

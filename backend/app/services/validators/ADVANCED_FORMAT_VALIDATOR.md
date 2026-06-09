@@ -112,7 +112,7 @@
 ```python
 from app.services.validation_engine import ValidationEngine
 
-engine = ValidationEngine(profile='gost_7_32_2017')
+engine = ValidationEngine(profile='bgpu_2023')
 result = engine.validate_document('document.docx')
 
 # AdvancedFormatValidator включён по умолчанию

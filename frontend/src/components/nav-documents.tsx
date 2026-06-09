@@ -2,84 +2,77 @@ import { FolderIcon, MoreHorizontalIcon, ShareIcon, type LucideIcon } from "luci
 import { Link } from "react-router-dom";
 
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
+ DropdownMenu,
+ DropdownMenuContent,
+ DropdownMenuItem,
+ DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
 import {
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarMenu,
-  SidebarMenuAction,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
+ SidebarGroup,
+ SidebarGroupLabel,
+ SidebarMenu,
+ SidebarMenuAction,
+ SidebarMenuButton,
+ SidebarMenuItem,
+ useSidebar,
 } from "./ui/sidebar";
 
 export function NavDocuments({
-  items,
+ items,
 }: {
-  items: {
-    name: string;
-    url: string;
-    icon: LucideIcon;
-  }[];
+ items: {
+  name: string;
+  url: string;
+  icon: LucideIcon;
+ }[];
 }) {
-  const { isMobile } = useSidebar();
+ const { isMobile } = useSidebar();
 
-  return (
-    <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-      <SidebarGroupLabel>Documents</SidebarGroupLabel>
-      <SidebarMenu>
-        {items.map((item) => (
-          <SidebarMenuItem key={item.name}>
-            <SidebarMenuButton asChild>
-              <Link to={item.url}>
-                <item.icon />
-                <span>{item.name}</span>
-              </Link>
-            </SidebarMenuButton>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <SidebarMenuAction showOnHover className="rounded-sm data-[state=open]:bg-accent">
-                  <MoreHorizontalIcon />
-                  <span className="sr-only">More</span>
-                </SidebarMenuAction>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                className="w-24 rounded-lg"
-                side={isMobile ? "bottom" : "right"}
-                align={isMobile ? "end" : "start"}
-              >
-                <DropdownMenuItem>
-                  <FolderIcon />
-                  <span>Open</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <ShareIcon />
-                  <span>Share</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </SidebarMenuItem>
-        ))}
-        <SidebarMenuItem>
-          <SidebarMenuButton asChild className="text-sidebar-foreground/70">
-            <Link to="/profiles">
-              <MoreHorizontalIcon className="text-sidebar-foreground/70" />
-              <span>More</span>
-            </Link>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      </SidebarMenu>
-    </SidebarGroup>
-  );
-}
-            </Link>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      </SidebarMenu>
-    </SidebarGroup>
-  )
+ return (
+  <SidebarGroup className="group-data-[collapsible=icon]:hidden">
+   <SidebarGroupLabel>Documents</SidebarGroupLabel>
+   <SidebarMenu>
+    {items.map((item) => (
+     <SidebarMenuItem key={item.name}>
+      <SidebarMenuButton asChild>
+       <Link to={item.url}>
+        <item.icon />
+        <span>{item.name}</span>
+       </Link>
+      </SidebarMenuButton>
+      <DropdownMenu>
+       <DropdownMenuTrigger asChild>
+        <SidebarMenuAction showOnHover className="rounded-sm data-[state=open]:bg-accent">
+         <MoreHorizontalIcon />
+         <span className="sr-only">More</span>
+        </SidebarMenuAction>
+       </DropdownMenuTrigger>
+       <DropdownMenuContent
+        className="w-24 rounded-lg"
+        side={isMobile ? "bottom" : "right"}
+        align={isMobile ? "end" : "start"}
+       >
+        <DropdownMenuItem>
+         <FolderIcon />
+         <span>Open</span>
+        </DropdownMenuItem>
+        <DropdownMenuItem>
+         <ShareIcon />
+         <span>Share</span>
+        </DropdownMenuItem>
+       </DropdownMenuContent>
+      </DropdownMenu>
+     </SidebarMenuItem>
+    ))}
+    <SidebarMenuItem>
+     <SidebarMenuButton asChild className="text-sidebar-foreground/70">
+      <Link to="/profiles">
+       <MoreHorizontalIcon className="text-sidebar-foreground/70" />
+       <span>More</span>
+      </Link>
+     </SidebarMenuButton>
+    </SidebarMenuItem>
+   </SidebarMenu>
+  </SidebarGroup>
+ );
 }

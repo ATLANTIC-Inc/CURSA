@@ -140,12 +140,11 @@ class HeadingValidator(BaseValidator):
             if text_lower == element or text_lower == element.upper():
                 return {"type": "structural", "level": 1}
 
-        # Проверка по нумерации: ГЛАВА 1 или 1. НАЗВАНИЕ
-        # Ограничение длины исключает длинные строки библиографии вида "1. ГОСТ 7.32-2017..."
-        if re.match(r"^(глава\s+\d+|раздел\s+\d+|\d+\.?\s+[А-ЯЁ])", text, re.IGNORECASE) and len(text) <= 120:
+        # Проверка по нумерации: ГЛАВА 1 или РАЗДЕЛ 1
+        if re.match(r"^(глава\s+\d+|раздел\s+\d+)", text, re.IGNORECASE):
             return {"type": "chapter", "level": 2}
 
-        # Проверка подразделов: 1.1, 1.1.1
+        # Проверка подразделов: 1.1, 1.1.1 (НЕ одиночный «1.» — это список)
         if re.match(r"^\d+\.\d+\.?\s+", text) and len(text) <= 120:
             return {"type": "section", "level": 3}
 
@@ -186,8 +185,9 @@ class HeadingValidator(BaseValidator):
             )
 
         # Проверка выравнивания (обычно по центру)
+        # None означает «наследуется из стиля» — не считаем ошибкой
         expected_alignment = self._normalize_alignment(config.get("alignment", WD_PARAGRAPH_ALIGNMENT.CENTER))
-        if paragraph.alignment != expected_alignment:
+        if paragraph.alignment and paragraph.alignment != expected_alignment:
             alignment_name = self._get_alignment_name(paragraph.alignment)
             expected_alignment_name = self._get_alignment_name(expected_alignment)
 
@@ -196,7 +196,7 @@ class HeadingValidator(BaseValidator):
                     rule_id=13,
                     rule_name="Выравнивание структурных элементов",
                     description=f"Неправильное выравнивание структурного элемента",
-                    severity=Severity.ERROR,
+                    severity=Severity.WARNING,
                     location=self._format_location(paragraph_index=idx, text_preview=text),
                     expected=expected_alignment_name,
                     actual=alignment_name,
@@ -379,16 +379,17 @@ class HeadingValidator(BaseValidator):
         """
         issues = []
 
-        # Проверка на переносы слов (дефисы в конце строк)
-        if "-\n" in paragraph.text or "- " in text:
+        # Проверка на мягкие переносы строк внутри заголовка (Shift+Enter).
+        # Понижено до INFO: в заголовках ручной перенос нежелателен, но не критичен.
+        if "-\n" in paragraph.text or "\n" in paragraph.text:
             issues.append(
                 self._create_issue(
                     rule_id=16,
                     rule_name="Переносы в заголовках",
-                    description="В заголовках не допускаются переносы слов",
-                    severity=Severity.ERROR,
+                    description="В заголовках не допускаются ручные переносы строк",
+                    severity=Severity.INFO,
                     location=self._format_location(paragraph_index=idx, text_preview=text[:50]),
-                    suggestion="Удалите переносы слов в заголовке",
+                    suggestion="Удалите переносы строк в заголовке",
                     can_autocorrect=True,
                 )
             )
@@ -411,14 +412,15 @@ class HeadingValidator(BaseValidator):
                 )
                 break
 
-        # Проверка на разрядку (избыточные пробелы между буквами)
+        # Проверка на разрядку (избыточные пробелы между буквами).
+        # INFO: разрядка нарушает ГОСТ, но определить её точно сложно (может быть табуляция).
         if re.search(r"[А-ЯЁа-яё]\s{2,}[А-ЯЁа-яё]", text):
             issues.append(
                 self._create_issue(
                     rule_id=16,
                     rule_name="Разрядка в заголовках",
                     description="В заголовках не допускается разрядка (лишние пробелы между буквами)",
-                    severity=Severity.WARNING,
+                    severity=Severity.INFO,
                     location=self._format_location(paragraph_index=idx),
                     suggestion="Удалите лишние пробелы",
                     can_autocorrect=True,
@@ -553,7 +555,8 @@ class HeadingValidator(BaseValidator):
                 else:
                     continue
 
-                # Проверка интервала до
+                # Проверка интервала до заголовка.
+                # INFO: интервалы определяются стилями и вариативны по документам.
                 if (
                     actual_space_before
                     and abs(actual_space_before.pt - expected_before) > tolerance
@@ -563,7 +566,7 @@ class HeadingValidator(BaseValidator):
                             rule_id=11,
                             rule_name="Интервалы до заголовка",
                             description=f"Неправильный интервал до заголовка",
-                            severity=Severity.WARNING,
+                            severity=Severity.INFO,
                             location=self._format_location(
                                 paragraph_index=idx, text_preview=paragraph.text.strip()[:30]
                             ),
@@ -573,14 +576,14 @@ class HeadingValidator(BaseValidator):
                         )
                     )
 
-                # Проверка интервала после
+                # Проверка интервала после заголовка — INFO
                 if actual_space_after and abs(actual_space_after.pt - expected_after) > tolerance:
                     issues.append(
                         self._create_issue(
                             rule_id=11,
                             rule_name="Интервалы после заголовка",
                             description=f"Неправильный интервал после заголовка",
-                            severity=Severity.WARNING,
+                            severity=Severity.INFO,
                             location=self._format_location(
                                 paragraph_index=idx, text_preview=paragraph.text.strip()[:30]
                             ),

@@ -36,102 +36,102 @@ const SOCKET_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
  * const { progress, message, isComplete } = useProgress(sessionId);
  */
 export function useProgress(sessionId) {
-  const [state, setState] = useState({
-    stage: '',
-    progress: 0,
-    message: '',
-    subProgress: 0,
-    isConnected: false,
-    isComplete: false,
-    hasError: false
+ const [state, setState] = useState({
+  stage: '',
+  progress: 0,
+  message: '',
+  subProgress: 0,
+  isConnected: false,
+  isComplete: false,
+  hasError: false
+ });
+ 
+ const socketRef = useRef(null);
+ 
+ useEffect(() => {
+  if (!sessionId) {
+   return;
+  }
+  
+  // Подключаемся к WebSocket
+  const socket = io(SOCKET_URL, {
+   transports: ['websocket', 'polling'],
+   reconnection: true,
+   reconnectionAttempts: 5,
+   reconnectionDelay: 1000
   });
   
-  const socketRef = useRef(null);
+  socketRef.current = socket;
   
-  useEffect(() => {
-    if (!sessionId) {
-      return;
-    }
-    
-    // Подключаемся к WebSocket
-    const socket = io(SOCKET_URL, {
-      transports: ['websocket', 'polling'],
-      reconnection: true,
-      reconnectionAttempts: 5,
-      reconnectionDelay: 1000
-    });
-    
-    socketRef.current = socket;
-    
-    socket.on('connect', () => {
-      logger.info('WebSocket connected');
-      setState(prev => ({ ...prev, isConnected: true }));
-      
-      // Присоединяемся к комнате сессии
-      socket.emit('join', sessionId);
-    });
-    
-    socket.on('disconnect', () => {
-      logger.info('WebSocket disconnected');
-      setState(prev => ({ ...prev, isConnected: false }));
-    });
-    
-    socket.on('connect_error', (error) => {
-      logger.warn('WebSocket connection error:', error.message);
-    });
-    
-    socket.on('joined', (data) => {
-      logger.debug('Joined session:', data.session_id);
-    });
-    
-    socket.on('progress', (data) => {
-      logger.debug('Progress update:', data);
-      
-      setState(prev => ({
-        ...prev,
-        stage: data.stage,
-        progress: data.progress,
-        message: data.message,
-        subProgress: data.sub_progress || 0,
-        isComplete: data.stage === 'complete',
-        hasError: data.stage === 'error'
-      }));
-    });
-    
-    // Cleanup
-    return () => {
-      if (socket) {
-        socket.emit('leave', sessionId);
-        socket.disconnect();
-      }
-    };
-  }, [sessionId]);
+  socket.on('connect', () => {
+   logger.info('WebSocket connected');
+   setState(prev => ({ ...prev, isConnected: true }));
+   
+   // Присоединяемся к комнате сессии
+   socket.emit('join', sessionId);
+  });
   
-  // Метод для ручного отключения
-  const disconnect = useCallback(() => {
-    if (socketRef.current) {
-      socketRef.current.disconnect();
-    }
-  }, []);
+  socket.on('disconnect', () => {
+   logger.info('WebSocket disconnected');
+   setState(prev => ({ ...prev, isConnected: false }));
+  });
   
-  // Сброс состояния
-  const reset = useCallback(() => {
-    setState({
-      stage: '',
-      progress: 0,
-      message: '',
-      subProgress: 0,
-      isConnected: socketRef.current?.connected || false,
-      isComplete: false,
-      hasError: false
-    });
-  }, []);
+  socket.on('connect_error', (error) => {
+   logger.warn('WebSocket connection error:', error.message);
+  });
   
-  return {
-    ...state,
-    disconnect,
-    reset
+  socket.on('joined', (data) => {
+   logger.debug('Joined session:', data.session_id);
+  });
+  
+  socket.on('progress', (data) => {
+   logger.debug('Progress update:', data);
+   
+   setState(prev => ({
+    ...prev,
+    stage: data.stage,
+    progress: data.progress,
+    message: data.message,
+    subProgress: data.sub_progress || 0,
+    isComplete: data.stage === 'complete',
+    hasError: data.stage === 'error'
+   }));
+  });
+  
+  // Cleanup
+  return () => {
+   if (socket) {
+    socket.emit('leave', sessionId);
+    socket.disconnect();
+   }
   };
+ }, [sessionId]);
+ 
+ // Метод для ручного отключения
+ const disconnect = useCallback(() => {
+  if (socketRef.current) {
+   socketRef.current.disconnect();
+  }
+ }, []);
+ 
+ // Сброс состояния
+ const reset = useCallback(() => {
+  setState({
+   stage: '',
+   progress: 0,
+   message: '',
+   subProgress: 0,
+   isConnected: socketRef.current?.connected || false,
+   isComplete: false,
+   hasError: false
+  });
+ }, []);
+ 
+ return {
+  ...state,
+  disconnect,
+  reset
+ };
 }
 
 /**
@@ -139,11 +139,11 @@ export function useProgress(sessionId) {
  * @returns {string} UUID сессии
  */
 export function generateSessionId() {
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
-    const r = Math.random() * 16 | 0;
-    const v = c === 'x' ? r : ((r & 0x3) | 0x8);
-    return v.toString(16);
-  });
+ return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+  const r = Math.random() * 16 | 0;
+  const v = c === 'x' ? r : ((r & 0x3) | 0x8);
+  return v.toString(16);
+ });
 }
 
 export default useProgress;

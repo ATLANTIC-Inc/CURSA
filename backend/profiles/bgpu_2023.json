@@ -1,105 +1,271 @@
 {
     "name": "БГПУ (СТО 7.3-2.5.02-2023)",
-    "description": "Стандарт оформления выпускных квалификационных и курсовых работ ФГБОУ ВО «БГПУ»",
+    "description": "Стандарт оформления выпускных квалификационных и курсовых работ ФГБОУ ВО «БГПУ». Версия 04, утверждён 01.02.2023.",
     "category": "university",
+    "standard": "СТО 7.3-2.5.02-2023",
     "university": {
         "short_name": "БГПУ",
-        "full_name": "ФГБОУ ВО «БГПУ»"
+        "full_name": "ФГБОУ ВО «Благовещенский государственный педагогический университет»",
+        "city": "Благовещенск"
     },
     "version": "2023",
     "rules": {
         "font": {
             "name": "Times New Roman",
             "size": 14.0,
-            "color": "000000"
+            "color": "000000",
+            "bold": false,
+            "italic": false
         },
         "margins": {
             "left": 3.0,
-            "right": 1.5,
+            "right": 1.0,
             "top": 2.0,
             "bottom": 2.0
         },
         "line_spacing": 1.5,
         "first_line_indent": 1.25,
         "paragraph_alignment": "JUSTIFY",
+        "hyphenation": true,
+        "page_numbers": {
+            "font_name": "Times New Roman",
+            "font_size": 12,
+            "position": "top_right",
+            "start_page": 3,
+            "format": "arabic",
+            "no_number_on": ["title_page", "task", "abstract"],
+            "without_period": true
+        },
         "headings": {
             "h1": {
                 "font_size": 14.0,
                 "bold": false,
-                "alignment": "CENTER",
+                "italic": false,
                 "all_caps": true,
-                "space_before": 0,
-                "space_after": 28,
-                "line_spacing": 1.0,
-                "keep_with_next": true
+                "underline": false,
+                "alignment_structural": "CENTER",
+                "alignment_numbered": "JUSTIFY",
+                "alignment": "CENTER",
+                "first_line_indent_structural": 0,
+                "first_line_indent_numbered": 1.25,
+                "first_line_indent": 1.25,
+                "space_before": 36,
+                "space_after": 24,
+                "line_spacing": 1.5,
+                "keep_with_next": true,
+                "new_page": true,
+                "no_period": true,
+                "no_underline": true,
+                "note": "Структурные элементы (ВВЕДЕНИЕ, ЗАКЛЮЧЕНИЕ, ОГЛАВЛЕНИЕ) — по центру; нумерованные главы (1 НАЗВАНИЕ) — по ширине с отступом"
             },
             "h2": {
                 "font_size": 14.0,
                 "bold": true,
-                "alignment": "LEFT",
+                "italic": false,
+                "all_caps": false,
+                "underline": false,
+                "alignment": "JUSTIFY",
                 "first_line_indent": 1.25,
-                "space_before": 28,
-                "space_after": 28,
-                "line_spacing": 1.0,
-                "keep_with_next": true
+                "space_before": 24,
+                "space_after": 12,
+                "line_spacing": 1.5,
+                "keep_with_next": true,
+                "no_period": true,
+                "no_underline": true,
+                "note": "Подраздел: с прописной буквы, жирный, по ширине с отступом. Пример: '1.1 Название подраздела'"
             },
             "h3": {
                 "font_size": 14.0,
                 "bold": true,
-                "alignment": "LEFT",
+                "italic": false,
+                "all_caps": false,
+                "underline": false,
+                "alignment": "JUSTIFY",
                 "first_line_indent": 1.25,
-                "space_before": 28,
-                "space_after": 28,
-                "line_spacing": 1.0,
-                "keep_with_next": true
+                "space_before": 12,
+                "space_after": 12,
+                "line_spacing": 1.5,
+                "keep_with_next": true,
+                "no_period": true,
+                "no_underline": true,
+                "note": "Пункт: с прописной буквы, жирный. Пример: '1.1.1 Название пункта'"
+            },
+            "h4": {
+                "font_size": 14.0,
+                "bold": true,
+                "italic": false,
+                "alignment": "JUSTIFY",
+                "first_line_indent": 1.25,
+                "space_before": 6,
+                "space_after": 6,
+                "line_spacing": 1.5,
+                "keep_with_next": true,
+                "no_period": true
             }
         },
         "tables": {
             "font_size": 14.0,
-            "alignment": "LEFT",
-            "line_spacing": 1.0,
+            "font_size_min": 10.0,
+            "alignment": "JUSTIFY",
+            "line_spacing": 1.5,
             "space_before": 0,
             "space_after": 0,
             "first_line_indent": 0,
-            "borders": true
+            "borders": true,
+            "min_row_height_mm": 8,
+            "caption_format": "Таблица {n} – {title}",
+            "caption_position": "above",
+            "caption_alignment": "LEFT",
+            "caption_first_line_indent": 0,
+            "continuation_label": "Продолжение таблицы {n}",
+            "no_row_number_column": true,
+            "no_diagonal_lines": true,
+            "note": "Нумерация сквозная: Таблица 1; или по разделам: Таблица 1.2; в приложениях: Таблица А.1"
         },
         "captions": {
-            "font_size": 14.0,
+            "figures": {
+                "font_size": 14.0,
+                "alignment": "CENTER",
+                "first_line_indent": 0,
+                "line_spacing": 1.5,
+                "space_before": 6,
+                "space_after": 12,
+                "format": "Рисунок {n} – {title}",
+                "separator": " – ",
+                "position": "below",
+                "note": "Нумерация сквозная: Рисунок 1; по разделам: Рисунок 1.2; в приложениях: Рисунок А.3"
+            },
+            "tables": {
+                "font_size": 14.0,
+                "alignment": "LEFT",
+                "first_line_indent": 0,
+                "line_spacing": 1.5,
+                "space_before": 12,
+                "space_after": 6,
+                "format": "Таблица {n} – {title}",
+                "separator": " – ",
+                "position": "above"
+            }
+        },
+        "formulas": {
             "alignment": "CENTER",
-            "space_before": 12,
-            "space_after": 12,
-            "first_line_indent": 0,
-            "line_spacing": 1.0,
-            "separator": " – "
+            "numbering_alignment": "RIGHT",
+            "format": "({n})",
+            "space_before": 6,
+            "space_after": 6,
+            "explanation_prefix": "где",
+            "explanation_indent": 1.25,
+            "note": "Нумерация сквозная: (1); по разделам: (3.1); в приложениях: (В.1)"
         },
         "lists": {
             "font_size": 14.0,
             "line_spacing": 1.5,
             "alignment": "JUSTIFY",
             "first_line_indent": 1.25,
-            "left_indent": 0
+            "left_indent": 0,
+            "markers": ["-", "•"],
+            "letter_markers_allowed": true,
+            "note": "Простые перечисления: дефис или буква русского алфавита со скобкой (кроме ё,з,о,г,ь,и,ы,ъ)"
         },
         "footnotes": {
             "font_size": 12.0,
             "line_spacing": 1.0,
-            "alignment": "JUSTIFY"
+            "alignment": "JUSTIFY",
+            "separator": "_________________________________",
+            "numbering": "continuous",
+            "note": "Подстрочные ссылки: меньший шрифт (12pt), одинарный интервал"
+        },
+        "appendices": {
+            "label": "Приложение",
+            "label_position": "top_center",
+            "new_page": true,
+            "section_label": "ПРИЛОЖЕНИЯ",
+            "section_label_alignment": "CENTER",
+            "naming_style": "russian_alphabet",
+            "excluded_letters": ["Ё", "З", "Й", "О", "Ч", "Ь", "Ы", "Ъ"],
+            "note": "Обозначаются заглавными буквами русского алфавита: Приложение А, Б, В..."
         },
         "required_sections": [
             "введение",
             "заключение",
             "список использованных источников"
         ],
+        "recommended_sections": [
+            "реферат",
+            "оглавление"
+        ],
+        "document_structure": {
+            "order": [
+                "title_page",
+                "task",
+                "abstract",
+                "table_of_contents",
+                "introduction",
+                "main_body",
+                "conclusion",
+                "references",
+                "appendices"
+            ],
+            "each_section_new_page": true,
+            "title_page_no_number": true,
+            "numbering_starts_from_introduction": true
+        },
+        "volume": {
+            "vkbr_min_pages": 40,
+            "vkbr_max_pages": 90,
+            "vkmr_min_pages": 60,
+            "vkmr_max_pages": 90,
+            "excludes_appendices": true
+        },
         "bibliography": {
             "style": "gost_2018",
+            "gost_standard": "ГОСТ Р 7.0.100-2018",
             "font_size": 14.0,
             "line_spacing": 1.5,
-            "hanging_indent": 1.25,
+            "hanging_indent": 0,
+            "first_line_indent": 0,
+            "alignment": "JUSTIFY",
             "sort_order": "alphabetical",
             "numbering": true,
+            "min_sources_vkbr": 35,
+            "min_sources_vkmr": 45,
             "min_sources": 15,
-            "max_age_years": 5,
+            "max_age_years": 10,
             "require_foreign": false,
-            "foreign_min_percent": 0
+            "foreign_min_percent": 0,
+            "url_format": "URL : {url} (дата обращения : {date})",
+            "date_format": "DD.MM.YYYY",
+            "electronic_prefix": "URL",
+            "note": "Оформление по ГОСТ Р 7.0.100-2018. ВКБР — не менее 35 источников, ВКМР — не менее 45."
+        },
+        "citations": {
+            "style": "bracketed",
+            "format": "[{n}, с. {page}]",
+            "quote_marks_outer": "«»",
+            "quote_marks_inner": "\"\"",
+            "initials_before_surname": true,
+            "initials_format": "И.И.",
+            "omission_mark": "…",
+            "abbreviated_omission": "<…>",
+            "no_line_break_initials_surname": true
+        },
+        "numerals": {
+            "single_digit_as_words": true,
+            "multi_digit_as_numbers": true,
+            "ordinal_suffix_rules": {
+                "one_letter_endings": ["2-я", "15-й", "30-х", "53-м"],
+                "two_letter_endings": ["10-го", "8-му"]
+            },
+            "roman_numerals_no_suffix": true,
+            "units_with_numbers_only": true,
+            "space_before_unit": true,
+            "space_before_percent": true,
+            "no_space_superscript": true
+        },
+        "abbreviations": {
+            "allowed": ["т. е.", "и т. д.", "и т. п.", "и др.", "и пр.", "н. э.", "г.", "обл.", "акад.", "доц.", "проф.", "см.", "ср.", "напр.", "в.", "вв.", "гг.", "с.", "ЕГЭ", "ГТО", "вуз"],
+            "not_allowed_inline": ["и другие", "и тому подобное", "и прочие"],
+            "not_allowed": ["т. н.", "т. к.", "т. о.", "п. ч.", "т. г.", "с. г.", "ок.", "ф-ла", "ур-ние", "диам."]
         }
     }
 }

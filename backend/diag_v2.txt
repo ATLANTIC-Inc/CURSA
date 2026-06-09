@@ -1,0 +1,2572 @@
+======================================================================
+=== DIAGNOSTIC REPORT ===
+File: VKBR.docx  |  Size: 0.53 MB  |  2026-05-15 05:39:25
+======================================================================
+
+=== [1] PRE-CORRECTION VALIDATION ===
+TOTAL: 697 issues  (CRITICAL: 0 | ERROR: 396 | WARNING: 281 | INFO: 20)
+  [ERROR]    Порядок разделов  @ Структура документа
+    Неправильный порядок разделов: 'содержание' должен быть перед 'введение'
+    actual: 'введение' перед 'содержание'  |  expected: 'содержание' перед 'введение'
+  [ERROR]    Размер шрифта  @ paragraph_index=0, paragraph_number=1, text_preview=МИНИСТЕРСТВО ПРОСВЕЩЕНИЯ РОССИЙСКОЙ ФЕДЕРАЦИИ 
+    Неверный размер шрифта: 13.0pt
+    actual: 13.0pt  |  expected: 14.0pt
+  [ERROR]    Правое поле  @ section_index=0, section_name=Секция 1
+    Неверное правое поле: 1.50 см
+    actual: 1.50 см  |  expected: 1.00 см
+  [ERROR]    Правое поле  @ section_index=1, section_name=Секция 2
+    Неверное правое поле: 1.50 см
+    actual: 1.50 см  |  expected: 1.00 см
+  [ERROR]    Правое поле  @ section_index=2, section_name=Секция 3
+    Неверное правое поле: 1.50 см
+    actual: 1.50 см  |  expected: 1.00 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=0, paragraph_number=1, text_preview=МИНИСТЕРСТВО ПРОСВЕЩЕНИЯ РОССИЙСКОЙ ФЕДЕРАЦИИ
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=1, paragraph_number=2, text_preview=Федеральное государственное бюджетное образователь
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=2, paragraph_number=3, text_preview=Факультет физико-математического образования и тех
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=3, paragraph_number=4, text_preview=Кафедра физического и математического образования
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=5, paragraph_number=6, text_preview=Допустить к защите
+    Неправильный абзацный отступ первой строки
+    actual: 9.75 см  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=6, paragraph_number=7, text_preview=Зав. кафедрой
+    Неправильный абзацный отступ первой строки
+    actual: 9.75 см  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=7, paragraph_number=8, text_preview=_____________ Е.Ф. Алутина
+    Неправильный абзацный отступ первой строки
+    actual: 9.50 см  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=8, paragraph_number=9, text_preview=«_____»_________2026 г.
+    Неправильный абзацный отступ первой строки
+    actual: 9.75 см  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=12, paragraph_number=13, text_preview=РАЗРАБОТКА ПРОГРАММНОГО КОМПЛЕКСА ДЛЯ АВТОМАТИЗАЦИ
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=14, paragraph_number=15, text_preview=Выпускная квалификационная работа
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=15, paragraph_number=16, text_preview=по направлению подготовки 44.03.05 – Педагогическо
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=16, paragraph_number=17, text_preview=профиль «Информатика»
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=17, paragraph_number=18, text_preview=профиль «Математика»
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=22, paragraph_number=23, text_preview=Благовещенск 2026
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=27, paragraph_number=28, text_preview=Выпускная квалификационная работа: 75 с., 3 рис., 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=28, paragraph_number=29, text_preview=Ключевые слова: НОРМОКОНТРОЛЬ, АВТОМАТИЗАЦИЯ, ПРОГ
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=29, paragraph_number=30, text_preview=Объект исследования: процесс нормоконтроля выпускн
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=30, paragraph_number=31, text_preview=Предмет исследования: методы и программные средств
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=31, paragraph_number=32, text_preview=Цель работы: разработка и практическая реализация 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=32, paragraph_number=33, text_preview=В работе выполнен анализ нормативной базы и сущест
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=33, paragraph_number=34, text_preview=Апробация разработанного решения проведена на базе
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=34, paragraph_number=35, text_preview=Практическая значимость работы состоит в создании 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=38, paragraph_number=39, text_preview=Введение	5
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=39, paragraph_number=40, text_preview=1 Анализ предметной области и нормативной базы	8
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=47, paragraph_number=48, text_preview=2 Анализ и проектирование архитектуры программного
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=58, paragraph_number=59, text_preview=3 Проектирование и реализация программного комплек
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=79, paragraph_number=80, text_preview=4 Экспериментальные исследования и оценка эффектив
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=97, paragraph_number=98, text_preview=Заключение	65
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=98, paragraph_number=99, text_preview=Список использованных источников	68
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=99, paragraph_number=100, text_preview=Приложение А. Фрагмент кода парсера DOCX	71
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=100, paragraph_number=101, text_preview=Приложение Б. Валидатор шрифтов с автоматической к
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=101, paragraph_number=102, text_preview=Приложение В. Пример эндпоинта FastAPI	73
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=102, paragraph_number=103, text_preview=Приложение Г. Конфигурация Docker Compose	74
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=103, paragraph_number=104, text_preview=Приложение Д. DDL-скрипт инициализации базы данных
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=106, paragraph_number=107, text_preview=Актуальность темы настоящего исследования определя
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=107, paragraph_number=108, text_preview=Применяемые в настоящее время методы нормоконтроля
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=108, paragraph_number=109, text_preview=Создание программного комплекса, обеспечивающего а
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=109, paragraph_number=110, text_preview=Степень научной разработанности проблемы. Вопросам
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=110, paragraph_number=111, text_preview=Целью выпускной квалификационной работы является р
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=111, paragraph_number=112, text_preview=Для достижения поставленной цели в работе решаются
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=112, paragraph_number=113, text_preview=– проведение анализа нормативных документов, регул
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=113, paragraph_number=114, text_preview=– изучение современных подходов и технологий автом
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=114, paragraph_number=115, text_preview=– разработка архитектуры программного комплекса, о
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=115, paragraph_number=116, text_preview=– проектирование и реализация основных подсистем п
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=116, paragraph_number=117, text_preview=– проведение функционального и нагрузочного тестир
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=117, paragraph_number=118, text_preview=– формирование рекомендаций по внедрению программн
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=118, paragraph_number=119, text_preview=Объектом исследования выступает процесс нормоконтр
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=119, paragraph_number=120, text_preview=Методологическую основу работы составили методы си
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=120, paragraph_number=121, text_preview=Научная новизна работы заключается в следующем:
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=121, paragraph_number=122, text_preview=– сформирован комплексный подход к автоматизации н
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=122, paragraph_number=123, text_preview=– предложена модульная архитектура программного ко
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=123, paragraph_number=124, text_preview=– разработаны алгоритмы эффективного разбора и вал
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=124, paragraph_number=125, text_preview=Практическая значимость исследования определяется 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=125, paragraph_number=126, text_preview=Апробация результатов работы проведена путём опытн
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=126, paragraph_number=127, text_preview=Структура работы определяется логикой изложения ма
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=127, paragraph_number=128, text_preview=1 АНАЛИЗ ПРЕДМЕТНОЙ ОБЛАСТИ И НОРМАТИВНОЙ БАЗЫ
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=130, paragraph_number=131, text_preview=Нормоконтроль представляет собой обязательный этап
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=131, paragraph_number=132, text_preview=Исторически сложилось, что нормоконтроль выполняет
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=132, paragraph_number=133, text_preview=– высокая трудоёмкость при проверке объёмных докум
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=133, paragraph_number=134, text_preview=– существенная зависимость результата проверки от 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=134, paragraph_number=135, text_preview=– необходимость регулярного обновления знаний и ко
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=135, paragraph_number=136, text_preview=Перечисленные ограничения обусловливают обоснованн
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=136, paragraph_number=137, text_preview=Существующие решения в области автоматизации нормо
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=137, paragraph_number=138, text_preview=– средства, встроенные в текстовые редакторы, и ша
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=138, paragraph_number=139, text_preview=– надстройки, макросы и специализированные расшире
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=139, paragraph_number=140, text_preview=– автономные программные комплексы и корпоративные
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=140, paragraph_number=141, text_preview=Для наглядного сопоставления перечисленных категор
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=141, paragraph_number=142, text_preview=Таблица 1 – Сравнительная характеристика подходов 
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=143, paragraph_number=144, text_preview=Сравнительный анализ, отражённый в таблице 1, пока
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=145, paragraph_number=146, text_preview=Оформление выпускных квалификационных работ в Росс
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=146, paragraph_number=147, text_preview=К числу основных документов, определяющих требован
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=147, paragraph_number=148, text_preview=– ГОСТ 7.32–2017 «Система стандартов по информации
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=148, paragraph_number=149, text_preview=– ГОСТ 2.105–2019 «Единая система конструкторской 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=149, paragraph_number=150, text_preview=– ГОСТ Р 7.0.100–2018 «Система стандартов по инфор
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=150, paragraph_number=151, text_preview=– ГОСТ 7.1–2003 «Библиографическая запись. Библиог
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=151, paragraph_number=152, text_preview=– стандарт организации (СТО) образовательного учре
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=152, paragraph_number=153, text_preview=Для построения системы автоматизированного нормоко
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=155, paragraph_number=156, text_preview=ГОСТ 7.32–2017 относится к числу базовых нормативн
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=156, paragraph_number=157, text_preview=Применительно к задачам настоящей работы требовани
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=159, paragraph_number=160, text_preview=К общим требованиям относится совокупность парамет
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=160, paragraph_number=161, text_preview=Формат бумаги. Документ, как правило, выполняется 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=161, paragraph_number=162, text_preview=Поля страницы. Стандарт задаёт минимальные значени
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=162, paragraph_number=163, text_preview=Гарнитура и кегль шрифта. ГОСТ ориентирует на прим
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=163, paragraph_number=164, text_preview=Межстрочный интервал и абзацные параметры. К числу
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=164, paragraph_number=165, text_preview=Выравнивание текста. Основной текст, как правило, 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=165, paragraph_number=166, text_preview=Нумерация страниц. Требование сквозной нумерации с
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=166, paragraph_number=167, text_preview=Таким образом, перечисленные требования формируют 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=169, paragraph_number=170, text_preview=ГОСТ 7.32–2017 устанавливает обязательную структур
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=170, paragraph_number=171, text_preview=– титульный лист установленного образца,
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=171, paragraph_number=172, text_preview=– содержание (оглавление) с перечислением всех раз
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=172, paragraph_number=173, text_preview=– введение, содержащее обоснование актуальности, ц
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=173, paragraph_number=174, text_preview=– основную часть, структурированную на главы и под
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=174, paragraph_number=175, text_preview=– заключение с итоговыми выводами и оценкой достиж
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=175, paragraph_number=176, text_preview=– список использованных источников, оформляемый по
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=176, paragraph_number=177, text_preview=– приложения при необходимости — вспомогательные м
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=177, paragraph_number=178, text_preview=Для целей автоматизации нормоконтроля требования к
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=178, paragraph_number=179, text_preview=– нумерацию глав и подразделов (например, 1, 1.1, 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=179, paragraph_number=180, text_preview=– начало каждой главы верхнего уровня с новой стра
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=180, paragraph_number=181, text_preview=– единообразие написания заголовков — регистр симв
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=181, paragraph_number=182, text_preview=Практически значимым аспектом является согласованн
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=183, paragraph_number=184, text_preview=Элементы визуализации и формализации результатов —
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=184, paragraph_number=185, text_preview=Иллюстрации (рисунки). Для рисунков стандарт устан
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=185, paragraph_number=186, text_preview=Таблицы. Для таблиц задаются правила нумерации, ра
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=186, paragraph_number=187, text_preview=Формулы. Для формул стандарт устанавливает правило
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=187, paragraph_number=188, text_preview=В целом требования к рисункам, таблицам и формулам
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=189, paragraph_number=190, text_preview=Проведённый анализ ГОСТ 7.32–2017 показывает, что 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=190, paragraph_number=191, text_preview=Во-первых, требования должны быть представлены в в
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=191, paragraph_number=192, text_preview=Во-вторых, каждое правило должно однозначно опреде
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=192, paragraph_number=193, text_preview=В-третьих, результаты проверки должны формироватьс
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=193, paragraph_number=194, text_preview=В-четвёртых, архитектура программного комплекса до
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=194, paragraph_number=195, text_preview=Перечисленные принципы формализации образуют основ
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=196, paragraph_number=197, text_preview=В настоящей главе проведён всесторонний анализ пре
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=197, paragraph_number=198, text_preview=Во-первых, традиционная практика ручного нормоконт
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=198, paragraph_number=199, text_preview=Во-вторых, существующие программные решения в обла
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=199, paragraph_number=200, text_preview=В-третьих, базовым нормативным документом для пост
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=200, paragraph_number=201, text_preview=В-четвёртых, значительная часть требований нормати
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=201, paragraph_number=202, text_preview=Полученные результаты создают методологическую осн
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=202, paragraph_number=203, text_preview=2 АНАЛИЗ И ПРОЕКТИРОВАНИЕ АРХИТЕКТУРЫ 
+ПРОГРАММНОГ
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=206, paragraph_number=207, text_preview=Разработка программного комплекса, предназначенног
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=209, paragraph_number=210, text_preview=На основании проведённого анализа предметной облас
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=210, paragraph_number=211, text_preview=ФТ-1. Загрузка и обработка документов. Система дол
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=211, paragraph_number=212, text_preview=ФТ-2. Настраиваемые правила нормоконтроля. Пользов
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=212, paragraph_number=213, text_preview=ФТ-3. Формирование отчётов. По результатам проверк
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=213, paragraph_number=214, text_preview=ФТ-4. Управление пользователями и ролями. Система 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=214, paragraph_number=215, text_preview=ФТ-5. Ведение истории проверок. Система должна сох
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=215, paragraph_number=216, text_preview=ФТ-6. Автоматическая коррекция типовых нарушений. 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=218, paragraph_number=219, text_preview=Помимо перечисленных функциональных возможностей, 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=220, paragraph_number=221, text_preview=Таблица 2 – Нефункциональные требования и их колич
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=220, paragraph_number=221, text_preview=Таблица 2 – Нефункциональные требования и их колич
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=222, paragraph_number=223, text_preview=В совокупности перечисленные критерии задают измер
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=226, paragraph_number=227, text_preview=Программный комплекс спроектирован с применением э
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=229, paragraph_number=230, text_preview=Рисунок 1 – Трёхуровневая архитектура программного
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=229, paragraph_number=230, text_preview=Рисунок 1 – Трёхуровневая архитектура программного
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=231, paragraph_number=232, text_preview=Основными составляющими архитектуры являются:
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=232, paragraph_number=233, text_preview=– клиентская часть (Frontend), реализованная на ба
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=233, paragraph_number=234, text_preview=– серверная часть (Backend), разработанная на язык
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=234, paragraph_number=235, text_preview=– система управления базами данных (PostgreSQL), в
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=235, paragraph_number=236, text_preview=– подсистема разбора документов — компонент, ответ
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=236, paragraph_number=237, text_preview=– подсистема валидации — набор специализированных 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=238, paragraph_number=239, text_preview=Последовательность обмена сообщениями между компон
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=240, paragraph_number=241, text_preview=Рисунок 2 – Диаграмма последовательности обработки
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=241, paragraph_number=242, text_preview=Взаимодействие компонентов осуществляется в следую
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=243, paragraph_number=244, text_preview=Выбор используемого технологического стека произве
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=244, paragraph_number=245, text_preview=Язык Python в сочетании с фреймворком FastAPI прим
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=245, paragraph_number=246, text_preview=Библиотека React совместно с языком TypeScript исп
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=246, paragraph_number=247, text_preview=Система управления базами данных PostgreSQL выбран
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=247, paragraph_number=248, text_preview=Очередь задач Redis применяется для асинхронной об
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=249, paragraph_number=250, text_preview=Информационная безопасность рассматривается как од
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=251, paragraph_number=252, text_preview=На архитектурном уровне в системе реализованы след
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=252, paragraph_number=253, text_preview=Изоляция компонентов. Применение элементов микросе
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=253, paragraph_number=254, text_preview=Защита канала передачи данных. Все запросы между к
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=254, paragraph_number=255, text_preview=Аутентификация и авторизация. Для управления досту
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=255, paragraph_number=256, text_preview=Разделение ролей пользователей. В системе поддержи
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=256, paragraph_number=257, text_preview=Валидация входных данных. Все данные, поступающие 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=257, paragraph_number=258, text_preview=Безопасная обработка исключений. Серверная часть н
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=258, paragraph_number=259, text_preview=Журналирование и мониторинг. Все критически важные
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=260, paragraph_number=261, text_preview=Программный комплекс спроектирован с учётом рекоме
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=261, paragraph_number=262, text_preview=Таблица 3 – Соответствие реализованных мер требова
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=263, paragraph_number=264, text_preview=Изложенные в таблице 3 меры обеспечивают покрытие 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=265, paragraph_number=266, text_preview=Поскольку программный комплекс может обрабатывать 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=266, paragraph_number=267, text_preview=Согласие на обработку. Предусмотрен явный механизм
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=267, paragraph_number=268, text_preview=Цель обработки. Персональные данные собираются и о
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=268, paragraph_number=269, text_preview=Минимизация данных. В системе собираются только те
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=269, paragraph_number=270, text_preview=Хранение и защита данных. Персональные данные хран
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=270, paragraph_number=271, text_preview=Уничтожение данных. В системе предусмотрена возмож
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=271, paragraph_number=272, text_preview=Локализация обработки. Развёртывание системы предп
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=272, paragraph_number=273, text_preview=Таким образом, применяемый в системе комплексный п
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=276, paragraph_number=277, text_preview=В настоящей главе рассмотрены вопросы анализа функ
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=277, paragraph_number=278, text_preview=Во-первых, функциональные требования к системе фор
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=278, paragraph_number=279, text_preview=Во-вторых, нефункциональные требования переведены 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=279, paragraph_number=280, text_preview=В-третьих, в качестве архитектурного подхода обосн
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=280, paragraph_number=281, text_preview=В-четвёртых, комплекс мер информационной безопасно
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=281, paragraph_number=282, text_preview=Полученные результаты создают основу для последующ
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=282, paragraph_number=283, text_preview=3 ПРОЕКТИРОВАНИЕ И РЕАЛИЗАЦИЯ ПРОГРАММНОГО 
+КОМПЛЕ
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=284, paragraph_number=285, text_preview=Программный комплекс для автоматизации нормоконтро
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=286, paragraph_number=287, text_preview=Серверная часть системы построена по модульному пр
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=287, paragraph_number=288, text_preview=– шлюз API (API Gateway) — единая точка входа для 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=288, paragraph_number=289, text_preview=– сервис обработки документов (Document Processing
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=289, paragraph_number=290, text_preview=– ядро валидации (Validation Engine) — основная ча
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=290, paragraph_number=291, text_preview=– сервис формирования отчётов (Report Generation S
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=291, paragraph_number=292, text_preview=– сервис автоматической коррекции (Autofix Service
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=292, paragraph_number=293, text_preview=– сервис управления пользователями и профилями (Us
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=293, paragraph_number=294, text_preview=– слой доступа к данным (Data Access Layer) — абст
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=295, paragraph_number=296, text_preview=Клиентская часть реализована в виде одностраничног
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=296, paragraph_number=297, text_preview=– компонент загрузки документов, обеспечивающий вы
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=297, paragraph_number=298, text_preview=– компонент выбора профиля, предоставляющий интерф
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=298, paragraph_number=299, text_preview=– компонент отображения отчёта, визуализирующий ре
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=299, paragraph_number=300, text_preview=– компонент управления профилями, доступный админи
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=301, paragraph_number=302, text_preview=Процесс валидации документа на соответствие требов
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=303, paragraph_number=304, text_preview=Документ представляется упорядоченным множеством с
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=304, paragraph_number=305, text_preview=D = {e₁, e₂, …, eₙ},   n = |D|,   (1)
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=304, paragraph_number=305, text_preview=D = {e₁, e₂, …, eₙ},   n = |D|,   (1)
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=305, paragraph_number=306, text_preview=где каждый элемент eᵢ ∈ D представляет собой абзац
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=306, paragraph_number=307, text_preview=A : E → 2^Attr,   A(e) = {(kⱼ, vⱼ) | kⱼ ∈ Attr, vⱼ
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=306, paragraph_number=307, text_preview=A : E → 2^Attr,   A(e) = {(kⱼ, vⱼ) | kⱼ ∈ Attr, vⱼ
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=307, paragraph_number=308, text_preview=где Attr — множество имён проверяемых атрибутов (г
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=308, paragraph_number=309, text_preview=Профиль нормоконтроля представляется упорядоченным
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=309, paragraph_number=310, text_preview=P = {r₁, r₂, …, rₘ},   rⱼ = (Sⱼ, kⱼ, Cⱼ),   (3)
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=309, paragraph_number=310, text_preview=P = {r₁, r₂, …, rₘ},   rⱼ = (Sⱼ, kⱼ, Cⱼ),   (3)
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=310, paragraph_number=311, text_preview=где Sⱼ ⊆ E — область применения правила (подмножес
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=311, paragraph_number=312, text_preview=Область применения Sⱼ задаётся предикатом типа эле
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=313, paragraph_number=314, text_preview=Алгоритм валидации документа D по профилю P состои
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=314, paragraph_number=315, text_preview=Формальный индикатор наличия ошибки определяется в
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=315, paragraph_number=316, text_preview=Error(e, r) = 1, если e ∈ S_r и A(e)[k_r] ∉ C_r;  
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=315, paragraph_number=316, text_preview=Error(e, r) = 1, если e ∈ S_r и A(e)[k_r] ∉ C_r;  
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=316, paragraph_number=317, text_preview=где e — проверяемый элемент документа; r = (S_r, k
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=317, paragraph_number=318, text_preview=Итоговое множество выявленных ошибок определяется 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=318, paragraph_number=319, text_preview=Err(D, P) = {(e, r) ∈ D × P | Error(e, r) = 1}.   
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=318, paragraph_number=319, text_preview=Err(D, P) = {(e, r) ∈ D × P | Error(e, r) = 1}.   
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=320, paragraph_number=321, text_preview=Автоматическая коррекция рассматривается как напра
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=321, paragraph_number=322, text_preview=f_r : A(e) → A′(e),   A′(e)[k_r] ∈ C_r,   (6)
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=321, paragraph_number=322, text_preview=f_r : A(e) → A′(e),   A′(e)[k_r] ∈ C_r,   (6)
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=322, paragraph_number=323, text_preview=где для правила r = (S_r, k_r, C_r) и элемента e ∈
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=323, paragraph_number=324, text_preview=Не все правила допускают автоматическую коррекцию.
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=324, paragraph_number=325, text_preview=AutoFixable : R → {0, 1},   (7)
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=324, paragraph_number=325, text_preview=AutoFixable : R → {0, 1},   (7)
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=325, paragraph_number=326, text_preview=значение которой зависит от семантики правила. К а
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=326, paragraph_number=327, text_preview=Алгоритм автоматической коррекции выполняет следую
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=328, paragraph_number=329, text_preview=Рассмотрим типовое правило нормоконтроля, применяе
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=329, paragraph_number=330, text_preview=При обнаружении абзаца, оформленного, например, га
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=332, paragraph_number=333, text_preview=Модуль разбора документов построен на основе библи
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=333, paragraph_number=334, text_preview=– открытие документа — загрузка DOCX-файла и его п
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=334, paragraph_number=335, text_preview=– итерация по элементам — последовательный обход в
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=335, paragraph_number=336, text_preview=– извлечение атрибутов — для каждого элемента извл
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=336, paragraph_number=337, text_preview=– обработка стилей — анализ применённых стилей (на
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=337, paragraph_number=338, text_preview=– извлечение метаданных — получение информации о п
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=339, paragraph_number=340, text_preview=Подсистема валидации реализована с применением шаб
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=340, paragraph_number=341, text_preview=В состав подсистемы валидации входят следующие спе
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=341, paragraph_number=342, text_preview=– MarginValidator — проверка соответствия полей ст
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=342, paragraph_number=343, text_preview=– FontValidator — проверка соответствия гарнитуры 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=343, paragraph_number=344, text_preview=– ParagraphIndentValidator — проверка параметров а
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=344, paragraph_number=345, text_preview=– LineSpacingValidator — проверка межстрочного инт
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=345, paragraph_number=346, text_preview=– HeadingValidator — проверка оформления заголовко
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=346, paragraph_number=347, text_preview=– TableValidator — проверка оформления таблиц, вкл
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=347, paragraph_number=348, text_preview=– FigureValidator — проверка оформления рисунков и
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=348, paragraph_number=349, text_preview=– FormulaValidator — проверка оформления формул, в
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=350, paragraph_number=351, text_preview=Модуль автоматической коррекции тесно интегрирован
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=353, paragraph_number=354, text_preview=Серверная часть реализована на базе фреймворка Fas
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=354, paragraph_number=355, text_preview=– POST /upload — приём DOCX-файла, регистрация зад
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=355, paragraph_number=356, text_preview=– GET, POST, PUT, DELETE /profiles — полный набор 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=356, paragraph_number=357, text_preview=– GET /reports/{report_id} — получение детализиров
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=357, paragraph_number=358, text_preview=– POST /autofix/{report_id} — применение автоматич
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=359, paragraph_number=360, text_preview=Клиентская часть предоставляет интуитивно понятный
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=360, paragraph_number=361, text_preview=– FileUploadComponent — компонент, обеспечивающий 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=361, paragraph_number=362, text_preview=– ProfileSelectionComponent — компонент выбора при
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=362, paragraph_number=363, text_preview=– ReportDisplayComponent — компонент отображения р
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=363, paragraph_number=364, text_preview=– AutofixButton — элемент управления, инициирующий
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=365, paragraph_number=366, text_preview=Каждый валидатор реализует обязательный метод vali
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=367, paragraph_number=368, text_preview=В системе используется реляционная СУБД PostgreSQL
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=368, paragraph_number=369, text_preview=Схема данных программного комплекса представлена н
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=370, paragraph_number=371, text_preview=Рисунок 3 – ER-диаграмма базы данных программного 
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=371, paragraph_number=372, text_preview=Содержание сущностей модели данных:
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=372, paragraph_number=373, text_preview=– users — пользователи системы (уникальный идентиф
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=373, paragraph_number=374, text_preview=– profiles — профили нормоконтроля (идентификатор,
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=374, paragraph_number=375, text_preview=– checks — выполненные проверки (идентификатор, ид
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=375, paragraph_number=376, text_preview=– errors — детализированные записи об обнаруженных
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=376, paragraph_number=377, text_preview=– audit_log — журнал действий пользователей (идент
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=377, paragraph_number=378, text_preview=Применение формата JSONB для хранения правил профи
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=379, paragraph_number=380, text_preview=Программный комплекс разработан с учётом современн
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=381, paragraph_number=382, text_preview=Каждый основной компонент системы упаковывается в 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=382, paragraph_number=383, text_preview=– контейнер клиентской части содержит скомпилирова
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=383, paragraph_number=384, text_preview=– контейнер серверной части содержит FastAPI-прило
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=384, paragraph_number=385, text_preview=– контейнер рабочего процесса (worker) на базе Cel
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=385, paragraph_number=386, text_preview=– контейнер Redis предоставляет брокер сообщений и
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=386, paragraph_number=387, text_preview=– контейнер базы данных содержит экземпляр Postgre
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=387, paragraph_number=388, text_preview=Все чувствительные параметры — пароли СУБД, секрет
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=389, paragraph_number=390, text_preview=В системе предусмотрены два основных подхода к мас
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=391, paragraph_number=392, text_preview=В настоящей главе выполнено детальное проектирован
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=392, paragraph_number=393, text_preview=Во-первых, разработана и описана общая архитектура
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=393, paragraph_number=394, text_preview=Во-вторых, предложена математическая модель процес
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=394, paragraph_number=395, text_preview=В-третьих, реализована подсистема валидации, постр
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=395, paragraph_number=396, text_preview=В-четвёртых, спроектирована и реализована модель д
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=396, paragraph_number=397, text_preview=В-пятых, проработаны вопросы развёртывания системы
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=397, paragraph_number=398, text_preview=Полученные результаты формируют законченное технич
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=398, paragraph_number=399, text_preview=4 ЭКСПЕРИМЕНТАЛЬНЫЕ ИССЛЕДОВАНИЯ И ОЦЕНКА 
+ЭФФЕКТИ
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=400, paragraph_number=401, text_preview=Для объективной оценки эффективности и надёжности 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=402, paragraph_number=403, text_preview=Функциональное тестирование проводилось с целью пр
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=403, paragraph_number=404, text_preview=Тестовые данные. Для проведения функционального те
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=404, paragraph_number=405, text_preview=Сценарии тестирования. В ходе проверки оценивались
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=406, paragraph_number=407, text_preview=Нагрузочное тестирование проводилось с целью оценк
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=407, paragraph_number=408, text_preview=Инструменты тестирования. Для генерации тестовой н
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=408, paragraph_number=409, text_preview=Измеряемые показатели. В процессе тестирования фик
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=410, paragraph_number=411, text_preview=Тестирование алгоритма автоматической коррекции пр
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=412, paragraph_number=413, text_preview=Тестирование информационной безопасности проводило
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=415, paragraph_number=416, text_preview=По результатам функционального тестирования подсис
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=416, paragraph_number=417, text_preview=Таблица 4 – Результаты функционального тестировани
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=418, paragraph_number=419, text_preview=Пять необнаруженных ошибок были связаны со специфи
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=420, paragraph_number=421, text_preview=Результаты нагрузочного тестирования подтвердили с
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=421, paragraph_number=422, text_preview=Таблица 5 – Показатели производительности программ
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=423, paragraph_number=424, text_preview=Полученные значения полностью соответствуют устано
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=425, paragraph_number=426, text_preview=По результатам тестирования алгоритма автоматическ
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=426, paragraph_number=427, text_preview=Применение алгоритма автоматической коррекции обес
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=429, paragraph_number=430, text_preview=По итогам тестирования на соответствие OWASP Top 1
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=430, paragraph_number=431, text_preview=В ходе статического анализа зависимостей с использ
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=432, paragraph_number=433, text_preview=В рамках тестирования были предприняты попытки нес
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=433, paragraph_number=434, text_preview=Атаки методом перебора паролей. Система успешно пр
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=434, paragraph_number=435, text_preview=Попытки обхода механизмов аутентификации и авториз
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=435, paragraph_number=436, text_preview=Попытки несанкционированного доступа к загруженным
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=437, paragraph_number=438, text_preview=Помимо лабораторного тестирования, разработанный п
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=438, paragraph_number=439, text_preview=Участники и материалы апробации. В апробации приня
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=439, paragraph_number=440, text_preview=Методика. Каждый документ независимо проверялся ра
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=440, paragraph_number=441, text_preview=Количественные результаты апробации. В совокупност
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=441, paragraph_number=442, text_preview=Качественная обратная связь. По отзывам нормоконтр
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=442, paragraph_number=443, text_preview=Полученные результаты апробации подтверждают работ
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=444, paragraph_number=445, text_preview=Внедрение программного комплекса автоматизации нор
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=446, paragraph_number=447, text_preview=Рассмотрим типовой процесс проверки выпускной квал
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=447, paragraph_number=448, text_preview=При использовании разработанного программного комп
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=448, paragraph_number=449, text_preview=Совокупная экономия времени на одну работу составл
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=449, paragraph_number=450, text_preview=Таблица 6 – Сравнение временных затрат на нормокон
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=452, paragraph_number=453, text_preview=Помимо прямой экономии временных затрат, внедрение
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=453, paragraph_number=454, text_preview=Стандартизация требований. Все выпускные квалифика
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=454, paragraph_number=455, text_preview=Снижение нагрузки на преподавателей. За счёт автом
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=455, paragraph_number=456, text_preview=Обучающий эффект для студентов. Студенты получают 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=456, paragraph_number=457, text_preview=Таким образом, по совокупности рассмотренных факто
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=458, paragraph_number=459, text_preview=Проведённое исследование и экспериментальное тести
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=459, paragraph_number=460, text_preview=Ограничения по входным форматам. Реализованный ком
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=460, paragraph_number=461, text_preview=Ограничения по характеру проверяемых требований. К
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=461, paragraph_number=462, text_preview=Зависимость от нормативной базы. Применяемые прави
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=462, paragraph_number=463, text_preview=Ограничения апробации. Апробация проводилась на вы
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=463, paragraph_number=464, text_preview=Ограничения автоматической коррекции. Алгоритм авт
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=464, paragraph_number=465, text_preview=Ограничения по доступности. На текущем этапе разви
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=465, paragraph_number=466, text_preview=Признание и явное отражение перечисленных ограниче
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=467, paragraph_number=468, text_preview=В настоящей главе выполнено комплексное эксперимен
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=468, paragraph_number=469, text_preview=Во-первых, разработанная методология тестирования 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=469, paragraph_number=470, text_preview=Во-вторых, функциональное тестирование на выборке 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=470, paragraph_number=471, text_preview=В-третьих, нагрузочное тестирование (таблица 5) по
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=471, paragraph_number=472, text_preview=В-четвёртых, алгоритм автоматической коррекции обе
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=472, paragraph_number=473, text_preview=В-пятых, тестирование информационной безопасности 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=473, paragraph_number=474, text_preview=В-шестых, апробация на базе кафедры информатики и 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=474, paragraph_number=475, text_preview=В-седьмых, обновлённая расчётная оценка экономичес
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=475, paragraph_number=476, text_preview=В-восьмых, явно обозначены ограничения разработанн
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=476, paragraph_number=477, text_preview=Полученные результаты подтверждают достижение цели
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=478, paragraph_number=479, text_preview=В ходе выполнения настоящей выпускной квалификацио
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=479, paragraph_number=480, text_preview=В соответствии с поставленной целью последовательн
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=480, paragraph_number=481, text_preview=Спроектирована архитектура программного комплекса,
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=481, paragraph_number=482, text_preview=Проработаны вопросы обеспечения информационной без
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=482, paragraph_number=483, text_preview=Проведённое комплексное тестирование подтвердило р
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=483, paragraph_number=484, text_preview=Апробация на базе кафедры информатики и методики п
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=484, paragraph_number=485, text_preview=Наряду с достигнутыми результатами в работе явно о
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=485, paragraph_number=486, text_preview=Таким образом, сформулированная во введении цель д
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=486, paragraph_number=487, text_preview=К основным направлениям дальнейшего развития разра
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=487, paragraph_number=488, text_preview=СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=487, paragraph_number=488, text_preview=СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=513, paragraph_number=514, text_preview=ПРИЛОЖЕНИЯ
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=513, paragraph_number=514, text_preview=ПРИЛОЖЕНИЯ
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=514, paragraph_number=515, text_preview=Приложение А
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=514, paragraph_number=515, text_preview=Приложение А
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=515, paragraph_number=516, text_preview=Фрагмент кода парсера документов DOCX
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=515, paragraph_number=516, text_preview=Фрагмент кода парсера документов DOCX
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=516, paragraph_number=517, text_preview=Ниже представлен фрагмент исходного кода парсера д
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=517, paragraph_number=518, text_preview=Листинг А.1 – Класс DocxParser (фрагмент)
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=572, paragraph_number=573, text_preview=ПРИЛОЖЕНИЕ Б
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=572, paragraph_number=573, text_preview=ПРИЛОЖЕНИЕ Б
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=573, paragraph_number=574, text_preview=Валидатор шрифтов с автоматической коррекцией
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=573, paragraph_number=574, text_preview=Валидатор шрифтов с автоматической коррекцией
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=574, paragraph_number=575, text_preview=Ниже представлен фрагмент исходного кода валидатор
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=575, paragraph_number=576, text_preview=Листинг Б.1 – Класс FontValidator с методами valid
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=639, paragraph_number=640, text_preview=ПРИЛОЖЕНИЕ В
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=639, paragraph_number=640, text_preview=ПРИЛОЖЕНИЕ В
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=640, paragraph_number=641, text_preview=Пример эндпоинта FastAPI с безопасной обработкой и
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=640, paragraph_number=641, text_preview=Пример эндпоинта FastAPI с безопасной обработкой и
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=641, paragraph_number=642, text_preview=Ниже представлен фрагмент реализации эндпоинта заг
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=642, paragraph_number=643, text_preview=Листинг В.1 – Эндпоинт /upload с безопасной обрабо
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=695, paragraph_number=696, text_preview=ПРИЛОЖЕНИЕ Г
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=695, paragraph_number=696, text_preview=ПРИЛОЖЕНИЕ Г
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=696, paragraph_number=697, text_preview=Конфигурация Docker Compose
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=696, paragraph_number=697, text_preview=Конфигурация Docker Compose
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=697, paragraph_number=698, text_preview=Ниже представлена конфигурация Docker Compose для 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=698, paragraph_number=699, text_preview=Листинг Г.1 – docker-compose.yml с вынесенными сек
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Абзацный отступ  @ paragraph_index=760, paragraph_number=761, text_preview=ПРИЛОЖЕНИЕ Д
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=760, paragraph_number=761, text_preview=ПРИЛОЖЕНИЕ Д
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=761, paragraph_number=762, text_preview=DDL-скрипт инициализации базы данных
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Межстрочный интервал  @ paragraph_index=761, paragraph_number=762, text_preview=DDL-скрипт инициализации базы данных
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Межстрочный интервал  @ paragraph_index=762, paragraph_number=763, text_preview=Ниже приведён DDL-скрипт инициализации схемы базы 
+    Не задан межстрочный интервал
+    actual: Не задан  |  expected: 1.5 строки
+  [ERROR]    Абзацный отступ  @ paragraph_index=763, paragraph_number=764, text_preview=Листинг Д.1 – DDL-скрипт схемы базы данных
+    Не задан абзацный отступ первой строки
+    actual: Не задан  |  expected: 1.25 см
+  [ERROR]    Точка в конце заголовка  @ paragraph_index=488, paragraph_number=489
+    Заголовок раздела не должен заканчиваться точкой
+  [ERROR]    Точка в конце заголовка  @ paragraph_index=489, paragraph_number=490
+    Заголовок раздела не должен заканчиваться точкой
+  [ERROR]    Точка в конце заголовка  @ paragraph_index=490, paragraph_number=491
+    Заголовок раздела не должен заканчиваться точкой
+  [ERROR]    Точка в конце заголовка  @ paragraph_index=491, paragraph_number=492
+    Заголовок раздела не должен заканчиваться точкой
+  [ERROR]    Точка в конце заголовка  @ paragraph_index=492, paragraph_number=493
+    Заголовок раздела не должен заканчиваться точкой
+  [ERROR]    Точка в конце заголовка  @ paragraph_index=493, paragraph_number=494
+    Заголовок раздела не должен заканчиваться точкой
+  [ERROR]    Точка в конце заголовка  @ paragraph_index=494, paragraph_number=495
+    Заголовок раздела не должен заканчиваться точкой
+  [ERROR]    Точка в конце заголовка  @ paragraph_index=495, paragraph_number=496
+    Заголовок раздела не должен заканчиваться точкой
+  [ERROR]    Точка в конце заголовка  @ paragraph_index=496, paragraph_number=497
+    Заголовок раздела не должен заканчиваться точкой
+  [ERROR]    Точка в конце заголовка  @ paragraph_index=497, paragraph_number=498
+    Заголовок раздела не должен заканчиваться точкой
+  [ERROR]    Точка в конце заголовка  @ paragraph_index=498, paragraph_number=499
+    Заголовок раздела не должен заканчиваться точкой
+  [ERROR]    Точка в конце заголовка  @ paragraph_index=499, paragraph_number=500
+    Заголовок раздела не должен заканчиваться точкой
+  [ERROR]    Выравнивание структурных элементов  @ paragraph_index=513, paragraph_number=514, text_preview=ПРИЛОЖЕНИЯ
+    Неправильное выравнивание структурного элемента
+    actual: Не задано  |  expected: По центру
+  [ERROR]    Количество источников
+    Недостаточное количество источников: 0
+    actual: 0  |  expected: Не менее 15
+  [ERROR]    Подпись таблицы  @ Таблица 1
+    Не найдена подпись для таблицы 1
+    actual: Подпись не найдена  |  expected: Наличие подписи таблицы
+  [ERROR]    Перекрестные ссылки  @ Основной текст
+    Ссылка на несуществующий раздел: 3.2.3
+  [WARNING]  Позиция оглавления  @ paragraph_index=36, paragraph_number=37
+    Оглавление находится слишком далеко от начала документа
+    actual: Оглавление на позиции 36  |  expected: Оглавление в начале документа
+  [WARNING]  Выравнивание текста  @ paragraph_index=0, paragraph_number=1, text_preview=МИНИСТЕРСТВО ПРОСВЕЩЕНИЯ РОССИЙСКОЙ ФЕДЕРАЦИИ
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=1, paragraph_number=2, text_preview=Федеральное государственное бюджетное образователь
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=2, paragraph_number=3, text_preview=Факультет физико-математического образования и тех
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=3, paragraph_number=4, text_preview=Кафедра физического и математического образования
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=7, paragraph_number=8, text_preview=_____________ Е.Ф. Алутина
+    Неправильное выравнивание параграфа
+    actual: По правому краю  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=8, paragraph_number=9, text_preview=«_____»_________2026 г.
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=12, paragraph_number=13, text_preview=РАЗРАБОТКА ПРОГРАММНОГО КОМПЛЕКСА ДЛЯ АВТОМАТИЗАЦИ
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=14, paragraph_number=15, text_preview=Выпускная квалификационная работа
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=15, paragraph_number=16, text_preview=по направлению подготовки 44.03.05 – Педагогическо
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=16, paragraph_number=17, text_preview=профиль «Информатика»
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=17, paragraph_number=18, text_preview=профиль «Математика»
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=22, paragraph_number=23, text_preview=Благовещенск 2026
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=38, paragraph_number=39, text_preview=Введение	5
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=39, paragraph_number=40, text_preview=1 Анализ предметной области и нормативной базы	8
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=47, paragraph_number=48, text_preview=2 Анализ и проектирование архитектуры программного
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=58, paragraph_number=59, text_preview=3 Проектирование и реализация программного комплек
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=79, paragraph_number=80, text_preview=4 Экспериментальные исследования и оценка эффектив
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=97, paragraph_number=98, text_preview=Заключение	65
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=98, paragraph_number=99, text_preview=Список использованных источников	68
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=99, paragraph_number=100, text_preview=Приложение А. Фрагмент кода парсера DOCX	71
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=100, paragraph_number=101, text_preview=Приложение Б. Валидатор шрифтов с автоматической к
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=101, paragraph_number=102, text_preview=Приложение В. Пример эндпоинта FastAPI	73
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=102, paragraph_number=103, text_preview=Приложение Г. Конфигурация Docker Compose	74
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=103, paragraph_number=104, text_preview=Приложение Д. DDL-скрипт инициализации базы данных
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=127, paragraph_number=128, text_preview=1 АНАЛИЗ ПРЕДМЕТНОЙ ОБЛАСТИ И НОРМАТИВНОЙ БАЗЫ
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=141, paragraph_number=142, text_preview=Таблица 1 – Сравнительная характеристика подходов 
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=141, paragraph_number=142, text_preview=Таблица 1 – Сравнительная хара
+    Неправильный интервал до параграфа
+    actual: 12.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=141, paragraph_number=142, text_preview=Таблица 1 – Сравнительная хара
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=202, paragraph_number=203, text_preview=2 АНАЛИЗ И ПРОЕКТИРОВАНИЕ АРХИТЕКТУРЫ 
+ПРОГРАММНОГ
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Ручные переносы строк  @ paragraph_index=202, paragraph_number=203, text_preview=2 АНАЛИЗ И ПРОЕКТИРОВАНИЕ АРХИТЕКТУРЫ 
+ПРОГРАММНОГ
+    Обнаружены ручные переносы строк внутри параграфа
+  [WARNING]  Выравнивание текста  @ paragraph_index=220, paragraph_number=221, text_preview=Таблица 2 – Нефункциональные требования и их колич
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=229, paragraph_number=230, text_preview=Рисунок 1 – Трёхуровневая архитектура программного
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=240, paragraph_number=241, text_preview=Рисунок 2 – Диаграмма последовательности обработки
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Интервал после параграфа  @ paragraph_index=240, paragraph_number=241, text_preview=Рисунок 2 – Диаграмма последов
+    Неправильный интервал после параграфа
+    actual: 12.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=261, paragraph_number=262, text_preview=Таблица 3 – Соответствие реализованных мер требова
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=261, paragraph_number=262, text_preview=Таблица 3 – Соответствие реали
+    Неправильный интервал до параграфа
+    actual: 12.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=261, paragraph_number=262, text_preview=Таблица 3 – Соответствие реали
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=282, paragraph_number=283, text_preview=3 ПРОЕКТИРОВАНИЕ И РЕАЛИЗАЦИЯ 
+    Неправильный интервал после параграфа
+    actual: 18.0pt  |  expected: 0pt
+  [WARNING]  Ручные переносы строк  @ paragraph_index=282, paragraph_number=283, text_preview=3 ПРОЕКТИРОВАНИЕ И РЕАЛИЗАЦИЯ ПРОГРАММНОГО 
+КОМПЛЕ
+    Обнаружены ручные переносы строк внутри параграфа
+  [WARNING]  Выравнивание текста  @ paragraph_index=304, paragraph_number=305, text_preview=D = {e₁, e₂, …, eₙ},   n = |D|,   (1)
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=304, paragraph_number=305, text_preview=D = {e₁, e₂, …, eₙ},   n = |D|
+    Неправильный интервал до параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=304, paragraph_number=305, text_preview=D = {e₁, e₂, …, eₙ},   n = |D|
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Множественные пробелы  @ paragraph_index=304, paragraph_number=305, text_preview=D = {e₁, e₂, …, eₙ},   n = |D|,   (1)
+    Обнаружены множественные пробелы подряд
+  [WARNING]  Выравнивание текста  @ paragraph_index=306, paragraph_number=307, text_preview=A : E → 2^Attr,   A(e) = {(kⱼ, vⱼ) | kⱼ ∈ Attr, vⱼ
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=306, paragraph_number=307, text_preview=A : E → 2^Attr,   A(e) = {(kⱼ,
+    Неправильный интервал до параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=306, paragraph_number=307, text_preview=A : E → 2^Attr,   A(e) = {(kⱼ,
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Множественные пробелы  @ paragraph_index=306, paragraph_number=307, text_preview=A : E → 2^Attr,   A(e) = {(kⱼ, vⱼ) | kⱼ ∈ Attr, vⱼ
+    Обнаружены множественные пробелы подряд
+  [WARNING]  Выравнивание текста  @ paragraph_index=309, paragraph_number=310, text_preview=P = {r₁, r₂, …, rₘ},   rⱼ = (Sⱼ, kⱼ, Cⱼ),   (3)
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=309, paragraph_number=310, text_preview=P = {r₁, r₂, …, rₘ},   rⱼ = (S
+    Неправильный интервал до параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=309, paragraph_number=310, text_preview=P = {r₁, r₂, …, rₘ},   rⱼ = (S
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Множественные пробелы  @ paragraph_index=309, paragraph_number=310, text_preview=P = {r₁, r₂, …, rₘ},   rⱼ = (Sⱼ, kⱼ, Cⱼ),   (3)
+    Обнаружены множественные пробелы подряд
+  [WARNING]  Выравнивание текста  @ paragraph_index=315, paragraph_number=316, text_preview=Error(e, r) = 1, если e ∈ S_r и A(e)[k_r] ∉ C_r;  
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=315, paragraph_number=316, text_preview=Error(e, r) = 1, если e ∈ S_r 
+    Неправильный интервал до параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=315, paragraph_number=316, text_preview=Error(e, r) = 1, если e ∈ S_r 
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Множественные пробелы  @ paragraph_index=315, paragraph_number=316, text_preview=Error(e, r) = 1, если e ∈ S_r и A(e)[k_r] ∉ C_r;  
+    Обнаружены множественные пробелы подряд
+  [WARNING]  Выравнивание текста  @ paragraph_index=318, paragraph_number=319, text_preview=Err(D, P) = {(e, r) ∈ D × P | Error(e, r) = 1}.   
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=318, paragraph_number=319, text_preview=Err(D, P) = {(e, r) ∈ D × P | 
+    Неправильный интервал до параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=318, paragraph_number=319, text_preview=Err(D, P) = {(e, r) ∈ D × P | 
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Множественные пробелы  @ paragraph_index=318, paragraph_number=319, text_preview=Err(D, P) = {(e, r) ∈ D × P | Error(e, r) = 1}.   
+    Обнаружены множественные пробелы подряд
+  [WARNING]  Выравнивание текста  @ paragraph_index=321, paragraph_number=322, text_preview=f_r : A(e) → A′(e),   A′(e)[k_r] ∈ C_r,   (6)
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=321, paragraph_number=322, text_preview=f_r : A(e) → A′(e),   A′(e)[k_
+    Неправильный интервал до параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=321, paragraph_number=322, text_preview=f_r : A(e) → A′(e),   A′(e)[k_
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Множественные пробелы  @ paragraph_index=321, paragraph_number=322, text_preview=f_r : A(e) → A′(e),   A′(e)[k_r] ∈ C_r,   (6)
+    Обнаружены множественные пробелы подряд
+  [WARNING]  Выравнивание текста  @ paragraph_index=324, paragraph_number=325, text_preview=AutoFixable : R → {0, 1},   (7)
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=324, paragraph_number=325, text_preview=AutoFixable : R → {0, 1},   (7
+    Неправильный интервал до параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=324, paragraph_number=325, text_preview=AutoFixable : R → {0, 1},   (7
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Множественные пробелы  @ paragraph_index=324, paragraph_number=325, text_preview=AutoFixable : R → {0, 1},   (7)
+    Обнаружены множественные пробелы подряд
+  [WARNING]  Выравнивание текста  @ paragraph_index=370, paragraph_number=371, text_preview=Рисунок 3 – ER-диаграмма базы данных программного 
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Интервал после параграфа  @ paragraph_index=370, paragraph_number=371, text_preview=Рисунок 3 – ER-диаграмма базы 
+    Неправильный интервал после параграфа
+    actual: 12.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=398, paragraph_number=399, text_preview=4 ЭКСПЕРИМЕНТАЛЬНЫЕ ИССЛЕДОВАН
+    Неправильный интервал после параграфа
+    actual: 18.0pt  |  expected: 0pt
+  [WARNING]  Ручные переносы строк  @ paragraph_index=398, paragraph_number=399, text_preview=4 ЭКСПЕРИМЕНТАЛЬНЫЕ ИССЛЕДОВАНИЯ И ОЦЕНКА 
+ЭФФЕКТИ
+    Обнаружены ручные переносы строк внутри параграфа
+  [WARNING]  Выравнивание текста  @ paragraph_index=416, paragraph_number=417, text_preview=Таблица 4 – Результаты функционального тестировани
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=416, paragraph_number=417, text_preview=Таблица 4 – Результаты функцио
+    Неправильный интервал до параграфа
+    actual: 12.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=416, paragraph_number=417, text_preview=Таблица 4 – Результаты функцио
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=421, paragraph_number=422, text_preview=Таблица 5 – Показатели производительности программ
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=421, paragraph_number=422, text_preview=Таблица 5 – Показатели произво
+    Неправильный интервал до параграфа
+    actual: 12.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=421, paragraph_number=422, text_preview=Таблица 5 – Показатели произво
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=449, paragraph_number=450, text_preview=Таблица 6 – Сравнение временных затрат на нормокон
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=449, paragraph_number=450, text_preview=Таблица 6 – Сравнение временны
+    Неправильный интервал до параграфа
+    actual: 12.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=449, paragraph_number=450, text_preview=Таблица 6 – Сравнение временны
+    Неправильный интервал после параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=487, paragraph_number=488, text_preview=СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Интервал после параграфа  @ paragraph_index=487, paragraph_number=488, text_preview=СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИК
+    Неправильный интервал после параграфа
+    actual: 18.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=513, paragraph_number=514, text_preview=ПРИЛОЖЕНИЯ
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=514, paragraph_number=515, text_preview=Приложение А
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Интервал после параграфа  @ paragraph_index=514, paragraph_number=515, text_preview=Приложение А
+    Неправильный интервал после параграфа
+    actual: 18.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=515, paragraph_number=516, text_preview=Фрагмент кода парсера документов DOCX
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=515, paragraph_number=516, text_preview=Фрагмент кода парсера документ
+    Неправильный интервал до параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=515, paragraph_number=516, text_preview=Фрагмент кода парсера документ
+    Неправильный интервал после параграфа
+    actual: 18.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=517, paragraph_number=518, text_preview=Листинг А.1 – Класс DocxParser (фрагмент)
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=517, paragraph_number=518, text_preview=Листинг А.1 – Класс DocxParser
+    Неправильный интервал до параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=517, paragraph_number=518, text_preview=Листинг А.1 – Класс DocxParser
+    Неправильный интервал после параграфа
+    actual: 3.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=572, paragraph_number=573, text_preview=ПРИЛОЖЕНИЕ Б
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Интервал после параграфа  @ paragraph_index=572, paragraph_number=573, text_preview=ПРИЛОЖЕНИЕ Б
+    Неправильный интервал после параграфа
+    actual: 18.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=573, paragraph_number=574, text_preview=Валидатор шрифтов с автоматической коррекцией
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=573, paragraph_number=574, text_preview=Валидатор шрифтов с автоматиче
+    Неправильный интервал до параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=573, paragraph_number=574, text_preview=Валидатор шрифтов с автоматиче
+    Неправильный интервал после параграфа
+    actual: 18.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=575, paragraph_number=576, text_preview=Листинг Б.1 – Класс FontValidator с методами valid
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=575, paragraph_number=576, text_preview=Листинг Б.1 – Класс FontValida
+    Неправильный интервал до параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=575, paragraph_number=576, text_preview=Листинг Б.1 – Класс FontValida
+    Неправильный интервал после параграфа
+    actual: 3.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=639, paragraph_number=640, text_preview=ПРИЛОЖЕНИЕ В
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Интервал после параграфа  @ paragraph_index=639, paragraph_number=640, text_preview=ПРИЛОЖЕНИЕ В
+    Неправильный интервал после параграфа
+    actual: 18.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=640, paragraph_number=641, text_preview=Пример эндпоинта FastAPI с безопасной обработкой и
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=640, paragraph_number=641, text_preview=Пример эндпоинта FastAPI с без
+    Неправильный интервал до параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=640, paragraph_number=641, text_preview=Пример эндпоинта FastAPI с без
+    Неправильный интервал после параграфа
+    actual: 18.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=642, paragraph_number=643, text_preview=Листинг В.1 – Эндпоинт /upload с безопасной обрабо
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=642, paragraph_number=643, text_preview=Листинг В.1 – Эндпоинт /upload
+    Неправильный интервал до параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=642, paragraph_number=643, text_preview=Листинг В.1 – Эндпоинт /upload
+    Неправильный интервал после параграфа
+    actual: 3.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=695, paragraph_number=696, text_preview=ПРИЛОЖЕНИЕ Г
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Интервал после параграфа  @ paragraph_index=695, paragraph_number=696, text_preview=ПРИЛОЖЕНИЕ Г
+    Неправильный интервал после параграфа
+    actual: 18.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=696, paragraph_number=697, text_preview=Конфигурация Docker Compose
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=696, paragraph_number=697, text_preview=Конфигурация Docker Compose
+    Неправильный интервал до параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=696, paragraph_number=697, text_preview=Конфигурация Docker Compose
+    Неправильный интервал после параграфа
+    actual: 18.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=698, paragraph_number=699, text_preview=Листинг Г.1 – docker-compose.yml с вынесенными сек
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=698, paragraph_number=699, text_preview=Листинг Г.1 – docker-compose.y
+    Неправильный интервал до параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=698, paragraph_number=699, text_preview=Листинг Г.1 – docker-compose.y
+    Неправильный интервал после параграфа
+    actual: 3.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=760, paragraph_number=761, text_preview=ПРИЛОЖЕНИЕ Д
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Интервал после параграфа  @ paragraph_index=760, paragraph_number=761, text_preview=ПРИЛОЖЕНИЕ Д
+    Неправильный интервал после параграфа
+    actual: 18.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=761, paragraph_number=762, text_preview=DDL-скрипт инициализации базы данных
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=761, paragraph_number=762, text_preview=DDL-скрипт инициализации базы 
+    Неправильный интервал до параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=761, paragraph_number=762, text_preview=DDL-скрипт инициализации базы 
+    Неправильный интервал после параграфа
+    actual: 18.0pt  |  expected: 0pt
+  [WARNING]  Выравнивание текста  @ paragraph_index=763, paragraph_number=764, text_preview=Листинг Д.1 – DDL-скрипт схемы базы данных
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Интервал до параграфа  @ paragraph_index=763, paragraph_number=764, text_preview=Листинг Д.1 – DDL-скрипт схемы
+    Неправильный интервал до параграфа
+    actual: 6.0pt  |  expected: 0pt
+  [WARNING]  Интервал после параграфа  @ paragraph_index=763, paragraph_number=764, text_preview=Листинг Д.1 – DDL-скрипт схемы
+    Неправильный интервал после параграфа
+    actual: 3.0pt  |  expected: 0pt
+  [WARNING]  Разрядка в заголовках  @ paragraph_index=144, paragraph_number=145
+    В заголовках не допускается разрядка (лишние пробелы между буквами)
+  [WARNING]  Разрядка в заголовках  @ paragraph_index=202, paragraph_number=203
+    В заголовках не допускается разрядка (лишние пробелы между буквами)
+  [WARNING]  Разрядка в заголовках  @ paragraph_index=282, paragraph_number=283
+    В заголовках не допускается разрядка (лишние пробелы между буквами)
+  [WARNING]  Разрядка в заголовках  @ paragraph_index=398, paragraph_number=399
+    В заголовках не допускается разрядка (лишние пробелы между буквами)
+  [WARNING]  Интервалы после заголовка  @ paragraph_index=36, paragraph_number=37, text_preview=СОДЕРЖАНИЕ
+    Неправильный интервал после заголовка
+    actual: 18.0pt  |  expected: 24pt
+  [WARNING]  Интервалы до заголовка  @ paragraph_index=39, paragraph_number=40, text_preview=1 Анализ предметной области и 
+    Неправильный интервал до заголовка
+    actual: 2.0pt  |  expected: 24pt
+  [WARNING]  Интервалы после заголовка  @ paragraph_index=39, paragraph_number=40, text_preview=1 Анализ предметной области и 
+    Неправильный интервал после заголовка
+    actual: 2.0pt  |  expected: 12pt
+  [WARNING]  Интервалы до заголовка  @ paragraph_index=47, paragraph_number=48, text_preview=2 Анализ и проектирование архи
+    Неправильный интервал до заголовка
+    actual: 2.0pt  |  expected: 24pt
+  [WARNING]  Интервалы после заголовка  @ paragraph_index=47, paragraph_number=48, text_preview=2 Анализ и проектирование архи
+    Неправильный интервал после заголовка
+    actual: 2.0pt  |  expected: 12pt
+  [WARNING]  Интервалы до заголовка  @ paragraph_index=58, paragraph_number=59, text_preview=3 Проектирование и реализация 
+    Неправильный интервал до заголовка
+    actual: 2.0pt  |  expected: 24pt
+  [WARNING]  Интервалы после заголовка  @ paragraph_index=58, paragraph_number=59, text_preview=3 Проектирование и реализация 
+    Неправильный интервал после заголовка
+    actual: 2.0pt  |  expected: 12pt
+  [WARNING]  Интервалы до заголовка  @ paragraph_index=79, paragraph_number=80, text_preview=4 Экспериментальные исследован
+    Неправильный интервал до заголовка
+    actual: 2.0pt  |  expected: 24pt
+  [WARNING]  Интервалы после заголовка  @ paragraph_index=79, paragraph_number=80, text_preview=4 Экспериментальные исследован
+    Неправильный интервал после заголовка
+    actual: 2.0pt  |  expected: 12pt
+  [WARNING]  Интервалы после заголовка  @ paragraph_index=105, paragraph_number=106, text_preview=ВВЕДЕНИЕ
+    Неправильный интервал после заголовка
+    actual: 18.0pt  |  expected: 24pt
+  [WARNING]  Интервалы после заголовка  @ paragraph_index=282, paragraph_number=283, text_preview=3 ПРОЕКТИРОВАНИЕ И РЕАЛИЗАЦИЯ 
+    Неправильный интервал после заголовка
+    actual: 18.0pt  |  expected: 12pt
+  [WARNING]  Интервалы после заголовка  @ paragraph_index=398, paragraph_number=399, text_preview=4 ЭКСПЕРИМЕНТАЛЬНЫЕ ИССЛЕДОВАН
+    Неправильный интервал после заголовка
+    actual: 18.0pt  |  expected: 12pt
+  [WARNING]  Интервалы после заголовка  @ paragraph_index=477, paragraph_number=478, text_preview=ЗАКЛЮЧЕНИЕ
+    Неправильный интервал после заголовка
+    actual: 18.0pt  |  expected: 24pt
+  [WARNING]  Интервалы после заголовка  @ paragraph_index=487, paragraph_number=488, text_preview=СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИК
+    Неправильный интервал после заголовка
+    actual: 18.0pt  |  expected: 24pt
+  [WARNING]  Интервалы после заголовка  @ paragraph_index=488, paragraph_number=489, text_preview=1. ГОСТ 7.32–2017. Система ста
+    Неправильный интервал после заголовка
+    actual: 6.0pt  |  expected: 12pt
+  [WARNING]  Интервалы после заголовка  @ paragraph_index=489, paragraph_number=490, text_preview=2. ГОСТ 2.105–2019. Единая сис
+    Неправильный интервал после заголовка
+    actual: 6.0pt  |  expected: 12pt
+  [WARNING]  Интервалы после заголовка  @ paragraph_index=490, paragraph_number=491, text_preview=3. ГОСТ Р 7.0.100–2018. Систем
+    Неправильный интервал после заголовка
+    actual: 6.0pt  |  expected: 12pt
+  [WARNING]  Интервалы после заголовка  @ paragraph_index=491, paragraph_number=492, text_preview=4. ГОСТ 7.1–2003. Система стан
+    Неправильный интервал после заголовка
+    actual: 6.0pt  |  expected: 12pt
+  [WARNING]  Интервалы после заголовка  @ paragraph_index=492, paragraph_number=493, text_preview=5. ГОСТ Р 7.0.5–2008. Система 
+    Неправильный интервал после заголовка
+    actual: 6.0pt  |  expected: 12pt
+  [WARNING]  Интервалы после заголовка  @ paragraph_index=493, paragraph_number=494, text_preview=6. СТО 7.3-2.5.02-2023. Порядо
+    Неправильный интервал после заголовка
+    actual: 6.0pt  |  expected: 12pt
+  [WARNING]  Интервалы после заголовка  @ paragraph_index=494, paragraph_number=495, text_preview=7. Федеральный закон от 27.07.
+    Неправильный интервал после заголовка
+    actual: 6.0pt  |  expected: 12pt
+  [WARNING]  Интервалы после заголовка  @ paragraph_index=495, paragraph_number=496, text_preview=8. Гамма Э. Приёмы объектно-ор
+    Неправильный интервал после заголовка
+    actual: 6.0pt  |  expected: 12pt
+  [WARNING]  Интервалы после заголовка  @ paragraph_index=496, paragraph_number=497, text_preview=9. Мартин Р. Чистая архитектур
+    Неправильный интервал после заголовка
+    actual: 6.0pt  |  expected: 12pt
+  [WARNING]  Интервалы после заголовка  @ paragraph_index=497, paragraph_number=498, text_preview=10. Фаулер М. Архитектура корп
+    Неправильный интервал после заголовка
+    actual: 6.0pt  |  expected: 12pt
+  [WARNING]  Интервалы после заголовка  @ paragraph_index=498, paragraph_number=499, text_preview=11. Соммервилл И. Инженерия пр
+    Неправильный интервал после заголовка
+    actual: 6.0pt  |  expected: 12pt
+  [WARNING]  Интервалы после заголовка  @ paragraph_index=499, paragraph_number=500, text_preview=12. Зегжда Д. П. Основы безопа
+    Неправильный интервал после заголовка
+    actual: 6.0pt  |  expected: 12pt
+  [WARNING]  Нумерация формул  @ paragraph_index=634, paragraph_number=635, text_preview=fixed += 1
+    Формула не пронумерована
+    actual: Номер не найден  |  expected: Формула должна быть пронумерована
+  [WARNING]  Нумерация формул  @ paragraph_index=637, paragraph_number=638, text_preview=fixed += 1
+    Формула не пронумерована
+    actual: Номер не найден  |  expected: Формула должна быть пронумерована
+  [WARNING]  Нумерация формул  @ paragraph_index=654, paragraph_number=655, text_preview=log = logging.getLogger(__name__)
+    Формула не пронумерована
+    actual: Номер не найден  |  expected: Формула должна быть пронумерована
+  [WARNING]  Нумерация формул  @ paragraph_index=757, paragraph_number=758, text_preview=# DATABASE_URL=postgresql+psycopg://${DB_USER}:${D
+    Формула не пронумерована
+    actual: Номер не найден  |  expected: Формула должна быть пронумерована
+  [WARNING]  Рисунки и диаграммы  @ Document
+    При наличии нескольких рисунков рекомендуется 'Список рисунков'
+  [WARNING]  Приложения  @ Приложение А
+    Заголовок приложения должен быть в ПРОПИСНЫХ буквах
+  [WARNING]  Приложения  @ Приложение Б
+    Заголовок приложения должен быть в ПРОПИСНЫХ буквах
+  [WARNING]  Приложения  @ Приложение В
+    Заголовок приложения должен быть в ПРОПИСНЫХ буквах
+  [WARNING]  Приложения  @ Приложение Г
+    Заголовок приложения должен быть в ПРОПИСНЫХ буквах
+  [WARNING]  Приложения  @ Приложение Д
+    Заголовок приложения должен быть в ПРОПИСНЫХ буквах
+  [WARNING]  Табуляция  @ Параграф 12
+    Параграф 12: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 39
+    Параграф 39: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 40
+    Параграф 40: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 41
+    Параграф 41: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 42
+    Параграф 42: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 43
+    Параграф 43: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 44
+    Параграф 44: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 45
+    Параграф 45: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 46
+    Параграф 46: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 47
+    Параграф 47: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 48
+    Параграф 48: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 49
+    Параграф 49: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 50
+    Параграф 50: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 51
+    Параграф 51: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 52
+    Параграф 52: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 53
+    Параграф 53: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 54
+    Параграф 54: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 55
+    Параграф 55: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 56
+    Параграф 56: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 57
+    Параграф 57: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 58
+    Параграф 58: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 59
+    Параграф 59: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 60
+    Параграф 60: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 61
+    Параграф 61: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 62
+    Параграф 62: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 63
+    Параграф 63: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 64
+    Параграф 64: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 65
+    Параграф 65: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 66
+    Параграф 66: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 67
+    Параграф 67: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 68
+    Параграф 68: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 69
+    Параграф 69: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 70
+    Параграф 70: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 71
+    Параграф 71: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 72
+    Параграф 72: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 73
+    Параграф 73: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 74
+    Параграф 74: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 75
+    Параграф 75: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 76
+    Параграф 76: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 77
+    Параграф 77: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 78
+    Параграф 78: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 79
+    Параграф 79: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 80
+    Параграф 80: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 81
+    Параграф 81: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 82
+    Параграф 82: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 83
+    Параграф 83: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 84
+    Параграф 84: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 85
+    Параграф 85: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 86
+    Параграф 86: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 87
+    Параграф 87: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 88
+    Параграф 88: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 89
+    Параграф 89: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 90
+    Параграф 90: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 91
+    Параграф 91: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 92
+    Параграф 92: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 93
+    Параграф 93: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 94
+    Параграф 94: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 95
+    Параграф 95: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 96
+    Параграф 96: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 97
+    Параграф 97: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 98
+    Параграф 98: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 99
+    Параграф 99: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 100
+    Параграф 100: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 101
+    Параграф 101: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 102
+    Параграф 102: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 103
+    Параграф 103: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 104
+    Параграф 104: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Оформление источников  @ Список литературы
+    Источник в списке литературы может быть неполным: отсутствует год
+  [WARNING]  Нумерация разделов  @ Раздел 1.3
+    Неправильная нумерация подраздела: 1.3 (ожидалось 1.1)
+  [WARNING]  Нумерация разделов  @ Раздел 2.2
+    Неправильная нумерация подраздела: 2.2 (ожидалось 2.1)
+  [WARNING]  Нумерация разделов  @ Раздел 2.3
+    Неправильная нумерация подраздела: 2.3 (ожидалось 2.1)
+  [WARNING]  Нумерация разделов  @ Раздел 3.2
+    Неправильная нумерация подраздела: 3.2 (ожидалось 3.1)
+  [WARNING]  Нумерация разделов  @ Раздел 3.3
+    Неправильная нумерация подраздела: 3.3 (ожидалось 3.1)
+  [WARNING]  Нумерация разделов  @ Раздел 3.4
+    Неправильная нумерация подраздела: 3.4 (ожидалось 3.1)
+  [WARNING]  Нумерация разделов  @ Раздел 3.6
+    Неправильная нумерация подраздела: 3.6 (ожидалось 3.1)
+  [WARNING]  Нумерация разделов  @ Раздел 4.2
+    Неправильная нумерация подраздела: 4.2 (ожидалось 4.1)
+  [WARNING]  Нумерация разделов  @ Раздел 4.3
+    Неправильная нумерация подраздела: 4.3 (ожидалось 4.1)
+  [WARNING]  Нумерация разделов  @ Раздел 4.5
+    Неправильная нумерация подраздела: 4.5 (ожидалось 4.1)
+  [WARNING]  Нумерация разделов  @ Раздел 1.3
+    Неправильная нумерация подраздела: 1.3 (ожидалось 1.1)
+  [WARNING]  Нумерация разделов  @ Раздел 2.2
+    Неправильная нумерация подраздела: 2.2 (ожидалось 2.1)
+  [WARNING]  Нумерация разделов  @ Раздел 2.3
+    Неправильная нумерация подраздела: 2.3 (ожидалось 2.1)
+  [WARNING]  Нумерация разделов  @ Раздел 3.2
+    Неправильная нумерация подраздела: 3.2 (ожидалось 3.1)
+  [WARNING]  Нумерация разделов  @ Раздел 3.3
+    Неправильная нумерация подраздела: 3.3 (ожидалось 3.1)
+  [WARNING]  Нумерация разделов  @ Раздел 3.4
+    Неправильная нумерация подраздела: 3.4 (ожидалось 3.1)
+  [WARNING]  Нумерация разделов  @ Раздел 3.6
+    Неправильная нумерация подраздела: 3.6 (ожидалось 3.1)
+  [WARNING]  Нумерация разделов  @ Раздел 4.2
+    Неправильная нумерация подраздела: 4.2 (ожидалось 4.1)
+  [WARNING]  Нумерация разделов  @ Раздел 4.3
+    Неправильная нумерация подраздела: 4.3 (ожидалось 4.1)
+  [WARNING]  Нумерация разделов  @ Раздел 4.5
+    Неправильная нумерация подраздела: 4.5 (ожидалось 4.1)
+  [WARNING]  Колонтитулы  @ Document
+    Отсутствуют нижние колонтитулы в документе
+    actual: Колонтитулы отсутствуют  |  expected: Наличие нижних колонтитулов
+  [WARNING]  Колонтитулы  @ Footer
+    Не найдены номера страниц в колонтитулах
+    actual: Номера страниц отсутствуют  |  expected: Номера страниц в колонтитуле
+  [WARNING]  Нумерация сносок  @ Сноска 0
+    Нарушена последовательность: ожидалось 1, найдено 0
+    actual: Найдена перестановка: 0  |  expected: Непрерывная нумерация 1, 2, 3, ...
+  [WARNING]  Разрыв перед главой  @ Параграф 47
+    Отсутствует разрыв перед главой 2 Анализ и проектирование архи
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 58
+    Отсутствует разрыв перед главой 3 Проектирование и реализация 
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 79
+    Отсутствует разрыв перед главой 4 Экспериментальные исследован
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 489
+    Отсутствует разрыв перед главой 2. ГОСТ 2.105–2019. Единая сис
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 490
+    Отсутствует разрыв перед главой 3. ГОСТ Р 7.0.100–2018. Систем
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 491
+    Отсутствует разрыв перед главой 4. ГОСТ 7.1–2003. Система стан
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 492
+    Отсутствует разрыв перед главой 5. ГОСТ Р 7.0.5–2008. Система 
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 493
+    Отсутствует разрыв перед главой 6. СТО 7.3-2.5.02-2023. Порядо
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 494
+    Отсутствует разрыв перед главой 7. Федеральный закон от 27.07.
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 495
+    Отсутствует разрыв перед главой 8. Гамма Э. Приёмы объектно-ор
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 496
+    Отсутствует разрыв перед главой 9. Мартин Р. Чистая архитектур
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 497
+    Отсутствует разрыв перед главой 10. Фаулер М. Архитектура корп
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 498
+    Отсутствует разрыв перед главой 11. Соммервилл И. Инженерия пр
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 499
+    Отсутствует разрыв перед главой 12. Зегжда Д. П. Основы безопа
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 500
+    Отсутствует разрыв перед главой 13. OWASP Top 10:2021 : сайт O
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 501
+    Отсутствует разрыв перед главой 14. Python Language Reference,
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 502
+    Отсутствует разрыв перед главой 15. FastAPI : The modern, fast
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 503
+    Отсутствует разрыв перед главой 16. React : A JavaScript libra
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 504
+    Отсутствует разрыв перед главой 17. TypeScript : типизированно
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 505
+    Отсутствует разрыв перед главой 18. PostgreSQL 16 Documentatio
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 506
+    Отсутствует разрыв перед главой 19. Docker Documentation : рук
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 507
+    Отсутствует разрыв перед главой 20. python-docx : Python libra
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 508
+    Отсутствует разрыв перед главой 21. SQLAlchemy : Python SQL To
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 509
+    Отсутствует разрыв перед главой 22. Pytest Documentation : The
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 510
+    Отсутствует разрыв перед главой 23. Celery Documentation : Dis
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 511
+    Отсутствует разрыв перед главой 24. ECMA-376 : Office Open XML
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [INFO]     Рекомендуемые разделы  @ Документ в целом
+    Рекомендуется добавить раздел: аннотация
+    actual: Раздел не найден  |  expected: Наличие раздела 'аннотация'
+  [INFO]     Использование табуляции  @ paragraph_index=38, paragraph_number=39, text_preview=Введение	5
+    Обнаружены символы табуляции
+  [INFO]     Использование табуляции  @ paragraph_index=39, paragraph_number=40, text_preview=1 Анализ предметной области и нормативной базы	8
+    Обнаружены символы табуляции
+  [INFO]     Использование табуляции  @ paragraph_index=47, paragraph_number=48, text_preview=2 Анализ и проектирование архитектуры программного
+    Обнаружены символы табуляции
+  [INFO]     Использование табуляции  @ paragraph_index=58, paragraph_number=59, text_preview=3 Проектирование и реализация программного комплек
+    Обнаружены символы табуляции
+  [INFO]     Использование табуляции  @ paragraph_index=79, paragraph_number=80, text_preview=4 Экспериментальные исследования и оценка эффектив
+    Обнаружены символы табуляции
+  [INFO]     Использование табуляции  @ paragraph_index=97, paragraph_number=98, text_preview=Заключение	65
+    Обнаружены символы табуляции
+  [INFO]     Использование табуляции  @ paragraph_index=98, paragraph_number=99, text_preview=Список использованных источников	68
+    Обнаружены символы табуляции
+  [INFO]     Использование табуляции  @ paragraph_index=99, paragraph_number=100, text_preview=Приложение А. Фрагмент кода парсера DOCX	71
+    Обнаружены символы табуляции
+  [INFO]     Использование табуляции  @ paragraph_index=100, paragraph_number=101, text_preview=Приложение Б. Валидатор шрифтов с автоматической к
+    Обнаружены символы табуляции
+  [INFO]     Использование табуляции  @ paragraph_index=101, paragraph_number=102, text_preview=Приложение В. Пример эндпоинта FastAPI	73
+    Обнаружены символы табуляции
+  [INFO]     Использование табуляции  @ paragraph_index=102, paragraph_number=103, text_preview=Приложение Г. Конфигурация Docker Compose	74
+    Обнаружены символы табуляции
+  [INFO]     Использование табуляции  @ paragraph_index=103, paragraph_number=104, text_preview=Приложение Д. DDL-скрипт инициализации базы данных
+    Обнаружены символы табуляции
+  [INFO]     Ссылки на таблицы  @ Таблица 7
+    Не найдена ссылка на таблицу 7 в тексте
+    actual: Ссылка не найдена  |  expected: Ссылка на таблицу в тексте
+  [INFO]     Неправильный разрыв  @ Параграф 477
+    Разрыв не перед главой: ЗАКЛЮЧЕНИЕ
+    actual: Разрыв в тексте  |  expected: Разрывы только перед главами
+  [INFO]     Неправильный разрыв  @ Параграф 514
+    Разрыв не перед главой: Приложение А
+    actual: Разрыв в тексте  |  expected: Разрывы только перед главами
+  [INFO]     Неправильный разрыв  @ Параграф 572
+    Разрыв не перед главой: ПРИЛОЖЕНИЕ Б
+    actual: Разрыв в тексте  |  expected: Разрывы только перед главами
+  [INFO]     Неправильный разрыв  @ Параграф 639
+    Разрыв не перед главой: ПРИЛОЖЕНИЕ В
+    actual: Разрыв в тексте  |  expected: Разрывы только перед главами
+  [INFO]     Неправильный разрыв  @ Параграф 695
+    Разрыв не перед главой: ПРИЛОЖЕНИЕ Г
+    actual: Разрыв в тексте  |  expected: Разрывы только перед главами
+  [INFO]     Неправильный разрыв  @ Параграф 760
+    Разрыв не перед главой: ПРИЛОЖЕНИЕ Д
+    actual: Разрыв в тексте  |  expected: Разрывы только перед главами
+
+=== [2] CORRECTION LOG ===
+Passes completed: 3
+Issues found: 1137  |  Fixed: 122  |  Remaining: 722
+
+  -- Phase: structure --
+  ✓ apply_core_styles  @  styles[0]
+  ✓ margins  @  section[0]
+  ✓ promote_headings  @  headings[0]
+  ✓ section_headings  @  headings[0]
+
+  -- Phase: formatting --
+  ✓ font_correction  @  font[0]
+  ✓ line_spacing  @  spacing[0]
+  ✓ tables  @  table[0]
+  ✓ images  @  image[0]
+  ✓ lists  @  list[0]
+  ✓ formulas  @  formula[0]
+  ✓ bibliography  @  bibliography[0]
+  ✓ alignment_indent  @  paragraph[0]
+
+  -- Phase: verification --
+  ✓ font_name_fix  @  paragraph[11]
+  ✓ font_name_fix  @  paragraph[35]
+  ✓ font_name_fix  @  paragraph[223]
+  ✓ font_name_fix  @  paragraph[227]
+  ✓ font_name_fix  @  paragraph[239]
+  ✓ font_name_fix  @  paragraph[369]
+  ✓ font_name_fix  @  paragraph[512]
+  ✓ spacing_fix  @  paragraph[0]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[1]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[2]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[3]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[4]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[5]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[6]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[7]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[8]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[9]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[10]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[11]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[12]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[13]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[14]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[15]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[16]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[17]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[18]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[19]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[20]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[21]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[22]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[23]
+  ✓ spacing_fix  @  paragraph[24]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[25]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[26]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[27]
+  ✓ spacing_fix  @  paragraph[28]
+  ✓ spacing_fix  @  paragraph[29]
+  ✓ spacing_fix  @  paragraph[30]
+  ✓ spacing_fix  @  paragraph[31]
+  ✓ spacing_fix  @  paragraph[32]
+  ✓ spacing_fix  @  paragraph[33]
+  ✓ spacing_fix  @  paragraph[34]
+  ✓ spacing_fix  @  paragraph[35]
+  ✓ spacing_fix  @  paragraph[37]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[104]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[128]
+  ✓ spacing_fix  @  paragraph[142]
+  ✓ spacing_fix  @  paragraph[154]
+  ✓ spacing_fix  @  paragraph[157]
+  ✓ spacing_fix  @  paragraph[167]
+  ✓ spacing_fix  @  paragraph[203]
+  ✓ spacing_fix  @  paragraph[205]
+  ✓ spacing_fix  @  paragraph[207]
+  ✓ spacing_fix  @  paragraph[216]
+  ✓ spacing_fix  @  paragraph[219]
+  ✓ spacing_fix  @  paragraph[221]
+  ✓ spacing_fix  @  paragraph[223]
+  ✓ spacing_fix  @  paragraph[225]
+  ✓ spacing_fix  @  paragraph[227]
+  ✓ spacing_fix  @  paragraph[228]
+  ✓ spacing_fix  @  paragraph[230]
+  ✓ spacing_fix  @  paragraph[239]
+  ✓ spacing_fix  @  paragraph[262]
+  ✓ spacing_fix  @  paragraph[273]
+  ✓ spacing_fix  @  paragraph[275]
+  ✓ spacing_fix  @  paragraph[369]
+  ✓ spacing_fix  @  paragraph[417]
+  ✓ spacing_fix  @  paragraph[422]
+  ✓ spacing_fix  @  paragraph[450]
+  ✓ spacing_fix  @  paragraph[512]
+  ✓ spacing_fix  @  paragraph[520]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[521]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[524]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[527]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[535]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[548]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[565]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[569]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[580]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[581]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[588]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[589]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[593]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[594]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[597]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[599]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[621]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[624]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[648]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[652]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[655]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[656]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[678]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[701]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[710]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[723]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[735]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[745]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[749]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[752]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[766]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[778]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[789]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[792]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[807]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[811]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[824]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[827]  (1.0 → 1.5)
+  ✓ spacing_fix  @  paragraph[838]  (1.0 → 1.5)
+
+  -- Phase: xml_deep --
+  ✓ xml_deep_correction  @  xml[0]
+
+=== [3] POST-CORRECTION VALIDATION ===
+TOTAL: 186 issues  (CRITICAL: 0 | ERROR: 16 | WARNING: 151 | INFO: 19)
+  [ERROR]    Порядок разделов  @ Структура документа
+    Неправильный порядок разделов: 'содержание' должен быть перед 'введение'
+    actual: 'введение' перед 'содержание'  |  expected: 'содержание' перед 'введение'
+  [ERROR]    Точка в конце заголовка  @ paragraph_index=488, paragraph_number=489
+    Заголовок раздела не должен заканчиваться точкой
+  [ERROR]    Точка в конце заголовка  @ paragraph_index=489, paragraph_number=490
+    Заголовок раздела не должен заканчиваться точкой
+  [ERROR]    Точка в конце заголовка  @ paragraph_index=490, paragraph_number=491
+    Заголовок раздела не должен заканчиваться точкой
+  [ERROR]    Точка в конце заголовка  @ paragraph_index=491, paragraph_number=492
+    Заголовок раздела не должен заканчиваться точкой
+  [ERROR]    Точка в конце заголовка  @ paragraph_index=492, paragraph_number=493
+    Заголовок раздела не должен заканчиваться точкой
+  [ERROR]    Точка в конце заголовка  @ paragraph_index=493, paragraph_number=494
+    Заголовок раздела не должен заканчиваться точкой
+  [ERROR]    Точка в конце заголовка  @ paragraph_index=494, paragraph_number=495
+    Заголовок раздела не должен заканчиваться точкой
+  [ERROR]    Точка в конце заголовка  @ paragraph_index=495, paragraph_number=496
+    Заголовок раздела не должен заканчиваться точкой
+  [ERROR]    Точка в конце заголовка  @ paragraph_index=496, paragraph_number=497
+    Заголовок раздела не должен заканчиваться точкой
+  [ERROR]    Точка в конце заголовка  @ paragraph_index=497, paragraph_number=498
+    Заголовок раздела не должен заканчиваться точкой
+  [ERROR]    Точка в конце заголовка  @ paragraph_index=498, paragraph_number=499
+    Заголовок раздела не должен заканчиваться точкой
+  [ERROR]    Точка в конце заголовка  @ paragraph_index=499, paragraph_number=500
+    Заголовок раздела не должен заканчиваться точкой
+  [ERROR]    Количество источников
+    Недостаточное количество источников: 0
+    actual: 0  |  expected: Не менее 15
+  [ERROR]    Подпись таблицы  @ Таблица 1
+    Не найдена подпись для таблицы 1
+    actual: Подпись не найдена  |  expected: Наличие подписи таблицы
+  [ERROR]    Перекрестные ссылки  @ Основной текст
+    Ссылка на несуществующий раздел: 3.2.3
+  [WARNING]  Позиция оглавления  @ paragraph_index=36, paragraph_number=37
+    Оглавление находится слишком далеко от начала документа
+    actual: Оглавление на позиции 36  |  expected: Оглавление в начале документа
+  [WARNING]  Выравнивание текста  @ paragraph_index=141, paragraph_number=142, text_preview=Таблица 1 – Сравнительная характеристика подходов 
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Ручные переносы строк  @ paragraph_index=202, paragraph_number=203, text_preview=2 АНАЛИЗ И ПРОЕКТИРОВАНИЕ АРХИТЕКТУРЫ 
+ПРОГРАММНОГ
+    Обнаружены ручные переносы строк внутри параграфа
+  [WARNING]  Выравнивание текста  @ paragraph_index=220, paragraph_number=221, text_preview=Таблица 2 – Нефункциональные требования и их колич
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=261, paragraph_number=262, text_preview=Таблица 3 – Соответствие реализованных мер требова
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Ручные переносы строк  @ paragraph_index=282, paragraph_number=283, text_preview=3 ПРОЕКТИРОВАНИЕ И РЕАЛИЗАЦИЯ ПРОГРАММНОГО 
+КОМПЛЕ
+    Обнаружены ручные переносы строк внутри параграфа
+  [WARNING]  Множественные пробелы  @ paragraph_index=304, paragraph_number=305, text_preview=D = {e₁, e₂, …, eₙ},   n = |D|,   (1)
+    Обнаружены множественные пробелы подряд
+  [WARNING]  Множественные пробелы  @ paragraph_index=306, paragraph_number=307, text_preview=A : E → 2^Attr,   A(e) = {(kⱼ, vⱼ) | kⱼ ∈ Attr, vⱼ
+    Обнаружены множественные пробелы подряд
+  [WARNING]  Множественные пробелы  @ paragraph_index=309, paragraph_number=310, text_preview=P = {r₁, r₂, …, rₘ},   rⱼ = (Sⱼ, kⱼ, Cⱼ),   (3)
+    Обнаружены множественные пробелы подряд
+  [WARNING]  Множественные пробелы  @ paragraph_index=315, paragraph_number=316, text_preview=Error(e, r) = 1, если e ∈ S_r и A(e)[k_r] ∉ C_r;  
+    Обнаружены множественные пробелы подряд
+  [WARNING]  Множественные пробелы  @ paragraph_index=318, paragraph_number=319, text_preview=Err(D, P) = {(e, r) ∈ D × P | Error(e, r) = 1}.   
+    Обнаружены множественные пробелы подряд
+  [WARNING]  Множественные пробелы  @ paragraph_index=321, paragraph_number=322, text_preview=f_r : A(e) → A′(e),   A′(e)[k_r] ∈ C_r,   (6)
+    Обнаружены множественные пробелы подряд
+  [WARNING]  Множественные пробелы  @ paragraph_index=324, paragraph_number=325, text_preview=AutoFixable : R → {0, 1},   (7)
+    Обнаружены множественные пробелы подряд
+  [WARNING]  Ручные переносы строк  @ paragraph_index=398, paragraph_number=399, text_preview=4 ЭКСПЕРИМЕНТАЛЬНЫЕ ИССЛЕДОВАНИЯ И ОЦЕНКА 
+ЭФФЕКТИ
+    Обнаружены ручные переносы строк внутри параграфа
+  [WARNING]  Выравнивание текста  @ paragraph_index=416, paragraph_number=417, text_preview=Таблица 4 – Результаты функционального тестировани
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=421, paragraph_number=422, text_preview=Таблица 5 – Показатели производительности программ
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=449, paragraph_number=450, text_preview=Таблица 6 – Сравнение временных затрат на нормокон
+    Неправильное выравнивание параграфа
+    actual: По левому краю  |  expected: По ширине
+  [WARNING]  Выравнивание текста  @ paragraph_index=487, paragraph_number=488, text_preview=СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ
+    Неправильное выравнивание параграфа
+    actual: По центру  |  expected: По ширине
+  [WARNING]  Разрядка в заголовках  @ paragraph_index=144, paragraph_number=145
+    В заголовках не допускается разрядка (лишние пробелы между буквами)
+  [WARNING]  Разрядка в заголовках  @ paragraph_index=202, paragraph_number=203
+    В заголовках не допускается разрядка (лишние пробелы между буквами)
+  [WARNING]  Разрядка в заголовках  @ paragraph_index=282, paragraph_number=283
+    В заголовках не допускается разрядка (лишние пробелы между буквами)
+  [WARNING]  Разрядка в заголовках  @ paragraph_index=398, paragraph_number=399
+    В заголовках не допускается разрядка (лишние пробелы между буквами)
+  [WARNING]  Нумерация формул  @ paragraph_index=634, paragraph_number=635, text_preview=fixed += 1
+    Формула не пронумерована
+    actual: Номер не найден  |  expected: Формула должна быть пронумерована
+  [WARNING]  Нумерация формул  @ paragraph_index=637, paragraph_number=638, text_preview=fixed += 1
+    Формула не пронумерована
+    actual: Номер не найден  |  expected: Формула должна быть пронумерована
+  [WARNING]  Нумерация формул  @ paragraph_index=654, paragraph_number=655, text_preview=log = logging.getLogger(__name__)
+    Формула не пронумерована
+    actual: Номер не найден  |  expected: Формула должна быть пронумерована
+  [WARNING]  Нумерация формул  @ paragraph_index=757, paragraph_number=758, text_preview=# DATABASE_URL=postgresql+psycopg://${DB_USER}:${D
+    Формула не пронумерована
+    actual: Номер не найден  |  expected: Формула должна быть пронумерована
+  [WARNING]  Рисунки и диаграммы  @ Document
+    При наличии нескольких рисунков рекомендуется 'Список рисунков'
+  [WARNING]  Приложения  @ Приложение А
+    Заголовок приложения должен быть в ПРОПИСНЫХ буквах
+  [WARNING]  Приложения  @ Приложение Б
+    Заголовок приложения должен быть в ПРОПИСНЫХ буквах
+  [WARNING]  Приложения  @ Приложение В
+    Заголовок приложения должен быть в ПРОПИСНЫХ буквах
+  [WARNING]  Приложения  @ Приложение Г
+    Заголовок приложения должен быть в ПРОПИСНЫХ буквах
+  [WARNING]  Приложения  @ Приложение Д
+    Заголовок приложения должен быть в ПРОПИСНЫХ буквах
+  [WARNING]  Табуляция  @ Параграф 12
+    Параграф 12: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 39
+    Параграф 39: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 40
+    Параграф 40: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 41
+    Параграф 41: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 42
+    Параграф 42: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 43
+    Параграф 43: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 44
+    Параграф 44: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 45
+    Параграф 45: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 46
+    Параграф 46: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 47
+    Параграф 47: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 48
+    Параграф 48: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 49
+    Параграф 49: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 50
+    Параграф 50: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 51
+    Параграф 51: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 52
+    Параграф 52: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 53
+    Параграф 53: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 54
+    Параграф 54: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 55
+    Параграф 55: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 56
+    Параграф 56: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 57
+    Параграф 57: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 58
+    Параграф 58: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 59
+    Параграф 59: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 60
+    Параграф 60: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 61
+    Параграф 61: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 62
+    Параграф 62: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 63
+    Параграф 63: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 64
+    Параграф 64: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 65
+    Параграф 65: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 66
+    Параграф 66: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 67
+    Параграф 67: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 68
+    Параграф 68: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 69
+    Параграф 69: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 70
+    Параграф 70: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 71
+    Параграф 71: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 72
+    Параграф 72: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 73
+    Параграф 73: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 74
+    Параграф 74: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 75
+    Параграф 75: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 76
+    Параграф 76: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 77
+    Параграф 77: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 78
+    Параграф 78: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 79
+    Параграф 79: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 80
+    Параграф 80: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 81
+    Параграф 81: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 82
+    Параграф 82: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 83
+    Параграф 83: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 84
+    Параграф 84: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 85
+    Параграф 85: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 86
+    Параграф 86: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 87
+    Параграф 87: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 88
+    Параграф 88: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 89
+    Параграф 89: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 90
+    Параграф 90: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 91
+    Параграф 91: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 92
+    Параграф 92: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 93
+    Параграф 93: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 94
+    Параграф 94: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 95
+    Параграф 95: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 96
+    Параграф 96: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 97
+    Параграф 97: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 98
+    Параграф 98: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 99
+    Параграф 99: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 100
+    Параграф 100: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 101
+    Параграф 101: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 102
+    Параграф 102: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 103
+    Параграф 103: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Табуляция  @ Параграф 104
+    Параграф 104: обнаружено использование табуляции. Используйте отступы вместо табов
+  [WARNING]  Оформление источников  @ Список литературы
+    Источник в списке литературы может быть неполным: отсутствует год
+  [WARNING]  Нумерация разделов  @ Раздел 1.3
+    Неправильная нумерация подраздела: 1.3 (ожидалось 1.1)
+  [WARNING]  Нумерация разделов  @ Раздел 2.2
+    Неправильная нумерация подраздела: 2.2 (ожидалось 2.1)
+  [WARNING]  Нумерация разделов  @ Раздел 2.3
+    Неправильная нумерация подраздела: 2.3 (ожидалось 2.1)
+  [WARNING]  Нумерация разделов  @ Раздел 3.2
+    Неправильная нумерация подраздела: 3.2 (ожидалось 3.1)
+  [WARNING]  Нумерация разделов  @ Раздел 3.3
+    Неправильная нумерация подраздела: 3.3 (ожидалось 3.1)
+  [WARNING]  Нумерация разделов  @ Раздел 3.4
+    Неправильная нумерация подраздела: 3.4 (ожидалось 3.1)
+  [WARNING]  Нумерация разделов  @ Раздел 3.6
+    Неправильная нумерация подраздела: 3.6 (ожидалось 3.1)
+  [WARNING]  Нумерация разделов  @ Раздел 4.2
+    Неправильная нумерация подраздела: 4.2 (ожидалось 4.1)
+  [WARNING]  Нумерация разделов  @ Раздел 4.3
+    Неправильная нумерация подраздела: 4.3 (ожидалось 4.1)
+  [WARNING]  Нумерация разделов  @ Раздел 4.5
+    Неправильная нумерация подраздела: 4.5 (ожидалось 4.1)
+  [WARNING]  Нумерация разделов  @ Раздел 1.3
+    Неправильная нумерация подраздела: 1.3 (ожидалось 1.1)
+  [WARNING]  Нумерация разделов  @ Раздел 2.2
+    Неправильная нумерация подраздела: 2.2 (ожидалось 2.1)
+  [WARNING]  Нумерация разделов  @ Раздел 2.3
+    Неправильная нумерация подраздела: 2.3 (ожидалось 2.1)
+  [WARNING]  Нумерация разделов  @ Раздел 3.2
+    Неправильная нумерация подраздела: 3.2 (ожидалось 3.1)
+  [WARNING]  Нумерация разделов  @ Раздел 3.3
+    Неправильная нумерация подраздела: 3.3 (ожидалось 3.1)
+  [WARNING]  Нумерация разделов  @ Раздел 3.4
+    Неправильная нумерация подраздела: 3.4 (ожидалось 3.1)
+  [WARNING]  Нумерация разделов  @ Раздел 3.6
+    Неправильная нумерация подраздела: 3.6 (ожидалось 3.1)
+  [WARNING]  Нумерация разделов  @ Раздел 4.2
+    Неправильная нумерация подраздела: 4.2 (ожидалось 4.1)
+  [WARNING]  Нумерация разделов  @ Раздел 4.3
+    Неправильная нумерация подраздела: 4.3 (ожидалось 4.1)
+  [WARNING]  Нумерация разделов  @ Раздел 4.5
+    Неправильная нумерация подраздела: 4.5 (ожидалось 4.1)
+  [WARNING]  Колонтитулы  @ Document
+    Отсутствуют нижние колонтитулы в документе
+    actual: Колонтитулы отсутствуют  |  expected: Наличие нижних колонтитулов
+  [WARNING]  Колонтитулы  @ Footer
+    Не найдены номера страниц в колонтитулах
+    actual: Номера страниц отсутствуют  |  expected: Номера страниц в колонтитуле
+  [WARNING]  Нумерация сносок  @ Сноска 0
+    Нарушена последовательность: ожидалось 1, найдено 0
+    actual: Найдена перестановка: 0  |  expected: Непрерывная нумерация 1, 2, 3, ...
+  [WARNING]  Разрыв перед главой  @ Параграф 47
+    Отсутствует разрыв перед главой 2 Анализ и проектирование архи
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 58
+    Отсутствует разрыв перед главой 3 Проектирование и реализация 
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 79
+    Отсутствует разрыв перед главой 4 Экспериментальные исследован
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 489
+    Отсутствует разрыв перед главой 2. ГОСТ 2.105–2019. Единая сис
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 490
+    Отсутствует разрыв перед главой 3. ГОСТ Р 7.0.100–2018. Систем
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 491
+    Отсутствует разрыв перед главой 4. ГОСТ 7.1–2003. Система стан
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 492
+    Отсутствует разрыв перед главой 5. ГОСТ Р 7.0.5–2008. Система 
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 493
+    Отсутствует разрыв перед главой 6. СТО 7.3-2.5.02-2023. Порядо
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 494
+    Отсутствует разрыв перед главой 7. Федеральный закон от 27.07.
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 495
+    Отсутствует разрыв перед главой 8. Гамма Э. Приёмы объектно-ор
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 496
+    Отсутствует разрыв перед главой 9. Мартин Р. Чистая архитектур
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 497
+    Отсутствует разрыв перед главой 10. Фаулер М. Архитектура корп
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 498
+    Отсутствует разрыв перед главой 11. Соммервилл И. Инженерия пр
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 499
+    Отсутствует разрыв перед главой 12. Зегжда Д. П. Основы безопа
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 500
+    Отсутствует разрыв перед главой 13. OWASP Top 10:2021 : сайт O
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 501
+    Отсутствует разрыв перед главой 14. Python Language Reference,
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 502
+    Отсутствует разрыв перед главой 15. FastAPI : The modern, fast
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 503
+    Отсутствует разрыв перед главой 16. React : A JavaScript libra
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 504
+    Отсутствует разрыв перед главой 17. TypeScript : типизированно
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 505
+    Отсутствует разрыв перед главой 18. PostgreSQL 16 Documentatio
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 506
+    Отсутствует разрыв перед главой 19. Docker Documentation : рук
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 507
+    Отсутствует разрыв перед главой 20. python-docx : Python libra
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 508
+    Отсутствует разрыв перед главой 21. SQLAlchemy : Python SQL To
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 509
+    Отсутствует разрыв перед главой 22. Pytest Documentation : The
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 510
+    Отсутствует разрыв перед главой 23. Celery Documentation : Dis
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Разрыв перед главой  @ Параграф 511
+    Отсутствует разрыв перед главой 24. ECMA-376 : Office Open XML
+    actual: Разрыв отсутствует  |  expected: Разрыв перед главой
+  [WARNING]  Пустая страница  @ Между 513 и 514
+    Обнаружена вероятная пустая страница между разрывами
+    actual: Пустая страница  |  expected: Нет пустых страниц
+  [WARNING]  Несколько разрывов  @ Параграфы 513-514
+    Найдено несколько разрывов подряд
+    actual: Несколько разрывов (1 параграфов)  |  expected: Один разрыв перед главой
+  [INFO]     Рекомендуемые разделы  @ Документ в целом
+    Рекомендуется добавить раздел: аннотация
+    actual: Раздел не найден  |  expected: Наличие раздела 'аннотация'
+  [INFO]     Использование табуляции  @ paragraph_index=38, paragraph_number=39, text_preview=Введение	5
+    Обнаружены символы табуляции
+  [INFO]     Использование табуляции  @ paragraph_index=39, paragraph_number=40, text_preview=1 Анализ предметной области и нормативной базы	8
+    Обнаружены символы табуляции
+  [INFO]     Использование табуляции  @ paragraph_index=47, paragraph_number=48, text_preview=2 Анализ и проектирование архитектуры программного
+    Обнаружены символы табуляции
+  [INFO]     Использование табуляции  @ paragraph_index=58, paragraph_number=59, text_preview=3 Проектирование и реализация программного комплек
+    Обнаружены символы табуляции
+  [INFO]     Использование табуляции  @ paragraph_index=79, paragraph_number=80, text_preview=4 Экспериментальные исследования и оценка эффектив
+    Обнаружены символы табуляции
+  [INFO]     Использование табуляции  @ paragraph_index=97, paragraph_number=98, text_preview=Заключение	65
+    Обнаружены символы табуляции
+  [INFO]     Использование табуляции  @ paragraph_index=98, paragraph_number=99, text_preview=Список использованных источников	68
+    Обнаружены символы табуляции
+  [INFO]     Использование табуляции  @ paragraph_index=99, paragraph_number=100, text_preview=Приложение А. Фрагмент кода парсера DOCX	71
+    Обнаружены символы табуляции
+  [INFO]     Использование табуляции  @ paragraph_index=100, paragraph_number=101, text_preview=Приложение Б. Валидатор шрифтов с автоматической к
+    Обнаружены символы табуляции
+  [INFO]     Использование табуляции  @ paragraph_index=101, paragraph_number=102, text_preview=Приложение В. Пример эндпоинта FastAPI	73
+    Обнаружены символы табуляции
+  [INFO]     Использование табуляции  @ paragraph_index=102, paragraph_number=103, text_preview=Приложение Г. Конфигурация Docker Compose	74
+    Обнаружены символы табуляции
+  [INFO]     Использование табуляции  @ paragraph_index=103, paragraph_number=104, text_preview=Приложение Д. DDL-скрипт инициализации базы данных
+    Обнаружены символы табуляции
+  [INFO]     Ссылки на таблицы  @ Таблица 7
+    Не найдена ссылка на таблицу 7 в тексте
+    actual: Ссылка не найдена  |  expected: Ссылка на таблицу в тексте
+  [INFO]     Неправильный разрыв  @ Параграф 514
+    Разрыв не перед главой: Приложение А
+    actual: Разрыв в тексте  |  expected: Разрывы только перед главами
+  [INFO]     Неправильный разрыв  @ Параграф 572
+    Разрыв не перед главой: ПРИЛОЖЕНИЕ Б
+    actual: Разрыв в тексте  |  expected: Разрывы только перед главами
+  [INFO]     Неправильный разрыв  @ Параграф 639
+    Разрыв не перед главой: ПРИЛОЖЕНИЕ В
+    actual: Разрыв в тексте  |  expected: Разрывы только перед главами
+  [INFO]     Неправильный разрыв  @ Параграф 695
+    Разрыв не перед главой: ПРИЛОЖЕНИЕ Г
+    actual: Разрыв в тексте  |  expected: Разрывы только перед главами
+  [INFO]     Неправильный разрыв  @ Параграф 760
+    Разрыв не перед главой: ПРИЛОЖЕНИЕ Д
+    actual: Разрыв в тексте  |  expected: Разрывы только перед главами
+
+=== [4] DIFF SUMMARY ===
+Fixed:     513 issues
+New bugs:  2 (issues introduced by correction)
+Remaining: 184 issues
+
+NOT FIXED:
+  - Выравнивание текста
+  - Использование табуляции
+  - Количество источников
+  - Колонтитулы
+  - Множественные пробелы
+  - Неправильный разрыв
+  - Нумерация разделов
+  - Нумерация сносок
+  - Нумерация формул
+  - Оформление источников
+  - Перекрестные ссылки
+  - Подпись таблицы
+  - Позиция оглавления
+  - Порядок разделов
+  - Приложения
+  - Разрыв перед главой
+  - Разрядка в заголовках
+  - Рекомендуемые разделы
+  - Рисунки и диаграммы
+  - Ручные переносы строк
+  - Ссылки на таблицы
+  - Табуляция
+  - Точка в конце заголовка
+
+=== [5] ERRORS FROM LOGS ===
+  (none)
+
+======================================================================

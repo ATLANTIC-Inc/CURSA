@@ -205,56 +205,38 @@ RATE_LIMIT=100/minute
 
 ---
 
-## � Авторизация через OAuth
+## Авторизация
 
-CURSA поддерживает вход через **Telegram** и **Yandex** для быстрой регистрации без email.
+CURSA использует только email/password, подтверждение email и 2FA.
 
 ### Быстрая настройка
 
-1. **Скопируйте примеры конфигурации:**
+1. Скопируйте примеры конфигурации:
 
-   ```bash
-   # Backend
-   cp backend/.env.example backend/.env
+  ```bash
+  # Backend
+  cp backend/.env.example backend/.env
 
-   # Frontend
-   cp frontend/.env.local.example frontend/.env.local
-   ```
+  # Frontend
+  cp frontend/.env.local.example frontend/.env.local
+  ```
 
-2. **Создайте Telegram бота:**
-   - Откройте [@BotFather](https://t.me/botfather) в Telegram
-   - Создайте бота: `/newbot`
-   - Настройте домен: `/setdomain` → `localhost` (БЕЗ порта!)
-   - Скопируйте токен от @BotFather
+2. Проверьте переменные окружения для email-авторизации:
 
-3. **Настройте переменные окружения:**
+  **Backend** (`backend/.env`):
 
-   **Backend** (`backend/.env`):
+  ```env
+  EMAIL_VERIFICATION_REQUIRED=true
+  JWT_SECRET_KEY=your_secret_key
+  ```
 
-   ```env
-   TELEGRAM_BOT_TOKEN=1234567890:ABCdefGHIjklMNOpqrsTUVwxyz1234567890
-   TELEGRAM_BOT_USERNAME=your_bot_username
-   ```
+  **Frontend** (`frontend/.env.local`):
 
-   **Frontend** (`frontend/.env.local`):
+  ```env
+  REACT_APP_API_URL=http://localhost:5000
+  ```
 
-   ```env
-   REACT_APP_API_URL=http://localhost:5000
-   REACT_APP_TELEGRAM_BOT_TOKEN=1234567890  # только bot_id (число до :)
-   ```
-
-4. **Запустите приложение** и нажмите "Войти через Telegram"
-
-### 📚 Подробная документация
-
-Полная инструкция по настройке Telegram OAuth: **[docs/TELEGRAM_OAUTH_SETUP.md](docs/TELEGRAM_OAUTH_SETUP.md)**
-
-Включает:
-
-- ✅ Пошаговую настройку @BotFather
-- ✅ Production развертывание с HTTPS
-- ✅ Troubleshooting типичных проблем
-- ✅ Безопасность и best practices
+3. Создайте аккаунт через `/register`, подтвердите email и входите через `/login`.
 
 ---
 
@@ -368,15 +350,9 @@ curl http://localhost:5000/api/health/detailed
 }
 ```
 
-### OAuth провайдеры (необязательны)
+### Авторизация
 
-CURSA поддерживает OAuth2, но работает без него:
-
-- Google OAuth - настройте через Google Cloud Console
-- GitHub OAuth - настройте через GitHub Developer Settings
-- Yandex OAuth - настройте через Yandex OAuth
-
-Без настроенного OAuth доступна обычная аутентификация email/password.
+CURSA использует email/password, подтверждение email и 2FA. Вход через внешние OAuth-провайдеры не поддерживается.
 
 ---
 

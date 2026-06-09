@@ -103,12 +103,36 @@ class CrossReferenceValidator(BaseValidator):
                 if not text:
                     continue
 
+                # Библиографические записи ("1. ГОСТ 7.32–2017. ...") длиннее 150 символов —
+                # пропускаем, чтобы они не смешивались с заголовками
+                if len(text) > 150:
+                    continue
+
+                # Пропускаем стили "List" / "Список" — это нумерованные списки, не заголовки
+                style_name = (para.style.name if para.style else "") or ""
+                style_lower = style_name.lower()
+                if "list" in style_lower or "список" in style_lower:
+                    continue
+
+                is_heading_style = (
+                    "heading" in style_lower or "заголовок" in style_lower
+                )
+
                 # Ищем заголовки с нумерацией: 1., 1.1, 1.1.1 и т.д.
-                match = re.match(r"^(\d+(?:\.\d+)*)\s*[.—\-]\s*(.+)$", text)
+                # Разделитель между номером и названием может быть:
+                #   — дефис/тире/точка:  "3.2.3 — Название"
+                #   — просто пробел:     "3.2.3 Название" (ГОСТ-стиль без тире)
+                match = re.match(r"^(\d+(?:\.\d+)*)\s*(?:[.—\-]\s*)?([А-ЯЁA-Z\w].+)$", text)
 
                 if match:
                     section_num = match.group(1)
                     section_title = match.group(2).strip()
+
+                    # Одиночный номер вида "1." или "2." без точек внутри —
+                    # это могут быть пункты нумерованного списка (задачи, вопросы и т.д.).
+                    # Принимаем их как разделы только если у параграфа явный стиль заголовка.
+                    if "." not in section_num and not is_heading_style:
+                        continue
 
                     section_info = {
                         "number": section_num,
@@ -151,18 +175,17 @@ class CrossReferenceValidator(BaseValidator):
                     prev_parts = prev_num.split(".")
                     curr_parts = curr_num.split(".")
 
-                    # Если переходим на подуровень
+                    # Если переходим на подуровень — проверяем принадлежность родителю
                     if curr_level == prev_level + 1:
-                        # Новый подуровень должен быть .1
-                        if not curr_num.startswith(prev_num + ".1"):
+                        parent_prefix = ".".join(curr_parts[:-1])
+                        if parent_prefix != prev_num:
                             issues.append(
                                 self._create_issue(
                                     rule_id=14,
                                     rule_name="Нумерация разделов",
                                     description=(
-                                        f"Неправильная нумерация "
-                                        f"подраздела: {curr_num} "
-                                        f"(ожидалось {prev_num}.1)"
+                                        f"Подраздел {curr_num} не принадлежит "
+                                        f"разделу {prev_num}"
                                     ),
                                     severity=Severity.WARNING,
                                     location=f"Раздел {curr_num}",
